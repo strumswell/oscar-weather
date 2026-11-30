@@ -4,8 +4,8 @@
     "height": 2868
   },
   "background": {
-    "top": "#3AA0FF",
-    "bottom": "#0067DF"
+    "top": "#337ADB",
+    "bottom": "#ADD6F2"
   },
   "device": {
     "screenOffsetX": 75,
@@ -44,60 +44,78 @@
       "extraTexts": [
         {
           "text": {
-            "de-DE": "°",
-            "en-US": "°"
-          },
-          "x": 870,
-          "y": 82,
-          "width": 60,
-          "size": 150,
-          "font": "/System/Library/Fonts/Supplemental/Georgia.ttf",
-          "lineHeight": 1
-        },
-        {
-          "text": {
-            "de-DE": "Genaue Vorhersagen. Offen für alle.",
+            "de-DE": "Dein verlässlicher\nWetterbericht",
             "en-US": "Accurate forecasts. Open to all."
           },
-          "x": 260,
-          "y": 321,
-          "width": 800,
-          "size": 80,
+          "x": 60,
+          "y": 282,
+          "width": 1200,
+          "size": 130,
           "font": "/System/Library/Fonts/SFNSRounded.ttf",
           "fontWeight": 500,
-          "color": "#B9DAFF"
+          "color": "#FAFAFA",
+          "gradient": "#B9DAFF",
+          "letterSpacing": 1,
+          "lineHeight": 1.05
         }
       ],
       "images": [
         {
           "src": "images/cloud5_3x_1.png",
-          "x": -363,
-          "y": 346,
-          "width": 1891
+          "x": -1053,
+          "y": 190,
+          "width": 3272,
+          "blur": 2,
+          "opacity": 0.7,
+          "hue": 1
         },
         {
           "src": "images/oscar_figure.png",
-          "x": 838,
-          "y": 2278,
-          "width": 415,
-          "rotation": 7.5
+          "x": 785,
+          "y": 2223,
+          "width": 228,
+          "rotation": 0
+        },
+        {
+          "src": "images/oscar-cat-logo.png",
+          "x": 434,
+          "y": 91,
+          "width": 103,
+          "rotation": 0,
+          "opacity": 0.9
         }
       ],
       "order": [
         "image0",
         "device",
         "title",
-        "extra0"
+        "image1",
+        "extra0",
+        "image2"
       ],
       "title": {
-        "x": 60,
-        "y": 68,
-        "size": 220
+        "x": 507,
+        "y": 85,
+        "size": 100,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "fontWeight": 500,
+        "color": "#FFFFFF",
+        "gradient": "#B9DAFF",
+        "width": 400,
+        "align": "center"
       },
       "device": {
-        "x": 85,
-        "y": 731
-      }
+        "x": 154,
+        "y": 761,
+        "rotation": -5,
+        "width": 1013
+      },
+      "groups": [
+        [
+          "image2",
+          "title"
+        ]
+      ]
     },
     "08_now_clear": {
       "hidden": true
@@ -259,6 +277,125 @@
     },
     "38_lock_live_activity": {
       "hidden": true
+    },
+    "29a_onboarding_tour_forecast": {
+      "hidden": true
+    },
+    "29b_onboarding_tour_map": {
+      "hidden": true
+    },
+    "29c_onboarding_tour_ensemble": {
+      "hidden": true
+    },
+    "29d_onboarding_tour_more": {
+      "hidden": true
+    }
+  },
+  "ipad": {
+    "canvas": {
+      "width": 2752,
+      "height": 2064
+    },
+    "background": {
+      "top": "#3AA0FF",
+      "bottom": "#0067DF"
+    },
+    "device": {
+      "screenOffsetX": 96,
+      "screenOffsetY": 96,
+      "screenWidth": 2732,
+      "screenCornerRadius": 36
+    },
+    "defaults": {
+      "device": {
+        "frame": "Apple iPad Pro 12.9 Space Gray Landscape",
+        "width": 2300,
+        "x": 226,
+        "y": 270,
+        "shadowBlur": 60,
+        "shadowOpacity": 0.45,
+        "shadowY": 24
+      },
+      "title": {
+        "font": "fonts/SeriouslyNostalgicFn-Regular.otf",
+        "size": 130,
+        "color": "#E8E7FF",
+        "align": "center",
+        "x": 120,
+        "y": 93,
+        "width": 2512,
+        "lineHeight": 1.05,
+        "letterSpacing": 0
+      }
+    },
+    "locales": {
+      "tr": {
+        "title": {
+          "font": "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
+        }
+      }
+    },
+    "scenes": {
+      "08_now_clear": {
+        "hidden": true
+      },
+      "20_hourly_detail": {
+        "hidden": true
+      },
+      "21_map_layers": {
+        "hidden": true
+      },
+      "23_alert_detail": {
+        "hidden": true
+      },
+      "24_settings": {
+        "hidden": true
+      },
+      "25_settings_notifications": {
+        "hidden": true
+      },
+      "26_settings_forecast": {
+        "hidden": true
+      },
+      "27_member_card_dock": {
+        "hidden": true
+      },
+      "28_onboarding_welcome": {
+        "hidden": true
+      },
+      "29_onboarding_features": {
+        "hidden": true
+      },
+      "30_onboarding_location": {
+        "hidden": true
+      },
+      "31_onboarding_city": {
+        "hidden": true
+      },
+      "32_onboarding_notifications": {
+        "hidden": true
+      },
+      "32b_onboarding_crash_reports": {
+        "hidden": true
+      },
+      "33_onboarding_finale": {
+        "hidden": true
+      },
+      "34_places": {
+        "hidden": true
+      },
+      "29a_onboarding_tour_forecast": {
+        "hidden": true
+      },
+      "29b_onboarding_tour_map": {
+        "hidden": true
+      },
+      "29c_onboarding_tour_ensemble": {
+        "hidden": true
+      },
+      "29d_onboarding_tour_more": {
+        "hidden": true
+      }
     }
   }
 }

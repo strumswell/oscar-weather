@@ -90,6 +90,26 @@ enum SyntheticRadar {
 
     static func snowTerrain() -> Data { rawValueGrid(snowTerrainPixels(), width: gridWidth, height: gridHeight) }
 
+    /// Two radar footprints (central Germany, Bavaria); the north-east and the corners stay uncovered.
+    static func coverage() -> Data {
+        let w = 284, h = 200
+        let sites: [(lat: Double, lon: Double, km: Double)] = [(51.8, 9.6, 260), (48.6, 12.2, 230)]
+        let mN = mercY(north), mS = mercY(south)
+        var pixels = [UInt8](repeating: 0, count: w * h)
+        for y in 0..<h {
+            let lat = latFromMercY(mN + (mS - mN) * (Double(y) + 0.5) / Double(h))
+            for x in 0..<w {
+                let lon = west + (east - west) * (Double(x) + 0.5) / Double(w)
+                let seen = sites.contains { site in
+                    let dx = (lon - site.lon) * 111 * cos(site.lat * .pi / 180), dy = (lat - site.lat) * 111
+                    return dx * dx + dy * dy < site.km * site.km
+                }
+                pixels[y * w + x] = seen ? 255 : 0
+            }
+        }
+        return rawValueGrid(pixels, width: w, height: h)
+    }
+
     /// Lowlands in the north, ridges rising to ~2500 m towards the southern edge.
     private static func snowTerrainPixels() -> [UInt8] {
         let w = gridWidth, h = gridHeight
@@ -202,6 +222,12 @@ enum SyntheticRadar {
         return out
     }
 
+    #if DEBUG
+    private static let storyShift = ScreenshotFixtures.approachingStory ? (lon: -0.25, lat: 0.20) : (lon: 0.0, lat: 0.0)
+    #else
+    private static let storyShift = (lon: 0.0, lat: 0.0)
+    #endif
+
     private static func sample(
         _ plane: KeyPath<Field, [UInt8]>,
         lat: Double,
@@ -210,8 +236,8 @@ enum SyntheticRadar {
     ) -> Double {
         let field = field()
         guard field.width > 1 else { return 0 }
-        let ax = lon - t * 0.011
-        let ay = lat - t * 0.006
+        let ax = lon - t * 0.011 - storyShift.lon
+        let ay = lat - t * 0.006 - storyShift.lat
         let fieldWest = west - fieldMarginLon, fieldEast = east + fieldMarginLon
         let fieldSouth = south - fieldMarginLat, fieldNorth = north + fieldMarginLat
         let fx = (ax - fieldWest) / (fieldEast - fieldWest) * Double(field.width - 1)
@@ -293,10 +319,10 @@ enum SyntheticRadar {
         let maxX = Double(field.width - 1), maxY = Double(field.height - 1)
         let mN = mercY(north), mS = mercY(south)
         let xs = (0..<w).map { i in
-            (west + (east - west) * Double(i) / Double(w) - t * 0.011 - fieldWest) / (fieldEast - fieldWest) * maxX
+            (west + (east - west) * Double(i) / Double(w) - t * 0.011 - storyShift.lon - fieldWest) / (fieldEast - fieldWest) * maxX
         }
         let ys = (0..<h).map { j in
-            (fieldNorth - (latFromMercY(mN + (mS - mN) * Double(j) / Double(h)) - t * 0.006)) / (fieldNorth - fieldSouth) * maxY
+            (fieldNorth - (latFromMercY(mN + (mS - mN) * Double(j) / Double(h)) - t * 0.006 - storyShift.lat)) / (fieldNorth - fieldSouth) * maxY
         }
 
         field.values.withUnsafeBufferPointer { values in
@@ -365,9 +391,13 @@ enum SyntheticRadar {
         final class Box: @unchecked Sendable { var data: [UInt8]? }
         let box = Box()
         if let url = URL(string: "\(radarBaseURL)/colormaps/plasma") {
+            var request = URLRequest(url: url)
+            request.addAPIContactIdentity()
             let semaphore = DispatchSemaphore(value: 0)
-            URLSession.shared.dataTask(with: url) { data, _, _ in
-                if let data, data.count >= 256 * 4 { box.data = [UInt8](data.prefix(256 * 4)) }
+            URLSession.shared.dataTask(with: request) { data, response, _ in
+                if let data, data.count >= 256 * 4, (response as? HTTPURLResponse)?.statusCode == 200 {
+                    box.data = [UInt8](data.prefix(256 * 4))
+                }
                 semaphore.signal()
             }.resume()
             _ = semaphore.wait(timeout: .now() + 10)

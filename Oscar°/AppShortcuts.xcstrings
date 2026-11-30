@@ -2,6 +2,7 @@
   "sourceLanguage" : "de",
   "strings" : {
     "Kommt Regen in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -24,6 +25,35 @@
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında yağmur geliyor mu"
+            ]
+          }
+        }
+      }
+    },
+    "Öffne das Regenradar in ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Öffne das Regenradar in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open the rain radar in ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasında yağmur radarını aç"
             ]
           }
         }
@@ -86,6 +116,7 @@
       }
     },
     "Regnet es bald laut ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -142,6 +173,7 @@
       }
     },
     "Wie ist das Wetter in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -164,34 +196,6 @@
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında hava nasıl"
-            ]
-          }
-        }
-      }
-    },
-    "Öffne das Regenradar in ${applicationName}" : {
-      "localizations" : {
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Öffne das Regenradar in ${applicationName}"
-            ]
-          }
-        },
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Open the rain radar in ${applicationName}"
-            ]
-          }
-        },
-        "tr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "${applicationName} uygulamasında yağmur radarını aç"
             ]
           }
         }

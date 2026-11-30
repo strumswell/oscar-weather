@@ -25,7 +25,7 @@ struct StationsProvider: PlaceTimelineSource {
             try await APIClient.shared.getNearbyStations(coordinates: coordinates)
         }
         let favorites = AppGroup.defaults.stringArray(forKey: "favoriteStationIDs") ?? []
-        let now = Date()
+        let now = WidgetClock.now()
         return [StationsEntry(
             date: now,
             stations: stations,

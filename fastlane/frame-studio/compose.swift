@@ -10,9 +10,14 @@
 // Style cascade per key: block > locales[loc] > scenes[scene] > defaults. The
 // locale level beats the scene level so tr's Georgia Bold override survives
 // per-scene styling (SeriouslyNostalgic has no Turkish glyphs).
+//
+// iPad captures use layout.ipad instead: same shape, own canvas and scenes,
+// device frame "none" draws the bare screenshot with rounded corners.
 
 import AppKit
+import CoreImage
 import Foundation
+import simd
 
 let studioDir = "fastlane/frame-studio"
 let screenshotsDir = "fastlane/screenshots"
@@ -49,11 +54,8 @@ guard let layoutData = FileManager.default.contents(atPath: layoutPath),
     fail("cannot read \(layoutPath) — run from the repo root")
 }
 
-let defaults = layout["defaults"] as? [String: Any] ?? [:]
-let scenes = layout["scenes"] as? [String: Any] ?? [:]
-let locales = layout["locales"] as? [String: Any] ?? [:]
-
 struct Style {
+    let root: [String: Any]
     let section: String
     let scene: String
     let locale: String
@@ -62,9 +64,9 @@ struct Style {
     private func raw(_ key: String) -> Any? {
         if let v = block?[key] { return v }
         for level in [
-            (locales[locale] as? [String: Any])?[section],
-            (scenes[scene] as? [String: Any])?[section],
-            defaults[section],
+            ((root["locales"] as? [String: Any])?[locale] as? [String: Any])?[section],
+            ((root["scenes"] as? [String: Any])?[scene] as? [String: Any])?[section],
+            (root["defaults"] as? [String: Any])?[section],
         ] {
             if let v = (level as? [String: Any])?[key] { return v }
         }
@@ -137,6 +139,60 @@ func sprite(at path: String) -> Sprite? {
     return s
 }
 
+func adjusted(_ sprite: Sprite, style: Style, pixelsPerUnit: CGFloat) -> NSImage {
+    let brightness = Double(style.number("brightness", 1))
+    let contrast = Double(style.number("contrast", 1))
+    let s = Double(style.number("saturation", 1))
+    let hue = Double(style.number("hue", 0)) * .pi / 180
+    let blur = style.number("blur", 0)
+    let recolor = brightness != 1 || contrast != 1 || s != 1 || hue != 0
+    guard recolor || blur > 0 else { return sprite.image }
+    let w = Int(sprite.pixelWidth), h = Int(sprite.pixelHeight)
+    let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
+    var proposed = CGRect(x: 0, y: 0, width: w, height: h)
+    guard let source = sprite.image.cgImage(forProposedRect: &proposed, context: nil, hints: nil),
+          let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                              space: srgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+          let data = ctx.data else { return sprite.image }
+    ctx.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
+    if recolor {
+        let saturate = simd_double3x3(rows: [
+            SIMD3(0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s),
+            SIMD3(0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s),
+            SIMD3(0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s),
+        ])
+        let c = cos(hue), n = sin(hue)
+        let rotate = simd_double3x3(rows: [
+            SIMD3(0.213 + c * 0.787 - n * 0.213, 0.715 - c * 0.715 - n * 0.715, 0.072 - c * 0.072 + n * 0.928),
+            SIMD3(0.213 - c * 0.213 + n * 0.143, 0.715 + c * 0.285 + n * 0.140, 0.072 - c * 0.072 - n * 0.283),
+            SIMD3(0.213 - c * 0.213 - n * 0.787, 0.715 - c * 0.715 + n * 0.715, 0.072 + c * 0.928 + n * 0.072),
+        ])
+        let lo = SIMD3<Double>(repeating: 0), hi = SIMD3<Double>(repeating: 1)
+        let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        for i in stride(from: 0, to: w * h * 4, by: 4) {
+            let a = Double(px[i + 3]) / 255
+            guard a > 0 else { continue }
+            var v = (SIMD3(Double(px[i]), Double(px[i + 1]), Double(px[i + 2])) / 255 / a)
+                .clamped(lowerBound: lo, upperBound: hi)
+            v = (v * brightness).clamped(lowerBound: lo, upperBound: hi)
+            v = ((v - 0.5) * contrast + 0.5).clamped(lowerBound: lo, upperBound: hi)
+            v = (saturate * v).clamped(lowerBound: lo, upperBound: hi)
+            v = (rotate * v).clamped(lowerBound: lo, upperBound: hi)
+            v = (v * a * 255).rounded(.toNearestOrAwayFromZero)
+            px[i] = UInt8(v.x); px[i + 1] = UInt8(v.y); px[i + 2] = UInt8(v.z)
+        }
+    }
+    guard var out = ctx.makeImage() else { return sprite.image }
+    if blur > 0 {
+        let blurred = CIImage(cgImage: out).applyingGaussianBlur(sigma: Double(blur * pixelsPerUnit))
+        if let cropped = CIContext(options: [.workingColorSpace: NSNull()])
+            .createCGImage(blurred, from: CGRect(x: 0, y: 0, width: w, height: h), format: .RGBA8, colorSpace: srgb) {
+            out = cropped
+        }
+    }
+    return NSImage(cgImage: out, size: NSSize(width: w, height: h))
+}
+
 // MARK: - Shadows
 
 func withRotation(_ degrees: CGFloat, around center: CGPoint, in cg: CGContext, draw: () -> Void) {
@@ -196,14 +252,38 @@ func drawText(_ text: String, style: Style) {
         .paragraphStyle: paragraph,
         .kern: style.number("letterSpacing", 0),
     ]
-    if let shadow = nsShadow(style) { attributes[.shadow] = shadow }
+    let fill = style.block == nil ? style : Style(root: [:], section: "", scene: "", locale: "", block: style.block)
+    let gradientHex = fill.string("gradient", "")
+    if !gradientHex.isEmpty { attributes[.foregroundColor] = NSColor.white }
+    else if let shadow = nsShadow(style) { attributes[.shadow] = shadow }
     let attributed = NSAttributedString(string: text, attributes: attributes)
     let width = style.number("width", 1200)
     let bounds = attributed.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
                                          options: [.usesLineFragmentOrigin])
-    attributed.draw(with: CGRect(x: style.number("x", 60), y: style.number("y", 90),
-                                 width: width, height: ceil(bounds.height)),
-                    options: [.usesLineFragmentOrigin])
+    let rect = CGRect(x: style.number("x", 60), y: style.number("y", 90),
+                      width: width, height: ceil(bounds.height))
+    guard !gradientHex.isEmpty, let cg = NSGraphicsContext.current?.cgContext,
+          let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                    colors: [color(hex: style.string("color", "#FFFFFF")).cgColor,
+                                             color(hex: gradientHex).cgColor] as CFArray,
+                                    locations: nil) else {
+        return attributed.draw(with: rect, options: [.usesLineFragmentOrigin])
+    }
+    let angle = fill.number("gradientAngle", 180) * .pi / 180
+    let dir = CGPoint(x: sin(angle), y: -cos(angle))
+    let half = (abs(rect.width * dir.x) + abs(rect.height * dir.y)) / 2
+    withShadow(style, in: cg) {
+        cg.beginTransparencyLayer(auxiliaryInfo: nil)
+        attributed.draw(with: rect, options: [.usesLineFragmentOrigin])
+        cg.saveGState()
+        cg.setBlendMode(.sourceIn)
+        cg.drawLinearGradient(gradient,
+                              start: CGPoint(x: rect.midX - dir.x * half, y: rect.midY - dir.y * half),
+                              end: CGPoint(x: rect.midX + dir.x * half, y: rect.midY + dir.y * half),
+                              options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        cg.restoreGState()
+        cg.endTransparencyLayer()
+    }
 }
 
 // MARK: - Render
@@ -217,15 +297,9 @@ var localeDirs = (try? fm.contentsOfDirectory(atPath: screenshotsDir))?.filter {
 if let localeFilter { localeDirs = localeDirs.filter { $0 == localeFilter } }
 if localeDirs.isEmpty { fail("no locale folders matched in \(screenshotsDir)") }
 
-let canvas = layout["canvas"] as? [String: Any]
-let canvasW = CGFloat((canvas?["width"] as? NSNumber)?.doubleValue ?? 1320)
-let canvasH = CGFloat((canvas?["height"] as? NSNumber)?.doubleValue ?? 2868)
-let background = layout["background"] as? [String: Any] ?? [:]
-let deviceConfig = layout["device"] as? [String: Any] ?? [:]
-let screenOffsetX = CGFloat((deviceConfig["screenOffsetX"] as? NSNumber)?.doubleValue ?? 75)
-let screenOffsetY = CGFloat((deviceConfig["screenOffsetY"] as? NSNumber)?.doubleValue ?? 66)
-let screenWidth = CGFloat((deviceConfig["screenWidth"] as? NSNumber)?.doubleValue ?? 1320)
-let screenCornerRadius = CGFloat((deviceConfig["screenCornerRadius"] as? NSNumber)?.doubleValue ?? 0)
+func value(_ dict: [String: Any]?, _ key: String, _ fallback: Double) -> CGFloat {
+    CGFloat((dict?[key] as? NSNumber)?.doubleValue ?? fallback)
+}
 
 var rendered = 0
 
@@ -242,16 +316,24 @@ for locale in localeDirs {
         guard let dash = stem.lastIndex(of: "-") else { continue }
         let scene = String(stem[stem.index(after: dash)...])
         if let sceneFilter, scene != sceneFilter { continue }
-        if sceneFilter == nil,
-           ((scenes[scene] as? [String: Any])?["hidden"] as? Bool) == true { continue }
+        let isPad = png.contains("iPad")
+        let root = isPad ? layout["ipad"] as? [String: Any] ?? [:] : layout
+        let sceneConfig = (root["scenes"] as? [String: Any])?[scene] as? [String: Any]
+        if sceneFilter == nil, sceneConfig?["hidden"] as? Bool == true { continue }
         guard let screenshot = sprite(at: "\(dir)/\(png)") else {
             FileHandle.standardError.write("warning: unreadable \(dir)/\(png)\n".data(using: .utf8)!)
             continue
         }
 
-        let isPad = png.contains("iPad")
-        let canvasW = isPad ? screenshot.pixelWidth : canvasW
-        let canvasH = isPad ? screenshot.pixelHeight : canvasH
+        let canvas = root["canvas"] as? [String: Any]
+        let canvasW = value(canvas, "width", 1320)
+        let canvasH = value(canvas, "height", 2868)
+        let background = root["background"] as? [String: Any] ?? [:]
+        let deviceConfig = root["device"] as? [String: Any]
+        let screenOffsetX = value(deviceConfig, "screenOffsetX", 75)
+        let screenOffsetY = value(deviceConfig, "screenOffsetY", 66)
+        let screenWidth = value(deviceConfig, "screenWidth", 1320)
+        let screenCornerRadius = value(deviceConfig, "screenCornerRadius", 0)
 
         guard let cg = CGContext(data: nil, width: Int(canvasW), height: Int(canvasH),
                                  bitsPerComponent: 8, bytesPerRow: 0,
@@ -269,14 +351,30 @@ for locale in localeDirs {
         NSGradient(starting: top, ending: bottom)?
             .draw(in: CGRect(x: 0, y: 0, width: canvasW, height: canvasH), angle: 90)
 
-        let sceneConfig = scenes[scene] as? [String: Any]
-        let extras = isPad ? [] : sceneConfig?["extraTexts"] as? [[String: Any]] ?? []
-        let sceneImages = isPad ? [] : sceneConfig?["images"] as? [[String: Any]] ?? []
-        let extraDevices = isPad ? [] : sceneConfig?["devices"] as? [[String: Any]] ?? []
+        let extras = sceneConfig?["extraTexts"] as? [[String: Any]] ?? []
+        let sceneImages = sceneConfig?["images"] as? [[String: Any]] ?? []
+        let extraDevices = sceneConfig?["devices"] as? [[String: Any]] ?? []
         var painters: [String: () -> Void] = [:]
 
         func devicePainter(shot: Sprite, style: Style, defaultX: CGFloat) -> (() -> Void)? {
             let frameName = style.string("frame", "Apple iPhone 17 Pro Max Deep Blue")
+            let rotation = style.number("rotation", 0)
+            if frameName == "none" {
+                let w = style.number("width", 1200)
+                let rect = CGRect(x: style.number("x", defaultX), y: style.number("y", 420),
+                                  width: w, height: w * shot.pixelHeight / shot.pixelWidth)
+                return {
+                    withShadow(style, in: cg) {
+                        withRotation(rotation, around: CGPoint(x: rect.midX, y: rect.midY), in: cg) {
+                            NSGraphicsContext.saveGraphicsState()
+                            NSBezierPath(roundedRect: rect, xRadius: screenCornerRadius,
+                                         yRadius: screenCornerRadius).addClip()
+                            shot.image.draw(in: rect)
+                            NSGraphicsContext.restoreGraphicsState()
+                        }
+                    }
+                }
+            }
             guard let frame = sprite(at: "\(studioDir)/frames/\(frameName).png") else {
                 fail("missing frame art \(studioDir)/frames/\(frameName).png")
             }
@@ -289,7 +387,6 @@ for locale in localeDirs {
             let screenRect = CGRect(x: dx + screenOffsetX * s, y: dy + screenOffsetY * s,
                                     width: screenWidth * s, height: screenH * s)
             let center = CGPoint(x: dx + frameW / 2, y: dy + frameH / 2)
-            let rotation = style.number("rotation", 0)
             return {
                 withShadow(style, in: cg) {
                     withRotation(rotation, around: center, in: cg) {
@@ -306,31 +403,14 @@ for locale in localeDirs {
             }
         }
 
-        if isPad {
-            let shotH = canvasH * 0.76
-            let shotW = shotH * screenshot.pixelWidth / screenshot.pixelHeight
-            let rect = CGRect(x: (canvasW - shotW) / 2, y: canvasH - shotH - canvasH * 0.04,
-                              width: shotW, height: shotH)
-            let shadow = Style(section: "device", scene: scene, locale: locale,
-                               block: ["shadowBlur": 60, "shadowOpacity": 0.45, "shadowY": 24])
-            painters["device"] = {
-                withShadow(shadow, in: cg) {
-                    NSGraphicsContext.saveGraphicsState()
-                    NSBezierPath(roundedRect: rect, xRadius: 40, yRadius: 40).addClip()
-                    screenshot.image.draw(in: rect)
-                    NSGraphicsContext.restoreGraphicsState()
-                }
-            }
-        } else {
-            let deviceStyle = Style(section: "device", scene: scene, locale: locale, block: nil)
-            painters["device"] = devicePainter(
-                shot: screenshot, style: deviceStyle,
-                defaultX: (canvasW - deviceStyle.number("width", 1200)) / 2)
-        }
+        let deviceStyle = Style(root: root, section: "device", scene: scene, locale: locale, block: nil)
+        painters["device"] = devicePainter(
+            shot: screenshot, style: deviceStyle,
+            defaultX: (canvasW - deviceStyle.number("width", 1200)) / 2)
 
         let capturePrefix = String(stem[..<dash])
         for (i, block) in extraDevices.enumerated() {
-            let style = Style(section: "device", scene: scene, locale: locale, block: block)
+            let style = Style(root: root, section: "device", scene: scene, locale: locale, block: block)
             guard let shotScene = block["shot"] as? String,
                   let shot = sprite(at: "\(dir)/\(capturePrefix)-\(shotScene).png") else {
                 FileHandle.standardError.write("warning: missing device shot \(block["shot"] ?? "?") for \(scene)\n".data(using: .utf8)!)
@@ -339,13 +419,10 @@ for locale in localeDirs {
             painters["device\(i + 1)"] = devicePainter(shot: shot, style: style, defaultX: 200)
         }
 
-        let padTitle: [String: Any]? = isPad
-            ? ["x": 120, "y": canvasH * 0.045, "width": canvasW - 240, "size": 130]
-            : nil
         painters["title"] = {
             if let caption = titles[scene], !caption.isEmpty {
                 let text = isPad ? caption.replacingOccurrences(of: "\n", with: " ") : caption
-                drawText(text, style: Style(section: "title", scene: scene, locale: locale, block: padTitle))
+                drawText(text, style: Style(root: root, section: "title", scene: scene, locale: locale, block: nil))
             }
         }
 
@@ -353,7 +430,7 @@ for locale in localeDirs {
             painters["extra\(i)"] = {
                 let texts = block["text"] as? [String: String] ?? [:]
                 guard let text = texts[locale] ?? texts["en-US"], !text.isEmpty else { return }
-                drawText(text, style: Style(section: "title", scene: scene, locale: locale, block: block))
+                drawText(text, style: Style(root: root, section: "title", scene: scene, locale: locale, block: block))
             }
         }
 
@@ -364,14 +441,15 @@ for locale in localeDirs {
                     FileHandle.standardError.write("warning: missing image \(block["src"] ?? "?")\n".data(using: .utf8)!)
                     return
                 }
-                let style = Style(section: "image", scene: scene, locale: locale, block: block)
+                let style = Style(root: root, section: "image", scene: scene, locale: locale, block: block)
                 let w = style.number("width", 600)
                 let rect = CGRect(x: style.number("x", 100), y: style.number("y", 100),
                                   width: w, height: w * image.pixelHeight / image.pixelWidth)
+                let drawn = adjusted(image, style: style, pixelsPerUnit: image.pixelWidth / w)
                 withShadow(style, in: cg) {
                     withRotation(style.number("rotation", 0),
                                  around: CGPoint(x: rect.midX, y: rect.midY), in: cg) {
-                        image.image.draw(in: rect, from: .zero, operation: .sourceOver,
+                        drawn.draw(in: rect, from: .zero, operation: .sourceOver,
                                          fraction: style.number("opacity", 1),
                                          respectFlipped: true, hints: nil)
                     }

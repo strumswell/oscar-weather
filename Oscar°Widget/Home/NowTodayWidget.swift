@@ -35,7 +35,7 @@ struct NowTodayEntryView: View {
     }
 }
 
-private struct ForecastSmallView: View {
+struct ForecastSmallView: View {
     let entry: HomeEntry
     private var units: Units { SettingService.resolvedUnits }
 

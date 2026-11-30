@@ -76,6 +76,9 @@ final class MapLayers {
     }
 
     func refreshIfStale() async {
+        radar.resumeLoads()
+        model.resumeLoads()
+        clouds.resumeLoads()
         if settings.oscarRadarLayer {
             await radar.refreshIfStale()
         } else if settings.cloudLayerActive {

@@ -37,7 +37,7 @@ enum ScreenshotFixtures {
         return ScreenshotMode.scene == .hourlyDetail
     }
 
-    private static var approachingStory: Bool {
+    static var approachingStory: Bool {
         if let story = override("screenshotStory") { return story == "approaching" }
         return ScreenshotMode.scene == .nowRain
     }

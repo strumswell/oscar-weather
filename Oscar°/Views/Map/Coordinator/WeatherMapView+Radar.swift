@@ -15,7 +15,7 @@ extension WeatherMapView.Coordinator {
         renderedIndex: Int, loadedCount: Int, frameCount: Int,
         isPlaying: Bool, motion: RadarMotionData?, smoothMotion: Bool,
         softRendering: Bool, arrowsEnabled: Bool, visible: Bool, player: (any TimelinePlayerState)?,
-        snow: RadarSnowOverlay? = nil
+        snow: RadarSnowOverlay? = nil, coverage: GridPayloadBox? = nil, basemap: MapBasemapStyle = .fiord
     ) {
         guard active, let state else {
             removeArrowLayer(from: style)
@@ -76,6 +76,7 @@ extension WeatherMapView.Coordinator {
             lastRenderIndex = -1
             recenterIntoRadarBoundsIfNeeded(animated: true)
         }
+        if !layer.setCoverage(coverage, basemap: basemap) { scheduleSyncRetry() }
 
         let interpolate = smoothMotion && !UIAccessibility.isReduceMotionEnabled
 

@@ -98,18 +98,22 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/state":
             layout = json.loads((STUDIO / "layout.json").read_text())
-            first = SCREENSHOTS / locales()[0]
-            scenes = sorted(
+            found = locales()
+            captures = sorted(
                 p.name[: -len(".png")].rsplit("-", 1)
-                for p in first.glob("*.png")
+                for p in ((SCREENSHOTS / found[0]).glob("*.png") if found else [])
                 if "-" in p.name and "_framed" not in p.name
-                # Watch shots ship raw; iPad shots are framed automatically.
-                and "watch" not in p.name.lower() and "ipad" not in p.name.lower()
+                # Watch shots ship raw.
+                and "watch" not in p.name.lower()
             )
+
+            def family(is_pad):
+                own = [c for c in captures if ("ipad" in c[0].lower()) == is_pad]
+                return {"device": own[0][0] if own else "", "scenes": [c[1] for c in own]}
+
             self.send_json({
-                "locales": locales(),
-                "device": scenes[0][0] if scenes else "",
-                "scenes": [s[1] for s in scenes],
+                "locales": found,
+                "families": {"iphone": family(False), "ipad": family(True)},
                 "layout": layout,
                 "fonts": sorted(p.name for p in (SCREENSHOTS / "fonts").glob("*.[ot]tf")),
                 # The system families SwiftUI offers (SF Pro = .default,
@@ -131,6 +135,9 @@ class Handler(SimpleHTTPRequestHandler):
                     p.name for p in (STUDIO / "images").glob("*.*")
                     if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
                 ) if (STUDIO / "images").is_dir() else [],
+                "assets": sorted(
+                    "../../" + str(p.relative_to(ROOT)) for p in (ROOT / "img" / "weather-assets").rglob("*.png")
+                ),
                 "watchShots": {
                     loc: sorted(
                         p.name for p in (SCREENSHOTS / loc).glob("*.png")
@@ -239,6 +246,7 @@ if __name__ == "__main__":
     import os
 
     os.chdir(ROOT)
+    ThreadingHTTPServer.request_queue_size = 256
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
     print(f"Frame Studio: {url}  (Ctrl-C to stop)")

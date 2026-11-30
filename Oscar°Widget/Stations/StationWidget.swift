@@ -66,7 +66,7 @@ struct NoStationView: View {
     }
 }
 
-private struct StationHomeView: View {
+struct StationHomeView: View {
     let station: Components.Schemas.NearbyStation?
     let isDay: Bool
     let isMedium: Bool

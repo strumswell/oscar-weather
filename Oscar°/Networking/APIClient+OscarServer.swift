@@ -104,6 +104,17 @@ extension APIClient {
     }
   }
 
+  /// nil for 404 (older server or a region without a mask): no veil.
+  func radarCoverage(region: String) async throws -> Data? {
+    switch try await oscarServer.getRadarCoverage(.init(path: .init(region: region))) {
+    case .ok(let ok):
+      return try await Data(collecting: ok.body.binary, upTo: Self.assetByteLimit)
+    case .undocumented(let statusCode, _):
+      if statusCode == 404 { return nil }
+      throw URLError(.badServerResponse)
+    }
+  }
+
   func radarSnowField(region: String, key: String) async throws -> Data {
     switch try await oscarServer.getRadarSnowField(.init(path: .init(region: region, key: key))) {
     case .ok(let ok):

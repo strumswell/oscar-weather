@@ -30,7 +30,7 @@ struct WindProvider: PlaceTimelineSource {
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [WindLockScreenEntry] {
         let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates)
-        let now = Date()
+        let now = WidgetClock.now()
         let direction = weather.current?.wind_direction_10m
 
         var entry = WindLockScreenEntry(
@@ -181,7 +181,7 @@ private func windAccessibilityText(_ entry: WindLockScreenEntry, units: Units) -
 }
 
 #if os(iOS)
-private struct WindDialView: View {
+struct WindDialView: View {
     let entry: WindLockScreenEntry
     @Environment(\.widgetRenderingMode) private var renderingMode
     private var units: Units { SettingService.resolvedUnits }

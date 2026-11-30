@@ -27,7 +27,7 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
         }
     }
 
-    private func forecastEntry(
+    func forecastEntry(
         coordinates: CLLocationCoordinate2D,
         locationName: String,
         cityID: String?,
@@ -48,15 +48,16 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
             weather: weather, precipSeries: precipSeries, coordinates: coordinates
         )
 
+        let now = WidgetClock.now()
         return DailyForecastEntry(
-            date: .now,
+            date: now,
             location: locationName,
             days: days,
             minTemp: lows.min() ?? 0,
             maxTemp: highs.max() ?? 40,
             backgroundGradient: gradient,
             cityID: cityID,
-            staleNote: staleText(fetchedAt, at: .now, timeZone: weather.locationTimeZone)
+            staleNote: staleText(fetchedAt, at: now, timeZone: weather.locationTimeZone)
         )
     }
 
@@ -73,7 +74,7 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
         let codes: [Double]? = daily?.weathercode
         let probabilities: [Double?]? = daily?.precipitation_probability_max
         let sums: [Double]? = daily?.precipitation_sum
-        guard let firstDay = weather.dayIndex(at: .now) else { return [] }
+        guard let firstDay = weather.dayIndex(at: WidgetClock.now()) else { return [] }
         let dayCount = min(times?.count ?? 0, firstDay + count)
 
         var days: [DayForecast] = []

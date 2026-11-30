@@ -904,6 +904,28 @@ paths:
               schema:
                 type: string
                 format: binary
+  /radar/{region}/coverage:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: getRadarCoverage
+      tags:
+        - Oscar Server
+      summary: Radar coverage mask over image_bounds (raw DEFLATE)
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Same container as the value grid, own (smaller) size: 255 = a radar sees the pixel, 0 = no coverage"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
   /radar/{region}/snow/relief:
     servers:
       - url: https://server.oscars.love

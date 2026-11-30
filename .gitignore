@@ -33,3 +33,6 @@ fastlane/social-studio/compositions/
 
 # Open-Meteo customer API key (written by ci_scripts/ci_post_clone.sh on Xcode Cloud)
 Config/Secrets.xcconfig
+
+# Weather sprites rendered by bin/weather-assets.swift (used by Frame Studio)
+img/weather-assets/

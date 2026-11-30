@@ -15,9 +15,10 @@ final class WeatherAtmosphericAdapter {
 
     func getWidgetFullGradient(
         from weather: Weather,
-        at location: CLLocationCoordinate2D
+        at location: CLLocationCoordinate2D,
+        for date: Date? = nil
     ) -> LinearGradient {
-        let snapshot = AtmosphereWeatherMapper.snapshot(from: weather, at: location)
+        let snapshot = AtmosphereWeatherMapper.snapshot(from: weather, at: location, for: date)
 
         if weather.debug {
             Self.logger.debug("AtmosphericAdapter: condition=\(String(describing: snapshot.condition), privacy: .public) cloud=\(snapshot.cloudCoverage, privacy: .public) precip=\(snapshot.precipitationAmount, privacy: .public)")

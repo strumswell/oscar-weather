@@ -413,6 +413,7 @@ struct WeatherMapView: UIViewRepresentable {
                                                          west: view.sw.longitude, east: view.ne.longitude))
             }
             let radarSnow = radarState?.snow
+            let radarCoverage = radarState?.coverage
             let radarBounds = radarState?.bounds
             let radarFrame = radarState?.currentFrame
             let radarRenderedIndex = radarState?.renderFrameIndex ?? radarState?.currentFrameIndex ?? 0
@@ -480,7 +481,8 @@ struct WeatherMapView: UIViewRepresentable {
                       loadedCount: radarLoadedCount, frameCount: radarFrameCount,
                       isPlaying: radarIsPlaying, motion: radarMotion, smoothMotion: smoothMotion,
                       softRendering: softRendering, arrowsEnabled: motionArrows && !showsModelPart,
-                      visible: !showsModelPart || sweeping, player: radarPlayer, snow: radarSnow)
+                      visible: !showsModelPart || sweeping, player: radarPlayer, snow: radarSnow,
+                      coverage: radarCoverage, basemap: basemapStyle)
             syncModelLayer(style: style,
                            selection: activeTileLayer ?? (continuationActive ? modelState?.currentLayer : nil),
                            visible: activeTileLayer != nil || showsModelPart || sweeping, state: modelState,

@@ -19,18 +19,18 @@ enum WidgetCache {
         fetch: () async throws -> T
     ) async throws -> (value: T, fetchedAt: Date) {
         let file = directory.appending(path: "\(key).json")
-        if maxAge > 0, let stored = load(T.self, from: file), Date().timeIntervalSince(stored.fetchedAt) < maxAge {
+        if maxAge > 0, let stored = load(T.self, from: file), WidgetClock.now().timeIntervalSince(stored.fetchedAt) < maxAge {
             return (stored.value, stored.fetchedAt)
         }
         do {
             let value = try await fetch()
-            let now = Date()
+            let now = WidgetClock.now()
             if let data = try? JSONEncoder().encode(Stored(fetchedAt: now, value: value)) {
                 try? data.write(to: file, options: .atomic)
             }
             return (value, now)
         } catch {
-            guard let stored = load(T.self, from: file), Date().timeIntervalSince(stored.fetchedAt) < maxStale else { throw error }
+            guard let stored = load(T.self, from: file), WidgetClock.now().timeIntervalSince(stored.fetchedAt) < maxStale else { throw error }
             return (stored.value, stored.fetchedAt)
         }
     }

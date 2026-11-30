@@ -278,6 +278,7 @@
       }
     },
     "%lld %% · %.1f mm" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -322,6 +323,7 @@
       }
     },
     "%lld %% • %.1f mm" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -366,6 +368,7 @@
       }
     },
     "%lld°" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -409,401 +412,6 @@
         }
       }
     },
-    "+10 °C" : {
-
-    },
-    "+20 °C" : {
-
-    },
-    "+30 °C" : {
-
-    },
-    "+40 °C" : {
-
-    },
-    "+50 °C" : {
-
-    },
-    "Gerade Schneeregen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerade Schneeregen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix now"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu anda karla karışık yağmur yağıyor"
-          }
-        }
-      }
-    },
-    "Leichter Schneefall" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leichter Schneefall"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light snow"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hafif kar yağışı"
-          }
-        }
-      }
-    },
-    "Leichter Schneeregen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leichter Schneeregen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light wintry mix"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hafif karla karışık yağmur"
-          }
-        }
-      }
-    },
-    "Neuer Niederschlag gegen %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuer Niederschlag gegen %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More precipitation around %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ civarında yeni yağış"
-          }
-        }
-      }
-    },
-    "Niederschlagsverlauf" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niederschlagsverlauf"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Precipitation Timeline"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağış Zaman Çizelgesi"
-          }
-        }
-      }
-    },
-    "Schneefall ab %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall ab %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow from %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ saatinden itibaren kar yağışı"
-          }
-        }
-      }
-    },
-    "Schneefall in Kürze" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall in Kürze"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow soon"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakında kar yağışı"
-          }
-        }
-      }
-    },
-    "Schneefall vorbei" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall vorbei"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow ended"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı bitti"
-          }
-        }
-      }
-    },
-    "Schneeregen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karla karışık yağmur"
-          }
-        }
-      }
-    },
-    "Schneeregen ab %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen ab %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix from %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ saatinden itibaren karla karışık yağmur"
-          }
-        }
-      }
-    },
-    "Schneeregen in Kürze" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen in Kürze"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix soon"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakında karla karışık yağmur"
-          }
-        }
-      }
-    },
-    "Schneeregen vorbei" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen vorbei"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix ended"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karla karışık yağmur bitti"
-          }
-        }
-      }
-    },
-    "Schneit gerade" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneit gerade"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snowing now"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu anda kar yağıyor"
-          }
-        }
-      }
-    },
-    "Starker Schneefall" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starker Schneefall"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heavy snow"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yoğun kar yağışı"
-          }
-        }
-      }
-    },
-    "Starker Schneeregen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starker Schneeregen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heavy wintry mix"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şiddetli karla karışık yağmur"
-          }
-        }
-      }
-    },
-    "ab %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ab %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "from %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ itibarıyla"
-          }
-        }
-      }
-    },
-    "bis %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "until %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitiş %@"
-          }
-        }
-      }
-    },
-    "−10 °C" : {
-
-    },
-    "−20 °C" : {
-
-    },
     "−24 h" : {
       "localizations" : {
         "de" : {
@@ -825,30 +433,6 @@
           }
         }
       }
-    },
-    "−30 °C" : {
-
-    },
-    "−40 °C" : {
-
-    },
-    "≥8 m/s" : {
-
-    },
-    "0 °C" : {
-
-    },
-    "0 m/s" : {
-
-    },
-    "2 m/s" : {
-
-    },
-    "4 m/s" : {
-
-    },
-    "6 m/s" : {
-
     },
     "12 Stunden" : {
       "localizations" : {
@@ -895,6 +479,7 @@
       }
     },
     "24 h" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1026,23 +611,27 @@
         }
       }
     },
-    "950" : {
-
-    },
-    "970" : {
-
-    },
-    "990" : {
-
-    },
-    "1010" : {
-
-    },
-    "1030" : {
-
-    },
-    "1060" : {
-
+    "ab %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ itibarıyla"
+          }
+        }
+      }
     },
     "Ab %@ regnet es." : {
       "localizations" : {
@@ -1508,6 +1097,28 @@
         }
       }
     },
+    "bis %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş %@"
+          }
+        }
+      }
+    },
     "Bis zu %@" : {
       "comment" : "Widget Regenverlauf: stärkster Regen der nächsten 90 Minuten",
       "localizations" : {
@@ -1622,7 +1233,6 @@
     },
     "climate.yearCount" : {
       "comment" : "Heat/frost rows in the climate detail: how many of the recorded years crossed the threshold. TR renders it as a possessive (\"30 yılın 5'i\"); the count already carries its suffix.",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2278,6 +1888,7 @@
       }
     },
     "gemessen %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2317,6 +1928,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favori istasyonunuzdan veya en yakın istasyondan ölçülen değerler."
+          }
+        }
+      }
+    },
+    "Gerade Schneeregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade Schneeregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda karla karışık yağmur yağıyor"
           }
         }
       }
@@ -2476,28 +2109,6 @@
         }
       }
     },
-    "Größere Zweige und kleine Bäume bewegen sich." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Größere Zweige und kleine Bäume bewegen sich."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larger branches and small trees move."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha büyük dallar ve küçük ağaçlar hareket eder."
-          }
-        }
-      }
-    },
     "Große Bäume bewegen sich, Zweige können brechen." : {
       "localizations" : {
         "de" : {
@@ -2516,6 +2127,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Büyük ağaçlar hareket eder, dallar kırılabilir."
+          }
+        }
+      }
+    },
+    "Größere Zweige und kleine Bäume bewegen sich." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größere Zweige und kleine Bäume bewegen sich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger branches and small trees move."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha büyük dallar ve küçük ağaçlar hareket eder."
           }
         }
       }
@@ -2645,7 +2278,6 @@
     },
     "Hoch" : {
       "comment" : "UV-Kategorie 6-7",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2777,28 +2409,6 @@
         }
       }
     },
-    "Jetzt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jetzt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdi"
-          }
-        }
-      }
-    },
     "jetzt" : {
       "comment" : "Live Activity: unit line under the current rain rate, e.g. \"mm/h jetzt\"",
       "localizations" : {
@@ -2818,6 +2428,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "şimdi"
+          }
+        }
+      }
+    },
+    "Jetzt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi"
           }
         }
       }
@@ -3220,6 +2852,50 @@
         }
       }
     },
+    "Leichter Schneefall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichter Schneefall"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light snow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif kar yağışı"
+          }
+        }
+      }
+    },
+    "Leichter Schneeregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichter Schneeregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light wintry mix"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif karla karışık yağmur"
+          }
+        }
+      }
+    },
     "Leiser Zug" : {
       "localizations" : {
         "de" : {
@@ -3308,29 +2984,6 @@
         }
       }
     },
-    "max." : {
-      "comment" : "Live Activity: unit line under the peak rain rate still to come, e.g. \"mm/h max.\"",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "max."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "max"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "maks."
-          }
-        }
-      }
-    },
     "Mäßig" : {
       "comment" : "UV-Kategorie 3-5",
       "localizations" : {
@@ -3372,6 +3025,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta esinti"
+          }
+        }
+      }
+    },
+    "max." : {
+      "comment" : "Live Activity: unit line under the peak rain rate still to come, e.g. \"mm/h max.\"",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maks."
           }
         }
       }
@@ -3466,6 +3142,7 @@
     },
     "N" : {
       "comment" : "Kompass Nord",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3644,6 +3321,28 @@
         }
       }
     },
+    "Neuer Niederschlag gegen %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Niederschlag gegen %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More precipitation around %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ civarında yeni yağış"
+          }
+        }
+      }
+    },
     "Neuer Regen gegen %@" : {
       "localizations" : {
         "de" : {
@@ -3684,6 +3383,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hollanda ve Batı Avrupa"
+          }
+        }
+      }
+    },
+    "Niederschlagsverlauf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niederschlagsverlauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precipitation Timeline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağış Zaman Çizelgesi"
           }
         }
       }
@@ -3758,6 +3479,7 @@
     },
     "NO" : {
       "comment" : "Kompass Nordost",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3825,6 +3547,7 @@
     },
     "NW" : {
       "comment" : "Kompass Nordwest",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3871,6 +3594,7 @@
     },
     "O" : {
       "comment" : "Kompass Ost",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4630,6 +4354,7 @@
     },
     "S" : {
       "comment" : "Kompass Süd",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4759,6 +4484,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kar yağışı"
+          }
+        }
+      }
+    },
+    "Schneefall ab %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall ab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow from %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatinden itibaren kar yağışı"
+          }
+        }
+      }
+    },
+    "Schneefall in Kürze" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall in Kürze"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow soon"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakında kar yağışı"
+          }
+        }
+      }
+    },
+    "Schneefall vorbei" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall vorbei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow ended"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı bitti"
+          }
+        }
+      }
+    },
+    "Schneeregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur"
+          }
+        }
+      }
+    },
+    "Schneeregen ab %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen ab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix from %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatinden itibaren karla karışık yağmur"
+          }
+        }
+      }
+    },
+    "Schneeregen in Kürze" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen in Kürze"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix soon"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakında karla karışık yağmur"
+          }
+        }
+      }
+    },
+    "Schneeregen vorbei" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen vorbei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix ended"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur bitti"
+          }
+        }
+      }
+    },
+    "Schneit gerade" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneit gerade"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowing now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda kar yağıyor"
           }
         }
       }
@@ -4945,6 +4846,7 @@
     },
     "SO" : {
       "comment" : "Kompass Südost",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5209,6 +5111,50 @@
         }
       }
     },
+    "Starker Schneefall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starker Schneefall"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy snow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoğun kar yağışı"
+          }
+        }
+      }
+    },
+    "Starker Schneeregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starker Schneeregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy wintry mix"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şiddetli karla karışık yağmur"
+          }
+        }
+      }
+    },
     "Starker Wind" : {
       "localizations" : {
         "de" : {
@@ -5365,6 +5311,7 @@
     },
     "SW" : {
       "comment" : "Kompass Südwest",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5785,6 +5732,7 @@
     },
     "W" : {
       "comment" : "Kompass West",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

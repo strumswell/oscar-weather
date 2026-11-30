@@ -167,6 +167,11 @@ final class ModelGridLayerState {
         pumpLoads()
     }
 
+    func resumeLoads() {
+        loadsHeld = false
+        pumpLoads()
+    }
+
     // MARK: - Load
 
     func loadLayer(_ layer: WeatherTileLayer, after cutoff: Date? = nil) async {

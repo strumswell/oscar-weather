@@ -67,6 +67,9 @@ final class OscarRadarState {
 
     var bounds: OscarRadarBounds?
     private(set) var motion: RadarMotionData?
+    /// Where the region's radars see (255) or not (0), over `bounds`; nil draws no veil.
+    private(set) var coverage: GridPayloadBox?
+    @ObservationIgnored private var coverageData: Data?
     private(set) var region: RadarRegion = .germany
     var isLoading: Bool = false
     var currentFrameIndex: Int = 0 {
@@ -195,6 +198,8 @@ final class OscarRadarState {
         frameDates = []
         bounds = nil
         motion = nil
+        coverage = nil
+        coverageData = nil
         loadedFrameIndices.removeAll()
         renderFrameIndex = nil
         currentFrameIndex = 0
@@ -275,6 +280,11 @@ final class OscarRadarState {
 
     func endScrubbing() {}
 
+    func resumeLoads() {
+        loadsHeld = false
+        pumpLoads()
+    }
+
     func beginMapInteraction() {
         guard !isMapInteracting else { return }
         isMapInteracting = true
@@ -336,6 +346,15 @@ final class OscarRadarState {
                     let data = await Self.fetchMotionData(region: motionRegion)
                     guard let self, self.loadSessionID == sessionID else { return }
                     self.motion = data
+                }
+                Task { [weak self] in
+                    let data = try? await APIClient.shared.radarCoverage(region: motionRegion.pathComponent)
+                    guard let self, self.loadSessionID == sessionID, data != self.coverageData else { return }
+                    var grid: RadarGridPayload?
+                    if let data { grid = await RadarFrameDecodeLane.shared.decodeRawGrid(data) }
+                    guard self.loadSessionID == sessionID else { return }
+                    self.coverageData = data
+                    self.coverage = grid.map(GridPayloadBox.init)
                 }
 
                 self.loadsHeld = false

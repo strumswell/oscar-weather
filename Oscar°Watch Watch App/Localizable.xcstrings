@@ -1,10 +1,10 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
-    "%@ mm/h" : {
+    "%@ Tage" : {
 
     },
-    "%@ Tage" : {
+    "+%lld min" : {
 
     },
     "7 Tage" : {
@@ -42,6 +42,12 @@
 
     },
     "50 km · 35 Tage" : {
+
+    },
+    "ab %@" : {
+
+    },
+    "Ab %@ regnet es." : {
 
     },
     "alle %lld Std." : {
@@ -97,6 +103,9 @@
         }
       }
     },
+    "bis %@" : {
+
+    },
     "Blätter rascheln, Wind ist im Gesicht spürbar." : {
 
     },
@@ -134,7 +143,19 @@
         }
       }
     },
+    "Es regnet bis %@." : {
+
+    },
+    "Es regnet noch etwa %lld Minuten." : {
+
+    },
+    "Es regnet noch mindestens %lld Minuten." : {
+
+    },
     "Europa" : {
+
+    },
+    "Extrem" : {
 
     },
     "Fiord" : {
@@ -187,10 +208,10 @@
     "Globales Modell des chinesischen Wetterdienstes." : {
 
     },
-    "Großbritannien" : {
+    "Größere Zweige und kleine Bäume bewegen sich." : {
 
     },
-    "Größere Zweige und kleine Bäume bewegen sich." : {
+    "Großbritannien" : {
 
     },
     "Große Bäume bewegen sich, Zweige können brechen." : {
@@ -262,6 +283,9 @@
         }
       }
     },
+    "Kein Regen in Sicht." : {
+
+    },
     "Keine Daten" : {
       "localizations" : {
         "en" : {
@@ -332,10 +356,16 @@
     "Korea" : {
 
     },
+    "Leicht" : {
+
+    },
     "Leichte Brise" : {
 
     },
     "Leiser Zug" : {
+
+    },
+    "Mäßig" : {
 
     },
     "Mäßige Brise" : {
@@ -618,6 +648,9 @@
     "Sonnenaufgang bis Sonnenuntergang" : {
 
     },
+    "Stark" : {
+
+    },
     "Starker Wind" : {
 
     },
@@ -670,6 +703,9 @@
           }
         }
       }
+    },
+    "Trocken" : {
+
     },
     "Uhr" : {
       "localizations" : {

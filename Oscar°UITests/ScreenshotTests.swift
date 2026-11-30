@@ -138,13 +138,17 @@ final class ScreenshotTests: XCTestCase {
         let hourly = app.descendants(matching: .any)["now.hourly"].firstMatch
         scrollTo(hourly, in: app)
         let targetY: CGFloat = 150
-        let delta = hourly.frame.minY - targetY
-        if delta > 1 {
-            let window = app.windows.firstMatch.frame
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<3 {
+            let header = hourly.frame
+            let delta = header.minY - targetY
+            guard abs(delta) > 6 else { break }
+            let from = app.coordinate(withNormalizedOffset: CGVector(
+                dx: 0.5, dy: header.midY / window.height))
             let to = app.coordinate(withNormalizedOffset: CGVector(
-                dx: 0.5, dy: 0.75 - delta / window.height))
+                dx: 0.5, dy: (header.midY - delta) / window.height))
             from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
+            usleep(500_000)
         }
         sleep(3)
         snapshot("02_forecast", timeWaitingForIdle: 0)

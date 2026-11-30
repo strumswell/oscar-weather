@@ -58,6 +58,8 @@
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
   input[type=color] { width: 30px; height: 26px; padding: 2px; flex-shrink: 0; }
   input[type=checkbox] { width: auto; }
+  input[type=range] { background: none; border: 0; padding: 0; accent-color: var(--accent); }
+  input[type=range] + input { width: 62px; flex-shrink: 0; }
   textarea { resize: vertical; min-height: 54px; }
 
   /* ---------- nav ---------- */
@@ -81,6 +83,7 @@
                      border-radius: 4px; background: var(--bg3); flex-shrink: 0;
                      border: 1px solid var(--line); }
   .scene img.thumb.sq { width: 26px; height: 30px; }
+  .scene img.thumb.wide { width: 40px; height: 30px; }
   .scene .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scene .dot { width: 5px; height: 5px; border-radius: 3px; background: var(--accent);
                 flex-shrink: 0; }
@@ -129,6 +132,14 @@
   .hint { color: var(--faint); font-size: 11px; margin: 2px 0 8px; word-break: break-word;
           line-height: 1.45; }
   .stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+  .media { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .media img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--bg3);
+               border: 1px solid var(--line); border-radius: 6px; cursor: pointer; padding: 2px; }
+  .media img:hover { border-color: var(--accent); }
+  aside h3 { font-size: 10px; color: var(--faint); margin: 4px 0 6px; font-weight: 600; }
+  .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .swatches button { height: 34px; padding: 0; border-radius: 6px; border: 1px solid var(--line2); }
+  .swatches button:hover { border-color: var(--accent); }
   .check { display: flex; gap: 6px; align-items: center; color: var(--dim);
            font-size: 11.5px; margin-bottom: 7px; }
 
@@ -155,7 +166,7 @@
 
 <nav>
   <div class="seg" id="navTabs">
-    <button data-tab="ios" class="on">iOS</button><button data-tab="watch">watchOS</button><button data-tab="library">Library</button>
+    <button data-tab="ios" class="on">iOS</button><button data-tab="ipados">iPadOS</button><button data-tab="watch">watchOS</button><button data-tab="library">Library</button>
   </div>
   <div id="navList"></div>
 </nav>
@@ -191,13 +202,16 @@ const api = {
   post: (p, body) => fetch(p, { method: "POST", body: JSON.stringify(body) }).then(r => r.json()),
 };
 
-let state;                 // /api/state payload; state.layout is the live model
+let state;                 // /api/state payload; state.file is layout.json, state.layout the active family's root
 let titles = {};           // locale -> {scene: caption}
 let dirtyTitles = new Set();
 let dirtyLayout = false;
 // sel: 'device' | 'device1'.. | 'title' | 'extra0'.. | 'image0'.. | null
 // tab: 'ios' (layout editing) | 'watch' (raw capture review) | 'library'
-let cur = { scene: null, locale: null, sel: null, tab: "ios", watchShot: 0 };
+// sel is the single selection; a multi-selection lives in multi (sel is null
+// then), and any direct sel assignment drops it.
+let cur = { scene: null, locale: null, _sel: null, multi: null, tab: "ios", watchShot: 0, family: "iphone",
+            get sel() { return this._sel; }, set sel(key) { this._sel = key; this.multi = null; } };
 let stageScale = 0.28;
 const fontFamilies = {};   // font path -> loaded css family name
 const geoCache = {};       // sel key -> {x, y, w, h, rotation} for handles
@@ -319,12 +333,63 @@ function moveLayer(direction) {
 }
 function removeFromOrder(prefix, index) {
   const sc = currentScene();
-  if (!sc?.order) return;
   const re = new RegExp(`^${prefix}(\\d+)$`);
-  sc.order = sc.order.filter(k => k !== prefix + index).map(k => {
+  const renumber = (keys) => keys.filter(k => k !== prefix + index).map(k => {
     const m = k.match(re);
     return m && +m[1] > index ? prefix + (+m[1] - 1) : k;
   });
+  if (sc?.order) sc.order = renumber(sc.order);
+  if (sc?.groups) {
+    sc.groups = sc.groups.map(renumber).filter(g => g.length > 1);
+    if (!sc.groups.length) delete sc.groups;
+  }
+}
+
+// ---------------------------------------------------------------- groups
+
+function picked() { return cur.sel !== null ? [cur.sel] : cur.multi ?? []; }
+function groupOf(key) { return currentScene()?.groups?.find(g => g.includes(key)); }
+function setGroups(groups) {
+  const sc = (state.layout.scenes[cur.scene] ??= {});
+  if (groups.length) sc.groups = groups; else delete sc.groups;
+  markDirty();
+  renderInspector();
+}
+function groupPicked() {
+  const keys = picked();
+  if (keys.length < 2) return;
+  setGroups([...(currentScene()?.groups ?? []).filter(g => !g.some(k => keys.includes(k))), [...keys]]);
+}
+function ungroupPicked() {
+  const keys = picked();
+  setGroups((currentScene()?.groups ?? []).filter(g => !g.some(k => keys.includes(k))));
+}
+function visualBox(key) {
+  const el = elFor(key);
+  const s = $("stage").getBoundingClientRect();
+  const r = (el.querySelector(".rotor") ?? el).getBoundingClientRect();
+  return { x: (r.left - s.left) / stageScale, y: (r.top - s.top) / stageScale,
+           r: (r.right - s.left) / stageScale, b: (r.bottom - s.top) / stageScale };
+}
+function unionBox(boxes) {
+  return { x: Math.min(...boxes.map(b => b.x)), y: Math.min(...boxes.map(b => b.y)),
+           r: Math.max(...boxes.map(b => b.r)), b: Math.max(...boxes.map(b => b.b)) };
+}
+// Groups align as one unit (members keep their offsets); a lone unit aligns
+// to the canvas, several align to their shared bounds.
+function alignPicked(edge) {
+  const units = [];
+  for (const k of picked()) if (!units.some(u => u.includes(k))) units.push(groupOf(k) ?? [k]);
+  const boxes = units.map(u => unionBox(u.map(visualBox)));
+  const [w, h] = canvasSize();
+  const t = units.length === 1 ? { x: 0, y: 0, r: w, b: h } : unionBox(boxes);
+  units.forEach((u, i) => {
+    const b = boxes[i];
+    const [axis, d] = { left: ["x", t.x - b.x], center: ["x", (t.x + t.r - b.x - b.r) / 2], right: ["x", t.r - b.r],
+                        top: ["y", t.y - b.y], middle: ["y", (t.y + t.b - b.y - b.b) / 2], bottom: ["y", t.b - b.b] }[edge];
+    for (const k of u) writePos(k, axis, resolveFor(k, axis, defaultPos(sectionFor(k))[axis]) + Math.round(d));
+  });
+  renderStage();
 }
 
 // ---------------------------------------------------------------- fonts
@@ -368,6 +433,24 @@ function shotPath(locale, scene) {
   return `/fastlane/screenshots/${locale}/${state.device}-${scene}.png`;
 }
 
+// Gradient text clips the background to the glyphs; text-shadow would paint
+// over that fill, so the shadow moves to a drop-shadow filter instead.
+function gradientFor(selKey, prop, fallback) {
+  return selKey.startsWith("extra") ? blockFor(selKey)?.[prop] ?? fallback : resolveFor(selKey, prop, fallback);
+}
+function textFill(el, selKey) {
+  const color = resolveFor(selKey, "color", "#FFFFFF");
+  const gradient = gradientFor(selKey, "gradient", "");
+  const shadow = shadowCss(selKey);
+  el.style.background = gradient
+    ? `linear-gradient(${gradientFor(selKey, "gradientAngle", 180)}deg, ${color}, ${gradient})` : "";
+  el.style.webkitBackgroundClip = el.style.backgroundClip = gradient ? "text" : "";
+  el.style.color = gradient ? "transparent" : color;
+  el.style.caretColor = gradient ? color : "";
+  el.style.textShadow = gradient ? "" : shadow;
+  el.style.filter = gradient && shadow ? `drop-shadow(${shadow})` : "";
+}
+
 async function styleTextBlock(el, selKey, caption) {
   const px = (v) => v + "px";
   el.textContent = caption;
@@ -375,11 +458,10 @@ async function styleTextBlock(el, selKey, caption) {
   el.style.top = px(resolveFor(selKey, "y", 90));
   el.style.width = px(resolveFor(selKey, "width", 1200));
   el.style.fontSize = px(resolveFor(selKey, "size", 110));
-  el.style.color = resolveFor(selKey, "color", "#FFFFFF");
+  textFill(el, selKey);
   el.style.textAlign = resolveFor(selKey, "align", "center");
   el.style.lineHeight = resolveFor(selKey, "lineHeight", 1.05);
   el.style.letterSpacing = px(resolveFor(selKey, "letterSpacing", 0));
-  el.style.textShadow = shadowCss(selKey);
   // Weight rides the 'wght' variation axis only (no CSS font-weight): static
   // single-style fonts stay unsynthesized, exactly like CoreText in compose.
   const weight = resolveFor(selKey, "fontWeight", 0);
@@ -397,10 +479,21 @@ async function styleDeviceGroup(wrapper, selKey, shotScene) {
   const dx = resolveFor(selKey, "x", (w - frameW) / 2);
   const dy = resolveFor(selKey, "y", 420);
   const frameName = resolveFor(selKey, "frame", "Apple iPhone 17 Pro Max Deep Blue");
-  frameImg.src = `/fastlane/frame-studio/frames/${encodeURIComponent(frameName)}.png`;
-  await frameImg.decode().catch(() => {});
-  const aspect = frameImg.naturalHeight / frameImg.naturalWidth || 2.04;
-  const s = frameW / (frameImg.naturalWidth || 1470);
+  const bare = frameName === "none";
+  const dev = state.layout.device ?? {};
+  shotImg.src = shotPath(cur.locale, shotScene);
+  frameImg.style.display = bare ? "none" : "";
+  if (bare) {
+    frameImg.removeAttribute("src");
+    await shotImg.decode().catch(() => {});
+  } else {
+    frameImg.src = `/fastlane/frame-studio/frames/${encodeURIComponent(frameName)}.png`;
+    await frameImg.decode().catch(() => {});
+  }
+  const aspect = bare
+    ? shotImg.naturalHeight / shotImg.naturalWidth || 0.75
+    : frameImg.naturalHeight / frameImg.naturalWidth || 2.04;
+  const s = bare ? 1 : frameW / (frameImg.naturalWidth || 1470);
   const rotation = resolveFor(selKey, "rotation", 0);
   wrapper.style.left = dx + "px";
   wrapper.style.top = dy + "px";
@@ -411,11 +504,9 @@ async function styleDeviceGroup(wrapper, selKey, shotScene) {
   rotor.style.transform = rotation ? `rotate(${rotation}deg)` : "";
   frameImg.style.inset = "0";
   frameImg.style.width = "100%";
-  shotImg.src = shotPath(cur.locale, shotScene);
-  const dev = state.layout.device ?? {};
-  shotImg.style.left = (dev.screenOffsetX ?? 75) * s + "px";
-  shotImg.style.top = (dev.screenOffsetY ?? 66) * s + "px";
-  shotImg.style.width = (dev.screenWidth ?? 1320) * s + "px";
+  shotImg.style.left = bare ? "0" : (dev.screenOffsetX ?? 75) * s + "px";
+  shotImg.style.top = bare ? "0" : (dev.screenOffsetY ?? 66) * s + "px";
+  shotImg.style.width = bare ? "100%" : (dev.screenWidth ?? 1320) * s + "px";
   shotImg.style.borderRadius = (dev.screenCornerRadius ?? 0) * s + "px";
   geoCache[selKey] = { x: dx, y: dy, w: frameW, h: frameW * aspect, rotation };
 }
@@ -463,7 +554,8 @@ async function renderStage(rebuildInspector = true) {
   }
 
   // Title
-  const caption = titles[cur.locale]?.[cur.scene] ?? "";
+  const rawCaption = titles[cur.locale]?.[cur.scene] ?? "";
+  const caption = cur.family === "ipad" ? rawCaption.replace(/\n/g, " ") : rawCaption;
   const title = $("titleBlock");
   await styleTextBlock(title, "title", caption);
   if (stale()) return;
@@ -515,6 +607,10 @@ async function renderStage(rebuildInspector = true) {
     wrapper.style.zIndex = zOf(key);
     img.style.width = "100%";
     img.style.transform = rotation ? `rotate(${rotation}deg)` : "";
+    img.style.filter = imageAdjustments.some(([p, , def]) => (block[p] ?? def) !== def)
+      ? `brightness(${block.brightness ?? 1}) contrast(${block.contrast ?? 1}) saturate(${block.saturation ?? 1}) hue-rotate(${block.hue ?? 0}deg) blur(${block.blur ?? 0}px)`
+      : "";
+    img.style.clipPath = block.blur ? "inset(0)" : "";
     geoCache[key] = { x: block.x ?? 100, y: block.y ?? 100, w: width, h: height, rotation };
     imageHolder.appendChild(wrapper);
     makeDraggable(wrapper, key);
@@ -659,29 +755,37 @@ function makeDraggable(el, key) {
   el.onpointerdown = (e) => {
     if (el.isContentEditable) return;  // inline editing: let the browser place the caret
     e.preventDefault();
-    select(key);
+    if (e.shiftKey || e.metaKey) return select(key, true);
+    if (!picked().includes(key)) select(key);
+    const keys = picked();
     const [w] = canvasSize();
-    const def = defaultPos(sectionFor(key));
-    const startX = resolveFor(key, "x", def.x);
-    const startY = resolveFor(key, "y", def.y);
+    const starts = keys.map(k => {
+      const def = defaultPos(sectionFor(k));
+      return [resolveFor(k, "x", def.x), resolveFor(k, "y", def.y)];
+    });
     const width = resolveFor(key, "width", isDeviceKey(key) ? 1200 : 600);
     const px = e.clientX, py = e.clientY;
     el.setPointerCapture(e.pointerId);
     el.onpointermove = (ev) => {
-      let nx = Math.round(startX + (ev.clientX - px) / stageScale);
-      const ny = Math.round(startY + (ev.clientY - py) / stageScale);
-      const centered = Math.abs(nx + width / 2 - w / 2) < 8;
+      let ox = (ev.clientX - px) / stageScale;
+      const oy = (ev.clientY - py) / stageScale;
+      const centered = keys.length === 1 && Math.abs(Math.round(starts[0][0] + ox) + width / 2 - w / 2) < 8;
       $("centerGuide").style.display = centered ? "block" : "none";
-      if (centered) nx = Math.round((w - width) / 2);
-      writePos(key, "x", nx);
-      writePos(key, "y", ny);
-      el.style.left = nx + "px";
-      el.style.top = ny + "px";
-      if (geoCache[key]) {
-        geoCache[key].x = nx;
-        geoCache[key].y = ny;
-        positionHandles(geoCache[key]);
-      }
+      if (centered) ox = Math.round((w - width) / 2) - starts[0][0];
+      keys.forEach((k, i) => {
+        const nx = Math.round(starts[i][0] + ox);
+        const ny = Math.round(starts[i][1] + oy);
+        writePos(k, "x", nx);
+        writePos(k, "y", ny);
+        const kel = elFor(k);
+        kel.style.left = nx + "px";
+        kel.style.top = ny + "px";
+        if (geoCache[k]) {
+          geoCache[k].x = nx;
+          geoCache[k].y = ny;
+        }
+      });
+      if (keys.length === 1 && geoCache[key]) positionHandles(geoCache[key]);
       renderInspector();
     };
     el.onpointerup = el.onpointercancel = () => {
@@ -696,7 +800,8 @@ function makeDraggable(el, key) {
 // textarea); blur or Escape ends editing and re-renders.
 function makeTextEditable(el, key) {
   el.ondblclick = () => {
-    if (el.isContentEditable) return;
+    // iPad joins the shared caption's lines; typing here would drop the iPhone line breaks.
+    if (el.isContentEditable || (key === "title" && cur.family === "ipad")) return;
     select(key);
     el.classList.add("editing");
     try { el.contentEditable = "plaintext-only"; } catch { el.contentEditable = "true"; }
@@ -734,33 +839,48 @@ function makeTextEditable(el, key) {
 
 document.addEventListener("keydown", (e) => {
   if (e.metaKey && e.key === "s") { e.preventDefault(); save(); return; }
-  if (cur.sel === null || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
+  if (!picked().length || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
       || document.activeElement.isContentEditable) return;
+  if (e.metaKey && e.key.toLowerCase() === "g") {
+    e.preventDefault();
+    return e.shiftKey ? ungroupPicked() : groupPicked();
+  }
   const step = e.shiftKey ? 10 : 1;
   const delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
   if (!delta) return;
   e.preventDefault();
-  const def = defaultPos(sectionFor(cur.sel));
-  writePos(cur.sel, "x", resolveFor(cur.sel, "x", def.x) + delta[0]);
-  writePos(cur.sel, "y", resolveFor(cur.sel, "y", def.y) + delta[1]);
+  for (const k of picked()) {
+    const def = defaultPos(sectionFor(k));
+    writePos(k, "x", resolveFor(k, "x", def.x) + delta[0]);
+    writePos(k, "y", resolveFor(k, "y", def.y) + delta[1]);
+  }
   renderStage();
 });
 
-function select(key) {
+// Selecting a grouped element selects its whole group; additive (Shift/Cmd)
+// toggles the element (or its group) in and out of the selection.
+function select(key, additive = false) {
   // Clicks on other elements preventDefault, so an active inline editor never
   // loses focus on its own — end its session explicitly.
   const active = document.activeElement;
   if (active?.isContentEditable && active !== elFor(key)) active.blur();
-  cur.sel = key;
+  const keys = key === null ? [] : [...(groupOf(key) ?? [key])];
+  const prev = picked();
+  const next = !additive ? keys
+    : prev.includes(key) ? prev.filter(k => !keys.includes(k))
+    : [...prev, ...keys.filter(k => !prev.includes(k))];
+  cur.sel = next.length === 1 ? next[0] : null;
+  if (next.length > 1) cur.multi = next;
   applySelection();
   renderHandles();
   renderInspector();
 }
 function applySelection() {
-  $("deviceGroup").classList.toggle("selected", cur.sel === "device");
-  $("titleBlock").classList.toggle("selected", cur.sel === "title");
+  const keys = picked();
+  $("deviceGroup").classList.toggle("selected", keys.includes("device"));
+  $("titleBlock").classList.toggle("selected", keys.includes("title"));
   document.querySelectorAll("[data-key]").forEach((el) =>
-    el.classList.toggle("selected", el.dataset.key === cur.sel));
+    el.classList.toggle("selected", keys.includes(el.dataset.key)));
 }
 
 // ---------------------------------------------------------------- nav
@@ -771,10 +891,20 @@ function firstVisibleScene() {
   return state.scenes.find(s => !state.layout.scenes?.[s]?.hidden) ?? state.scenes[0];
 }
 
+// The iOS and iPadOS tabs both edit layouts ("ios" mode), each for its own
+// capture family; Library follows whichever family was picked last.
+function layoutTab() { return cur.family === "ipad" ? "ipados" : "ios"; }
+
 function selectTab(tab) {
+  if (tab === "ios" || tab === "ipados") {
+    const family = tab === "ipados" ? "ipad" : "iphone";
+    if (family !== cur.family) { setFamily(family); renderStage(); }
+    tab = "ios";
+  }
   cur.tab = tab;
+  const active = tab === "ios" ? layoutTab() : tab;
   document.querySelectorAll("#navTabs button").forEach(b =>
-    b.classList.toggle("on", b.dataset.tab === tab));
+    b.classList.toggle("on", b.dataset.tab === active));
   $("watchPane").style.display = tab === "watch" ? "block" : "none";
   $("stage").style.display = tab === "watch" ? "none" : "block";
   if (tab === "ios" && state.layout.scenes?.[cur.scene]?.hidden) {
@@ -798,7 +928,7 @@ function renderNav() {
 function sceneRow(scene, { active = false, badges = "", buttons = [] } = {}) {
   const el = document.createElement("div");
   el.className = "scene" + (active ? " active" : "");
-  el.innerHTML = `<img class="thumb" loading="lazy" src="${shotPath(cur.locale, scene)}">
+  el.innerHTML = `<img class="thumb${cur.family === "ipad" ? " wide" : ""}" loading="lazy" src="${shotPath(cur.locale, scene)}">
     <span class="grow">${scene}</span>${badges}`;
   for (const [label, title, fn] of buttons) {
     const b = document.createElement("button");
@@ -906,13 +1036,13 @@ function addCaptureToLayout(scene) {
   devices.push({ shot: scene, x: 160, y: 900, width: 700, rotation: -8 });
   cur.sel = "device" + devices.length;
   markDirty();
-  selectTab("ios");
+  selectTab(layoutTab());
   renderStage();
 }
 
 function addMediaToLayout(file) {
   placeImage("images/" + file);
-  selectTab("ios");
+  selectTab(layoutTab());
   renderStage();
 }
 
@@ -950,6 +1080,10 @@ function shadowFields(key) {
                          num("i_shY", resolveFor(key, "shadowY", 0)))) +
     `<div class="hint">Shows once blur or offset is non-zero. Color row: color · opacity.</div>`);
 }
+function alignRows(label) {
+  const seg = (edges) => `<div class="seg">${edges.map(a => `<button data-align-sel="${a}">${a}</button>`).join("")}</div>`;
+  return field(label, seg(["left", "center", "right"])) + field("", seg(["top", "middle", "bottom"]));
+}
 function posLocaleRow(section) {
   return `<div class="check"><input type="checkbox" id="i_posLocale"
     ${posIsPerLocale(section) ? "checked" : ""}>
@@ -972,7 +1106,15 @@ function renderInspector() {
   const sceneHasOverride = !!currentScene() && Object.keys(currentScene()).length;
 
   let html = "";
-  if (key === null) {
+  const keys = picked();
+  if (keys.length > 1) {
+    html = group(`${keys.length} selected`, `<div class="stack">
+      <button class="small" id="i_group">Group (⌘G)</button>
+      <button class="small" id="i_ungroup" ${keys.some(groupOf) ? "" : "disabled"}>Ungroup (⇧⌘G)</button></div>` +
+      alignRows("Align") +
+      `<div class="hint">Shift- or ⌘-click adds and removes elements. Groups align as one unit;
+        a single group aligns to the canvas.</div>`);
+  } else if (key === null) {
     html = group("Selection", `<div class="hint">Click the device, a text, or an image to
       edit it. Drag to move, arrows to nudge (⇧ = 10 px). Devices and images get corner
       handles to resize and a top knob to rotate.</div>`);
@@ -982,7 +1124,7 @@ function renderInspector() {
       inner += field("Shows", `<select id="i_shot">${state.scenes.map(s =>
         `<option ${s === block.shot ? "selected" : ""}>${s}</option>`).join("")}</select>`);
     }
-    inner += field("Frame", `<select id="i_frame">${state.frames.map(f =>
+    inner += field("Frame", `<select id="i_frame">${["none", ...state.frames].map(f =>
       `<option ${f === resolveFor(key, "frame", "Apple iPhone 17 Pro Max Deep Blue") ? "selected" : ""}>${f}</option>`).join("")}</select>`);
     inner += field("Position", pair(num("i_x", resolveFor(key, "x", defaultPos("device").x)),
                                     num("i_y", resolveFor(key, "y", 420))));
@@ -991,8 +1133,8 @@ function renderInspector() {
     inner += `<div class="hint">Width row: width · rotation°.</div>`;
     if (!isExtraDevice) {
       inner += field("Screen radius", num("i_screenRadius", state.layout.device?.screenCornerRadius ?? 0));
-      inner += `<div class="hint">Rounds the screenshot's corners under the bezel
-        (device-wide, frame px; 180 fits the Pro Max).</div>`;
+      inner += `<div class="hint">Rounds the screenshot's corners (device-wide; frame px under a
+        bezel, 180 fits the Pro Max; canvas px with frame none).</div>`;
       inner += posLocaleRow("device");
     }
     inner += `<div class="stack">
@@ -1012,12 +1154,18 @@ function renderInspector() {
     inner += layerButtons();
     inner += `<div class="stack"><button class="small danger" id="i_delete">Delete image</button></div>`;
     html += group("Image", inner);
+    html += group("Adjust", imageAdjustments.map(([prop, label, def, min, max, step]) =>
+      field(label, pair(`<input type="range" id="i_r_${prop}" min="${min}" max="${max}" step="${step}" value="${block[prop] ?? def}">`,
+                        num("i_n_" + prop, block[prop] ?? def, step)))).join("") +
+      `<div class="stack"><button class="small" id="i_adjReset">Reset adjustments</button></div>`);
     html += shadowFields(key);
   } else {
     const captionValue = isExtra
       ? (block.text?.[cur.locale] ?? "")
       : (titles[cur.locale]?.[cur.scene] ?? "");
     let inner = `<textarea id="i_text" rows="3">${captionValue.replace(/</g, "&lt;")}</textarea>`;
+    if (!isExtra && cur.family === "ipad") inner += `<div class="hint">Shared with iPhone; iPad joins
+      the lines into one.</div>`;
     const localeFont = state.layout.locales?.[cur.locale]?.title?.font;
     inner += field("Font", `<select id="i_font">${fontOptions(resolveFor(key, "font", ""))}</select>`);
     inner += `<div class="check"><input type="checkbox" id="i_fontLocale"
@@ -1029,6 +1177,11 @@ function renderInspector() {
       `<option value="${v}" ${String(v) === String(curWeight) ? "selected" : ""}>${label}</option>`).join("")}</select>`);
     inner += field("Size", pair(num("i_size", resolveFor(key, "size", 110)),
                                 `<input type="color" id="i_color" value="${resolveFor(key, "color", "#FFFFFF")}">`));
+    const gradient = gradientFor(key, "gradient", "");
+    inner += field("Gradient", pair(`<input type="checkbox" id="i_gradOn" ${gradient ? "checked" : ""}>`,
+      gradient ? `<input type="color" id="i_gradient" value="${gradient}">` +
+                 num("i_gradAngle", gradientFor(key, "gradientAngle", 180)) : ""));
+    if (gradient) inner += `<div class="hint">Gradient row: color → end color · angle° (180 = top to bottom).</div>`;
     inner += field("Align", `<div class="seg">${["left", "center", "right"].map(a =>
       `<button data-align="${a}" class="${a === resolveFor(key, "align", "center") ? "on" : ""}">${a}</button>`).join("")}</div>`);
     inner += field("Position", pair(num("i_x", resolveFor(key, "x", 60)),
@@ -1046,20 +1199,51 @@ function renderInspector() {
     html += shadowFields(key);
   }
 
+  if (keys.length === 1) html += group("Align to canvas", alignRows("Canvas"));
+
   html += group("Scene", `<div class="stack">
     <button class="small" id="i_addText">Add extra text</button>
     <button class="small" id="i_syncLocales" title="Make this scene's device and caption positions identical in every language">Sync positions across languages</button>
     <button class="small" id="i_resetScene" ${sceneHasOverride ? "" : "disabled"}>Reset scene to defaults</button>
-  </div>
-  <div class="hint">Captures and media are added from the Library tab.</div>`);
+  </div>`);
+
+  html += group("Add to this screenshot", `<h3>Captures</h3><div class="media">${state.scenes.map(scene =>
+      `<img alt="" loading="lazy" data-capture="${scene}" title="${scene}" src="${shotPath(cur.locale, scene)}">`).join("")}</div>
+    <h3>Images</h3><div class="media">${[...state.images.map(f => "images/" + f), ...state.assets].map(src =>
+      `<img alt="" loading="lazy" data-media="${src}" title="${src.split("/").slice(-2).join("/")}"
+        src="/fastlane/frame-studio/${src.split("/").map(encodeURIComponent).join("/")}">`).join("")}</div>
+    <button class="small" id="i_upload">Upload image…</button>`);
 
   html += group("Background",
+    `<div class="swatches">${skyPresets.map(([name, top, bottom]) =>
+      `<button title="${name} ${top} → ${bottom}" data-sky="${top},${bottom}"
+        style="background:linear-gradient(180deg, ${top}, ${bottom})"></button>`).join("")}</div>` +
     field("Top", `<input type="color" id="i_bgTop" value="${state.layout.background?.top ?? "#3AA0FF"}">`) +
     field("Bottom", `<input type="color" id="i_bgBottom" value="${state.layout.background?.bottom ?? "#0067DF"}">`));
 
   box.innerHTML = html;
   wireInspector(key, block, isExtra, isImage, isExtraDevice);
 }
+
+// Same CSS filter order compose.swift replicates: [prop, label, default, min, max, step].
+const imageAdjustments = [
+  ["brightness", "Brightness", 1, 0, 2, 0.01],
+  ["contrast", "Contrast", 1, 0, 2, 0.01],
+  ["saturation", "Saturation", 1, 0, 2, 0.01],
+  ["hue", "Hue°", 0, -180, 180, 1],
+  ["blur", "Blur", 0, 0, 40, 0.5],
+];
+
+const skyPresets = [
+  ["Brand", "#3AA0FF", "#0067DF"],
+  ["Day", "#337ADB", "#ADD6F2"],
+  ["Golden hour", "#618FD6", "#FAA87A"],
+  ["Twilight", "#0F1C47", "#244285"],
+  ["Night", "#060A18", "#0B0D1C"],
+  ["Rain", "#3B6297", "#91A7B6"],
+  ["Storm", "#2B3A40", "#476B6B"],
+  ["Card wash", "#1F4F8F", "#6E9FD0"],
+];
 
 function fontOptions(current) {
   const options = [];
@@ -1120,6 +1304,22 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
   // Image
   bind("i_iwidth", "width");
   bind("i_iopacity", "opacity");
+  for (const [prop, , def] of isImage ? imageAdjustments : []) {
+    const range = $("i_r_" + prop), box = $("i_n_" + prop);
+    range.oninput = box.oninput = (e) => {
+      const v = Number(e.target.value);
+      (e.target === range ? box : range).value = v;
+      if (v === def) delete block[prop];
+      else block[prop] = v;
+      markDirty();
+      renderStage(false);
+    };
+  }
+  on("i_adjReset", "onclick", () => {
+    for (const [prop] of imageAdjustments) delete block[prop];
+    markDirty();
+    renderStage();
+  });
 
   // Text: update the stage block's text node directly — no re-render needed
   // for a caption change, and the textarea keeps focus.
@@ -1155,7 +1355,21 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
     renderStage();
   });
   bind("i_size", "size");
-  on("i_color", "oninput", (e) => { writeFor(key, "color", e.target.value.toUpperCase()); renderStage(false); });
+  on("i_color", "oninput", (e) => { writeFor(key, "color", e.target.value.toUpperCase()); const el = elFor(key); if (el) textFill(el, key); });
+  on("i_color", "onchange", () => renderStage(false));
+  on("i_gradOn", "onchange", (e) => {
+    if (e.target.checked) writeFor(key, "gradient", "#B9DAFF");
+    else {
+      const target = blockFor(key) ?? state.layout.scenes[cur.scene]?.[sectionFor(key)];
+      if (target) delete target.gradient;
+      if (gradientFor(key, "gradient", "")) writeFor(key, "gradient", "");
+      markDirty();
+    }
+    renderStage();
+  });
+  on("i_gradient", "oninput", (e) => { writeFor(key, "gradient", e.target.value.toUpperCase()); const el = elFor(key); if (el) textFill(el, key); });
+  on("i_gradient", "onchange", () => renderStage(false));
+  bind("i_gradAngle", "gradientAngle");
   document.querySelectorAll("[data-align]").forEach((b) =>
     b.onclick = () => { writeFor(key, "align", b.dataset.align); renderStage(); });
   bind("i_twidth", "width");
@@ -1163,7 +1377,8 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
   bind("i_letterSpacing", "letterSpacing");
 
   // Shadow (any element)
-  on("i_shColor", "oninput", (e) => { writeFor(key, "shadowColor", e.target.value.toUpperCase()); renderStage(false); });
+  on("i_shColor", "oninput", (e) => { writeFor(key, "shadowColor", e.target.value.toUpperCase()); });
+  on("i_shColor", "onchange", () => renderStage(false));
   bind("i_shOpacity", "shadowOpacity");
   bind("i_shBlur", "shadowBlur");
   bind("i_shX", "shadowX");
@@ -1215,6 +1430,11 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
     renderStage();
   });
 
+  // Multi-selection
+  on("i_group", "onclick", groupPicked);
+  on("i_ungroup", "onclick", ungroupPicked);
+  document.querySelectorAll("[data-align-sel]").forEach((b) => b.onclick = () => alignPicked(b.dataset.alignSel));
+
   // Scene actions
   on("i_addText", "onclick", () => {
     state.layout.scenes[cur.scene] ??= {};
@@ -1225,6 +1445,11 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
     renderStage();
   });
   on("i_syncLocales", "onclick", syncAcrossLocales);
+  on("i_upload", "onclick", () => $("imgFile").click());
+  document.querySelectorAll("[data-capture]").forEach(el =>
+    el.onclick = () => addCaptureToLayout(el.dataset.capture));
+  document.querySelectorAll("[data-media]").forEach(el =>
+    el.onclick = () => placeImage(el.dataset.media));
   on("i_resetScene", "onclick", () => {
     delete state.layout.scenes[cur.scene];
     cur.sel = null;
@@ -1232,8 +1457,16 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
     renderStage();
     renderNav();
   });
-  on("i_bgTop", "oninput", (e) => { (state.layout.background ??= {}).top = e.target.value.toUpperCase(); markDirty(); renderStage(false); });
-  on("i_bgBottom", "oninput", (e) => { (state.layout.background ??= {}).bottom = e.target.value.toUpperCase(); markDirty(); renderStage(false); });
+  document.querySelectorAll("[data-sky]").forEach(b => b.onclick = () => {
+    const [top, bottom] = b.dataset.sky.split(",");
+    state.layout.background = { top, bottom };
+    markDirty();
+    renderStage();
+  });
+  const paintBg = () => $("bg").style.background =
+    `linear-gradient(180deg, ${state.layout.background?.top ?? "#3AA0FF"}, ${state.layout.background?.bottom ?? "#0067DF"})`;
+  on("i_bgTop", "oninput", (e) => { (state.layout.background ??= {}).top = e.target.value.toUpperCase(); markDirty(); paintBg(); });
+  on("i_bgBottom", "oninput", (e) => { (state.layout.background ??= {}).bottom = e.target.value.toUpperCase(); markDirty(); paintBg(); });
 }
 
 function placeImage(src) {
@@ -1260,7 +1493,7 @@ $("imgFile").onchange = async (e) => {
   const name = result.src.split("/").pop();
   if (!state.images.includes(name)) state.images.push(name);
   placeImage(result.src);
-  if (cur.tab !== "ios") selectTab("ios");
+  if (cur.tab !== "ios") selectTab(layoutTab());
   setStatus("image uploaded");
 };
 
@@ -1331,12 +1564,23 @@ function renderLocaleTabs() {
   }
 }
 
+function setFamily(family) {
+  cur.family = family;
+  state.layout = family === "ipad" ? (state.file.ipad ??= {}) : state.file;
+  state.layout.scenes ??= {};
+  state.layout.defaults ??= {};
+  state.device = state.families[family].device;
+  state.scenes = state.families[family].scenes;
+  cur.scene = firstVisibleScene();
+  cur.sel = null;
+}
+
 async function loadTitles(locale) {
   if (!titles[locale]) titles[locale] = await api.get(`/api/titles/${locale}`);
 }
 
 async function save() {
-  const jobs = [api.put("/api/layout", state.layout)];
+  const jobs = [api.put("/api/layout", state.file)];
   for (const locale of dirtyTitles) jobs.push(api.put(`/api/titles/${locale}`, titles[locale]));
   await Promise.all(jobs);
   dirtyTitles.clear();
@@ -1374,13 +1618,19 @@ window.addEventListener("beforeunload", (e) => { if (dirtyLayout || dirtyTitles.
 
 (async function boot() {
   state = await api.get("/api/state");
-  state.layout.scenes ??= {};
-  state.layout.defaults ??= {};
+  state.file = state.layout;
   state.images ??= [];
+  state.assets ??= [];
   state.systemFonts ??= [];
   state.watchShots ??= {};
+  if (!state.locales.length) {
+    $("navList").innerHTML = `<div class="hint" style="margin:8px 6px">No captures yet. A
+      bin/screenshots.sh run deletes them first and copies new ones in after each language
+      pass; reload then.</div>`;
+    return;
+  }
   cur.locale = state.locales[0];
-  cur.scene = firstVisibleScene();
+  setFamily("iphone");
   await loadTitles(cur.locale);
   renderLocaleTabs();
   document.querySelectorAll("#navTabs button").forEach(b =>

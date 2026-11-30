@@ -58,7 +58,7 @@ struct RainTimelineProvider: PlaceTimelineSource {
         let weather = isHome ? (try? await WidgetForecast.forecast(coordinates))?.value : nil
         let timeZone = weather?.locationTimeZone ?? WidgetForecast.cachedTimeZone(coordinates)
         let sky = await skyGradient(weather, series: series, coordinates: coordinates)
-        let dates = radarFailed ? [Date()] : nowcastEntryDates(refreshMinutes: refreshMinutes)
+        let dates = radarFailed ? [WidgetClock.now()] : nowcastEntryDates(refreshMinutes: refreshMinutes)
         return dates.map { date in
             var entry = radarFailed
                 ? Self.emptyEntry(now: date, headline: String(localized: "Radar nicht erreichbar"), hasRadarCoverage: true)

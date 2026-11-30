@@ -28,7 +28,8 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     //            w: 1 / (rain_above − snow_below)
     // pattern — xy: flake tiles per uv unit at the coarser zoom octave, z: blend to the finer
     //           octave, w: rain_above °C
-    struct RadarParams { float4 p; float4 wipe; float4 snow; float4 snowRamp; float4 pattern; };
+    // veil — premultiplied colour laid under the rain where the coverage mask says no radar; a = 0: off
+    struct RadarParams { float4 p; float4 wipe; float4 snow; float4 snowRamp; float4 pattern; float4 veil; };
 
     vertex RadarVOut radar_style_vs(uint vid [[vertex_id]],
                                     constant float4* clip [[buffer(0)]],
@@ -101,6 +102,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                                   texture2d<float> snowB   [[texture(5)]],
                                   texture2d<float> terrain [[texture(6)]],
                                   texture2d<half>  flakeTile [[texture(7)]],
+                                  texture2d<float> coverage [[texture(8)]],
                                   constant RadarParams& p [[buffer(0)]]) {
         constexpr sampler dataSampler(filter::linear, address::clamp_to_edge);
         // Derivatives must come from uniform control flow; the flake samples sit in branches.
@@ -132,11 +134,16 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                 c.rgb = mix(c.rgb, half3(c.a), mark.r);                                // white flake
             }
         }
+        c *= half(p.p.y);                                      // palette is premultiplied
+        if (p.veil.a > 0.0) {
+            half seen = half(smoothstep(0.35, 0.65, coverage.sample(dataSampler, in.uv).r));
+            c += half4(p.veil) * (1.0h - seen) * (1.0h - c.a);
+        }
         if (p.wipe.y != 0.0) {                                 // radar ↔ model handover sweep
             float kept = (p.wipe.x - in.ndcX) * p.wipe.y;
             c *= half(smoothstep(-p.wipe.z, p.wipe.z, kept));
         }
-        return c * half(p.p.y);                                // palette is premultiplied
+        return c;
     }
     """
 
@@ -161,6 +168,9 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     nonisolated(unsafe) private var snowBlend = SIMD2<Float>.zero
     nonisolated(unsafe) private var snowRamp = SIMD4<Float>.zero
     nonisolated(unsafe) private var snowRainAbove: Float = 0
+    nonisolated(unsafe) private var coverageTexture: MTLTexture?
+    nonisolated(unsafe) private var veil = SIMD4<Float>.zero
+    private var coverageSource: GridPayloadBox?
     private var snowTerrain: (id: String, texture: MTLTexture)?
     /// Terrain id being inflated off the main actor, and the latest `setSnow` call waiting for it.
     private var snowInflatingID: String?
@@ -398,6 +408,30 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         return true
     }
 
+    /// Coverage mask of the radar region (nil: no veil). Returns false while Metal is not set up yet.
+    @MainActor @discardableResult
+    func setCoverage(_ mask: GridPayloadBox?, basemap: MapBasemapStyle) -> Bool {
+        if mask !== coverageSource {
+            guard let device = stateLock.withLock({ self.device }) else { return false }
+            coverageSource = mask
+            let texture = mask.flatMap { Self.r8Texture($0.payload, device: device) }
+            stateLock.withLock { coverageTexture = texture }
+            setNeedsDisplay()
+        }
+        // Premultiplied. Darkening is invisible on the near-black dark style, so it gets a light haze.
+        let color: SIMD4<Float> = switch basemap {
+        case .positron: SIMD4(64 / 255, 72 / 255, 92 / 255, 1) * 0.26
+        case .fiord: SIMD4(0, 0, 0, 0.5)
+        case .dark: SIMD4(190 / 255, 200 / 255, 220 / 255, 1) * 0.16
+        }
+        let changed = stateLock.withLock { () -> Bool in
+            defer { veil = color }
+            return veil != color
+        }
+        if changed { setNeedsDisplay() }
+        return true
+    }
+
     @MainActor
     private func hideSnow() {
         let wasOn = stateLock.withLock {
@@ -594,12 +628,14 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         flowTextures.removeAll()
         snowTerrain = nil
         snowStepTextures.removeAll()
+        coverageSource = nil
         stateLock.withLock {
             textureA = nil
             textureB = nil
             flowTexture = nil
             flowScale = 0
             snowTextures = nil
+            coverageTexture = nil
         }
     }
 
@@ -695,7 +731,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
              bounds: self.overlayBounds, phase: self.phase, opacity: self.opacity,
              sampling: self.samplingMode, wipe: self.wipe,
              snow: self.snowTextures, snowBlend: self.snowBlend, snowRamp: self.snowRamp,
-             snowRainAbove: self.snowRainAbove)
+             snowRainAbove: self.snowRainAbove, coverage: self.coverageTexture, veil: self.veil)
         }
         let shouldLogFirstDraw = stateLock.withLock {
             guard !didLogFirstDraw else { return false }
@@ -757,13 +793,14 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                       SIMD4<Float>(snapshot.snowBlend.x, snapshot.snowBlend.y, snapshot.snow == nil ? 0 : 1, 0),
                       snapshot.snowRamp,
                       SIMD4<Float>(Float(spanX * tiles), Float(spanY * tiles),
-                                   Float(octaveBlend * octaveBlend * (3 - 2 * octaveBlend)), snapshot.snowRainAbove)]
+                                   Float(octaveBlend * octaveBlend * (3 - 2 * octaveBlend)), snapshot.snowRainAbove),
+                      snapshot.coverage == nil ? .zero : snapshot.veil]
 
         renderEncoder.setRenderPipelineState(pipelineState)
         renderEncoder.setDepthStencilState(depthStencilState)
         renderEncoder.setVertexBytes(clipPositions, length: MemoryLayout<SIMD4<Float>>.stride * 4, index: 0)
         renderEncoder.setVertexBytes(uvs, length: MemoryLayout<SIMD2<Float>>.stride * 4, index: 1)
-        renderEncoder.setFragmentBytes(params, length: MemoryLayout<SIMD4<Float>>.stride * 5, index: 0)
+        renderEncoder.setFragmentBytes(params, length: MemoryLayout<SIMD4<Float>>.stride * params.count, index: 0)
         renderEncoder.setFragmentTexture(textureA, index: 0)
         renderEncoder.setFragmentTexture(textureB ?? textureA, index: 1)
         renderEncoder.setFragmentTexture(paletteTexture, index: 2)
@@ -773,6 +810,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         renderEncoder.setFragmentTexture(snapshot.snow?.b ?? textureA, index: 5)
         renderEncoder.setFragmentTexture(snapshot.snow?.terrain ?? textureA, index: 6)
         renderEncoder.setFragmentTexture(snapshot.snow?.tile ?? paletteTexture, index: 7)
+        renderEncoder.setFragmentTexture(snapshot.coverage ?? textureA, index: 8)
         renderEncoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
     }
 }

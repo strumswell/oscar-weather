@@ -191,12 +191,13 @@ extension WeatherAtmosphericAdapter {
         coordinates: CLLocationCoordinate2D
     ) async -> LinearGradient {
         let dayBegin = weather.hourly?.time.first ?? 0
+        let now = WidgetClock.now()
         return await MainActor.run {
             let weatherForRendering = Weather()
-            weatherForRendering.time = (Date.now.timeIntervalSince1970 - Double(dayBegin)) / 86400.0
+            weatherForRendering.time = (now.timeIntervalSince1970 - Double(dayBegin)) / 86400.0
             weatherForRendering.forecast = weather
             weatherForRendering.precipSeries = precipSeries
-            return WeatherAtmosphericAdapter().getWidgetFullGradient(from: weatherForRendering, at: coordinates)
+            return WeatherAtmosphericAdapter().getWidgetFullGradient(from: weatherForRendering, at: coordinates, for: now)
         }
     }
 }

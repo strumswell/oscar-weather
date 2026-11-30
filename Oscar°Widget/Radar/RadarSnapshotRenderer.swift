@@ -172,7 +172,7 @@ enum RadarSnapshotRenderer {
     }
 
     nonisolated private static func closestFrame(in frames: [(key: String, timestamp: String)]) -> (key: String, date: Date)? {
-        let now = Date()
+        let now = WidgetClock.now()
         return frames
             .compactMap { frame in parseFrameDate(frame.timestamp).map { (frame.key, $0) } }
             .min { abs(now.timeIntervalSince($0.1)) < abs(now.timeIntervalSince($1.1)) }

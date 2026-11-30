@@ -168,6 +168,11 @@ final class CloudLayerState {
         pumpLoads()
     }
 
+    func resumeLoads() {
+        loadsHeld = false
+        pumpLoads()
+    }
+
     var currentFrameKeyed: (key: String, payload: RadarGridPayload)? {
         let index = renderFrameIndex ?? currentFrameIndex
         guard frameKeys.indices.contains(index), let payload = payloads[frameKeys[index]] else { return nil }
