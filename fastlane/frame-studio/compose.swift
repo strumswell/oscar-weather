@@ -237,6 +237,15 @@ func nsShadow(_ style: Style) -> NSShadow? {
 // MARK: - Text
 
 func drawText(_ text: String, style: Style) {
+    let opacity = style.number("opacity", 1)
+    let layer = opacity < 1 ? NSGraphicsContext.current?.cgContext : nil
+    layer?.saveGState()
+    layer?.setAlpha(opacity)
+    layer?.beginTransparencyLayer(auxiliaryInfo: nil)
+    defer {
+        layer?.endTransparencyLayer()
+        layer?.restoreGState()
+    }
     let paragraph = NSMutableParagraphStyle()
     paragraph.lineHeightMultiple = style.number("lineHeight", 1.05)
     switch style.string("align", "center") {
@@ -311,10 +320,22 @@ for locale in localeDirs {
             && !$0.lowercased().contains("watch")
     }.sorted()
 
+    // Each capture renders as its own scene plus every custom scene whose base it is.
+    var jobs: [(png: String, scene: String)] = []
     for png in pngs {
-        let stem = String(png.dropLast(4))
-        guard let dash = stem.lastIndex(of: "-") else { continue }
-        let scene = String(stem[stem.index(after: dash)...])
+        let capture = String(png.dropLast(4).split(separator: "-").last ?? "")
+        let root = png.contains("iPad") ? layout["ipad"] as? [String: Any] ?? [:] : layout
+        let customs = (root["scenes"] as? [String: Any] ?? [:]).compactMap { name, config in
+            name != capture && (config as? [String: Any])?["base"] as? String == capture ? name : nil
+        }
+        jobs += ([capture] + customs.sorted()).map { (png, $0) }
+    }
+    var written: Set<String> = []
+
+    for (png, scene) in jobs {
+        let captureStem = String(png.dropLast(4))
+        guard let dash = captureStem.lastIndex(of: "-") else { continue }
+        let stem = String(captureStem[..<dash]) + "-" + scene
         if let sceneFilter, scene != sceneFilter { continue }
         let isPad = png.contains("iPad")
         let root = isPad ? layout["ipad"] as? [String: Any] ?? [:] : layout
@@ -328,7 +349,7 @@ for locale in localeDirs {
         let canvas = root["canvas"] as? [String: Any]
         let canvasW = value(canvas, "width", 1320)
         let canvasH = value(canvas, "height", 2868)
-        let background = root["background"] as? [String: Any] ?? [:]
+        let background = (sceneConfig?["background"] ?? root["background"]) as? [String: Any] ?? [:]
         let deviceConfig = root["device"] as? [String: Any]
         let screenOffsetX = value(deviceConfig, "screenOffsetX", 75)
         let screenOffsetY = value(deviceConfig, "screenOffsetY", 66)
@@ -476,7 +497,17 @@ for locale in localeDirs {
             fail("cannot write \(destination)")
         }
         rendered += 1
+        written.insert("\(stem)_framed.png")
         print("framed \(destination)")
+    }
+
+    // A full render drops framed files of hidden or deleted scenes so they don't upload.
+    if sceneFilter == nil && outPath == nil {
+        for stale in ((try? fm.contentsOfDirectory(atPath: dir)) ?? [])
+        where stale.hasSuffix("_framed.png") && !written.contains(stale) {
+            try? fm.removeItem(atPath: "\(dir)/\(stale)")
+            print("removed stale \(dir)/\(stale)")
+        }
     }
 }
 

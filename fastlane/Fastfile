@@ -39,6 +39,7 @@ platform :ios do
     # version localizations itself, so the extra locales need no ASC setup.
     english_storefronts = %w[en-GB en-CA en-AU]
     require "fileutils"
+    require "json"
     require "tmpdir"
     # Plain Ruby in a lane runs with CWD at the fastlane directory; only
     # actions chdir to the repo root. Resolve the folder for either case.
@@ -52,6 +53,17 @@ platform :ios do
     end
     UI.user_error!("no en-US captures to mirror — run bin/screenshots.sh first") unless
       File.directory?(File.join(staged, "en-US"))
+    # deliver orders by file name, so prefix each shot with its Frame Studio
+    # sceneOrder index (unlisted scenes keep name order after the listed ones).
+    layout = JSON.parse(File.read(File.join(screenshots_root, "..", "frame-studio", "layout.json")))
+    Dir.glob(File.join(staged, "*", "*.png")).each do |path|
+      name = File.basename(path)
+      next if name.downcase.include?("watch")
+      device, _, scene = name.sub(/(_framed)?\.png\z/, "").rpartition("-")
+      root = device.downcase.include?("ipad") ? layout.fetch("ipad", {}) : layout
+      index = (root["sceneOrder"] || []).index(scene) || 99
+      File.rename(path, File.join(File.dirname(path), format("%02d-%s", index, name)))
+    end
     english_storefronts.each do |locale|
       FileUtils.cp_r(File.join(staged, "en-US"), File.join(staged, locale))
     end

@@ -44,8 +44,8 @@
       "extraTexts": [
         {
           "text": {
-            "de-DE": "Dein verlässlicher\nWetterbericht",
-            "en-US": "Accurate forecasts. Open to all."
+            "de-DE": "Deine Vorhersage\nvom Wetterdienst",
+            "en-US": "Your forecast from weather services"
           },
           "x": 60,
           "y": 282,
@@ -112,8 +112,8 @@
       },
       "groups": [
         [
-          "image2",
-          "title"
+          "title",
+          "image2"
         ]
       ]
     },
@@ -150,9 +150,11 @@
         }
       ],
       "order": [
+        "image0",
         "device2",
         "device1",
-        "device"
+        "device",
+        "title"
       ],
       "device": {
         "x": 200,
@@ -161,48 +163,229 @@
       },
       "title": {
         "x": 60,
-        "y": 134
-      }
+        "y": 121,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "gradient": "#B9DAFF",
+        "fontWeight": 500,
+        "size": 130
+      },
+      "background": {
+        "top": "#337ADB",
+        "bottom": "#ADD6F2"
+      },
+      "images": [
+        {
+          "src": "../../img/weather-assets/clouds/white/cloud3.png",
+          "x": -233,
+          "y": 294,
+          "width": 1725,
+          "opacity": 0.5
+        }
+      ]
     },
     "03_map_radar": {
       "title": {
         "x": 60,
-        "y": 134
+        "y": 121,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "gradient": "#B9DAFF",
+        "size": 130,
+        "fontWeight": 500
       },
       "device": {
-        "x": 85,
-        "y": 731
-      }
+        "x": 462,
+        "y": 762,
+        "width": 1000,
+        "rotation": 5
+      },
+      "background": {
+        "top": "#3B6297",
+        "bottom": "#91A7B6"
+      },
+      "images": [
+        {
+          "src": "../../img/weather-assets/particles/rain-front.png",
+          "x": -77,
+          "y": -58,
+          "width": 1445,
+          "rotation": 3
+        },
+        {
+          "src": "images/oscar_figure.png",
+          "x": 238,
+          "y": 1944,
+          "width": 146,
+          "rotation": -4.5
+        }
+      ],
+      "order": [
+        "image0",
+        "title",
+        "device1",
+        "device",
+        "extra0"
+      ],
+      "extraTexts": [
+        {
+          "text": {
+            "de-DE": "In Europa, Nordamerika, Brasilien und Taiwan",
+            "en-US": "In Europe, North America, Brazil and Taiwan"
+          },
+          "x": 60,
+          "y": 548,
+          "width": 1200,
+          "size": 64,
+          "fontWeight": 500,
+          "gradient": "#B9DAFF",
+          "color": "#FCFCFD",
+          "opacity": 0.55
+        }
+      ],
+      "devices": [
+        {
+          "shot": "38_lock_live_activity",
+          "x": -141,
+          "y": 762,
+          "width": 1000,
+          "rotation": -5
+        }
+      ]
     },
     "02_forecast": {
       "title": {
         "x": 60,
-        "y": 134
+        "y": 121,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "size": 130,
+        "gradient": "#B9DAFF",
+        "fontWeight": 500
       },
       "device": {
-        "x": 85,
-        "y": 731
-      }
+        "x": -85,
+        "y": 723,
+        "rotation": -5,
+        "width": 1000
+      },
+      "devices": [
+        {
+          "shot": "20_hourly_detail",
+          "x": 406,
+          "y": 723,
+          "width": 1000,
+          "rotation": 5
+        }
+      ],
+      "images": [
+        {
+          "src": "../../img/weather-assets/sun.png",
+          "x": -345,
+          "y": -2398,
+          "width": 4132
+        }
+      ],
+      "order": [
+        "image0",
+        "device",
+        "device1",
+        "title"
+      ],
+      "groups": [
+        [
+          "device",
+          "device1"
+        ]
+      ]
     },
     "05_ensemble": {
       "title": {
         "x": 60,
-        "y": 132
+        "y": 121,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "gradient": "#B9DAFF",
+        "fontWeight": 500,
+        "size": 130
       },
       "device": {
         "x": 85,
-        "y": 731
-      }
+        "y": 616
+      },
+      "extraTexts": [
+        {
+          "text": {
+            "de-DE": "Mit den Ensembles der Wetterdienste",
+            "en-US": "With the weather services' ensembles"
+          },
+          "x": 60,
+          "y": 449,
+          "width": 1200,
+          "size": 64,
+          "opacity": 0.55,
+          "gradient": "#B9DAFF",
+          "align": "center"
+        }
+      ],
+      "background": {
+        "top": "#3B6297",
+        "bottom": "#91A7B6"
+      },
+      "images": [
+        {
+          "src": "../../img/weather-assets/clouds/rain/cloud7.png",
+          "x": -491,
+          "y": 272,
+          "width": 2253,
+          "opacity": 0.5
+        }
+      ],
+      "order": [
+        "image0",
+        "device",
+        "title",
+        "extra0"
+      ]
     },
     "06_air_quality": {
       "title": {
         "x": 60,
-        "y": 134
+        "y": 121,
+        "size": 130,
+        "fontWeight": 500,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "gradient": "#B9DAFF"
       },
       "device": {
-        "x": 85,
-        "y": 731
-      }
+        "x": -69,
+        "y": 760,
+        "width": 1000,
+        "rotation": -10
+      },
+      "devices": [
+        {
+          "shot": "07_klima",
+          "x": 388,
+          "y": 760,
+          "width": 1000,
+          "rotation": 10
+        }
+      ],
+      "background": {
+        "top": "#0F1C47",
+        "bottom": "#244285"
+      },
+      "images": [
+        {
+          "src": "../../img/weather-assets/stars-portrait.png",
+          "x": -52,
+          "y": -186,
+          "width": 1425
+        }
+      ],
+      "order": [
+        "image0",
+        "device",
+        "device1",
+        "title"
+      ]
     },
     "07_klima": {
       "device": {
@@ -212,17 +395,39 @@
       "title": {
         "x": 60,
         "y": 134
-      }
+      },
+      "hidden": true
     },
     "09_widgets": {
       "device": {
         "x": 85,
-        "y": 731
+        "y": 498
       },
       "title": {
         "x": 60,
-        "y": 134
-      }
+        "y": 121,
+        "size": 130,
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "gradient": "#B9DAFF",
+        "fontWeight": 500
+      },
+      "background": {
+        "top": "#060A18",
+        "bottom": "#0B0D1C"
+      },
+      "images": [
+        {
+          "src": "../../img/weather-assets/stars-portrait.png",
+          "x": -37,
+          "y": -239,
+          "width": 1394
+        }
+      ],
+      "order": [
+        "image0",
+        "device",
+        "title"
+      ]
     },
     "20_hourly_detail": {
       "hidden": true
@@ -309,9 +514,9 @@
     "defaults": {
       "device": {
         "frame": "Apple iPad Pro 12.9 Space Gray Landscape",
-        "width": 2300,
-        "x": 226,
-        "y": 270,
+        "width": 2087,
+        "x": 332,
+        "y": 372,
         "shadowBlur": 60,
         "shadowOpacity": 0.45,
         "shadowY": 24
@@ -395,7 +600,241 @@
       },
       "29d_onboarding_tour_more": {
         "hidden": true
+      },
+      "01_now_rain": {
+        "title": {
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "fontWeight": 500,
+          "x": 1286,
+          "y": 42,
+          "gradient": "#B9DAFF",
+          "width": 300,
+          "color": "#F7F7F8",
+          "size": 100
+        },
+        "images": [
+          {
+            "src": "images/oscar-cat-logo.png",
+            "x": 1165,
+            "y": 50,
+            "width": 99,
+            "opacity": 0.9
+          },
+          {
+            "src": "images/cloud5_3x_1.png",
+            "x": -1104,
+            "y": -253,
+            "width": 4166,
+            "opacity": 0.4
+          }
+        ],
+        "extraTexts": [
+          {
+            "text": {
+              "de-DE": "New text"
+            },
+            "x": 160,
+            "y": 2500,
+            "width": 1000,
+            "size": 64
+          },
+          {
+            "text": {
+              "de-DE": "New text"
+            },
+            "x": 160,
+            "y": 2500,
+            "width": 1000,
+            "size": 64
+          },
+          {
+            "text": {
+              "de-DE": "New text"
+            },
+            "x": 160,
+            "y": 2500,
+            "width": 1000,
+            "size": 64
+          },
+          {
+            "text": {
+              "de-DE": "New text"
+            },
+            "x": 160,
+            "y": 2500,
+            "width": 1000,
+            "size": 64
+          },
+          {
+            "text": {
+              "de-DE": "qwerqwer\n"
+            },
+            "x": 160,
+            "y": 2500,
+            "width": 1000,
+            "size": 64
+          },
+          {
+            "text": {
+              "de-DE": "Deine Vorhersage vom Wetterdienst",
+              "en-US": "Your forecast from weather services"
+            },
+            "x": 125,
+            "y": 194,
+            "width": 2502,
+            "size": 113,
+            "font": "/System/Library/Fonts/SFNSRounded.ttf",
+            "fontWeight": 500,
+            "color": "#FAFAFA",
+            "gradient": "#B9DAFF",
+            "letterSpacing": 1,
+            "lineHeight": 1.05
+          }
+        ],
+        "groups": [
+          [
+            "title",
+            "image0"
+          ]
+        ],
+        "order": [
+          "image1",
+          "device",
+          "image0",
+          "title",
+          "extra0",
+          "extra1",
+          "extra2",
+          "extra3",
+          "extra4"
+        ]
+      },
+      "02_forecast": {
+        "title": {
+          "x": 125,
+          "y": 87,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "size": 113,
+          "gradient": "#B9DAFF",
+          "fontWeight": 500
+        },
+        "hidden": true
+      },
+      "03_map_radar": {
+        "title": {
+          "x": 125,
+          "y": 87,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "gradient": "#B9DAFF",
+          "size": 113,
+          "fontWeight": 500
+        },
+        "extraTexts": [
+          {
+            "text": {
+              "de-DE": "In Europa, Nordamerika, Brasilien und Taiwan",
+              "en-US": "In Europe, North America, Brazil and Taiwan"
+            },
+            "x": 125,
+            "y": 238,
+            "width": 2502,
+            "size": 55,
+            "fontWeight": 500,
+            "gradient": "#B9DAFF",
+            "color": "#FCFCFD",
+            "opacity": 0.55
+          }
+        ]
+      },
+      "04_map_temp": {
+        "title": {
+          "x": 125,
+          "y": 87,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "gradient": "#B9DAFF",
+          "fontWeight": 500,
+          "size": 113
+        }
+      },
+      "05_ensemble": {
+        "title": {
+          "x": 125,
+          "y": 87,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "gradient": "#B9DAFF",
+          "fontWeight": 500,
+          "size": 113
+        },
+        "extraTexts": [
+          {
+            "text": {
+              "de-DE": "Mit den Ensembles der Wetterdienste",
+              "en-US": "With the weather services' ensembles"
+            },
+            "x": 125,
+            "y": 239,
+            "width": 2502,
+            "size": 55,
+            "opacity": 0.55,
+            "gradient": "#B9DAFF",
+            "align": "center"
+          }
+        ]
+      },
+      "06_air_quality": {
+        "title": {
+          "x": 120,
+          "y": 77,
+          "size": 113,
+          "fontWeight": 500,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "gradient": "#B9DAFF"
+        }
+      },
+      "07_klima": {
+        "title": {
+          "x": 125,
+          "y": 96,
+          "font": "/System/Library/Fonts/SFNSRounded.ttf",
+          "fontWeight": 500,
+          "gradient": "#B9DAFF",
+          "size": 113
+        }
       }
     }
-  }
+  },
+  "sceneOrder": [
+    "01_now_rain",
+    "02_forecast",
+    "03_map_radar",
+    "05_ensemble",
+    "04_map_temp",
+    "06_air_quality",
+    "09_widgets",
+    "07_klima",
+    "08_now_clear",
+    "20_hourly_detail",
+    "21_map_layers",
+    "22_map_layer_settings",
+    "23_alert_detail",
+    "24_settings",
+    "25_settings_notifications",
+    "26_settings_forecast",
+    "27_member_card_dock",
+    "28_onboarding_welcome",
+    "29a_onboarding_tour_forecast",
+    "29b_onboarding_tour_map",
+    "29c_onboarding_tour_ensemble",
+    "29d_onboarding_tour_more",
+    "30_onboarding_location",
+    "31_onboarding_city",
+    "32_onboarding_notifications",
+    "32b_onboarding_crash_reports",
+    "33_onboarding_finale",
+    "34_places",
+    "37_lock_notifications",
+    "38_lock_live_activity",
+    "90_map_wind",
+    "91_map_pressure"
+  ]
 }

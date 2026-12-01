@@ -15,10 +15,6 @@ struct HourlyReadoutBox: View {
         let rows = self.rows
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: model.clockLabel)
-                    .font(.caption2.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.65))
-                    .padding(.bottom, 1)
                 ForEach(rows) { row in
                     HStack(spacing: 5) {
                         Circle()

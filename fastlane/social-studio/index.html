@@ -243,6 +243,10 @@
     <label data-kind="text">Font<select id="i-font"></select></label>
     <label data-kind="text">Weight<select id="i-weight"><option>400</option><option>500</option><option selected>700</option><option>900</option></select></label>
     <label data-kind="text">Color<input id="i-color" type="color"></label>
+    <label class="check" data-kind="text"><input id="i-gradon" type="checkbox">Gradient</label>
+    <label data-kind="text">Gradient end<input id="i-grad" type="color"></label>
+    <label class="wide" data-kind="text">Gradient angle (180 = top → bottom) <output></output><input id="i-gangle" type="range" min="0" max="360" step="5"></label>
+    <button data-kind="text" id="i-caption" class="wide">Frame Studio caption look</button>
     <label data-kind="text">Align<select id="i-align"><option>center</option><option>left</option><option>right</option></select></label>
     <label class="wide" data-kind="text">Line height <output></output><input id="i-lh" type="range" min="0.7" max="2.5" step="0.05"></label>
     <label class="wide" data-kind="text">Letter spacing <output></output><input id="i-ls" type="range" min="-10" max="60" step="0.5"></label>
@@ -300,7 +304,10 @@ const store = {
 };
 
 let server = null;            // /api/state, null when opened from disk
-let doc = store.get('doc', { w: 2400, h: 1350, bg: { ...BRAND }, items: [] });
+// Chrome ignores the ui-rounded keyword, so "Rounded" is the real SF Pro Rounded file.
+const ROUNDED = '"SF Pro Rounded", ui-rounded, system-ui';
+const upgradeFonts = d => { for (const i of d.items) if (i.font === 'ui-rounded, system-ui') i.font = ROUNDED; return d; };
+let doc = upgradeFonts(store.get('doc', { w: 2400, h: 1350, bg: { ...BRAND }, items: [] }));
 let selected = null;          // item id: the one the inspector edits
 const also = new Set();       // further selected ids; they move, scale and delete along
 let editing = null;           // text item being edited on the stage
@@ -452,6 +459,15 @@ function box(it) {
 }
 
 const fontOf = it => `${it.weight} ${it.size}px ${it.font}`;
+// Same as Frame Studio: color → gradient end across the text box, angle 180 = top to bottom.
+function textFill(ctx, it, b) {
+  if (!it.gradient) return it.color;
+  const a = (it.gangle ?? 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  const half = (Math.abs(b.w * dx) + Math.abs(b.h * dy)) / 2;
+  const g = ctx.createLinearGradient(-dx * half, -dy * half, dx * half, dy * half);
+  g.addColorStop(0, it.color); g.addColorStop(1, it.gradient);
+  return g;
+}
 const lh = it => it.lh ?? 1.1;
 
 // Screen clipped to its rounded rect plus the bezel, so one drawImage casts one shadow.
@@ -488,7 +504,7 @@ function drawItem(ctx, it, k) {
   }
   if (it.kind === 'text') {
     if (it.id === editing) { ctx.restore(); return; }
-    ctx.font = fontOf(it); ctx.letterSpacing = (it.ls ?? 0) + 'px'; ctx.fillStyle = it.color; ctx.textAlign = it.align; ctx.textBaseline = 'middle';
+    ctx.font = fontOf(it); ctx.letterSpacing = (it.ls ?? 0) + 'px'; ctx.fillStyle = textFill(ctx, it, b); ctx.textAlign = it.align; ctx.textBaseline = 'middle';
     const x = it.align === 'left' ? -b.w / 2 : it.align === 'right' ? b.w / 2 : 0;
     b.lines.forEach((line, i) => ctx.fillText(line, x, (i + 0.5) * it.size * lh(it) - b.h / 2));
   } else {
@@ -764,7 +780,8 @@ function syncUI() {
     for (const el of $$('#inspector [data-kind]')) el.hidden = !el.dataset.kind.includes(it.kind);
     if (it.kind === 'text') {
       $('#i-text').value = it.text; $('#i-font').value = it.font; $('#i-weight').value = it.weight;
-      $('#i-color').value = it.color; $('#i-align').value = it.align; $('#i-lh').value = lh(it); $('#i-ls').value = it.ls ?? 0;
+      $('#i-color').value = it.color; $('#i-align').value = it.align;
+      $('#i-gradon').checked = !!it.gradient; $('#i-grad').value = it.gradient || '#b9daff'; $('#i-gangle').value = it.gangle ?? 180; $('#i-lh').value = lh(it); $('#i-ls').value = it.ls ?? 0;
       $('#i-size').max = Math.round(doc.h / 2); $('#i-size').value = Math.round(it.size * it.scale);
       $('#i-width').value = Math.round((it.width || 0) * it.scale / doc.w * 100);
     } else {
@@ -820,6 +837,13 @@ bind('#i-width', v => item().width = v / 100 * doc.w / item().scale);
 bind('#i-size', v => item().size = v / item().scale);  // the box width stays, the text reflows
 bind('#i-lh', v => item().lh = +v || 1.1); bind('#i-ls', v => item().ls = +v || 0);
 bind('#i-color', v => item().color = v); bind('#i-align', v => item().align = v, 'change');
+$('#i-gradon').onchange = e => { item().gradient = e.target.checked ? $('#i-grad').value : ''; commit(); };
+bind('#i-grad', v => { item().gradient = v; $('#i-gradon').checked = true; });
+bind('#i-gangle', v => item().gangle = +v);
+$('#i-caption').onclick = () => {
+  Object.assign(item(), { font: ROUNDED, weight: '500', color: '#e8e7ff', gradient: '#b9daff', gangle: 180 });
+  commit();
+};
 bind('#i-scale', v => { const it = item(); it.scale = v / 100 * doc.h / box(it).h; syncSize(it); });
 // Width and height in canvas pixels (frame included); either one drives the scale, the other follows.
 function syncSize(it, except) {
@@ -1110,7 +1134,7 @@ async function saveComp(name) {
 
 async function openComp(name) {
   compName = name; store.set('comp', name);
-  doc = name ? await (await fetch('/compositions/' + encodeURIComponent(name) + '.json')).json()
+  doc = name ? upgradeFonts(await (await fetch('/compositions/' + encodeURIComponent(name) + '.json')).json())
              : { w: doc.w, h: doc.h, bg: { ...BRAND }, items: [] };
   await loadAssets();
   select(null); syncComps(); commit();
@@ -1236,7 +1260,7 @@ async function loadAssets() {
 }
 
 async function start() {
-  const fonts = [['System', '-apple-system, system-ui, sans-serif'], ['Rounded', 'ui-rounded, system-ui'],
+  const fonts = [['System', '-apple-system, system-ui, sans-serif'], ['Rounded', ROUNDED],
                  ['Serif', 'ui-serif, Georgia, serif'], ['Mono', 'ui-monospace, monospace']];
   try {
     await refresh();
@@ -1250,6 +1274,8 @@ async function start() {
       await new FontFace(family, `url(/fonts/${encodeURIComponent(file)})`).load().then(f => document.fonts.add(f));
       fonts.unshift([family, `"${family}"`]);
     }
+    await new FontFace('SF Pro Rounded', 'url(/sysfonts/SFNSRounded.ttf)', { weight: '1 1000' }).load()
+      .then(f => document.fonts.add(f)).catch(() => toast('SF Pro Rounded did not load. Restart bin/social-studio.sh.', 9000));
     if (server.recording) await api('record_stop').catch(() => {});
   } catch {
     document.body.classList.add('offline');

@@ -158,8 +158,24 @@ struct HourlyTimelineStrip: View {
         drawDayMarks(context: &context, frame: frame, labelRects: &labelRects)
         drawExtremes(context: &context, frame: frame, layout: layout, labelRects: &labelRects)
         drawNowLine(context: &context, frame: frame)
-        drawTimeTicks(context: &context, frame: frame)
+        let pill = scrubPill(context: context, frame: frame, headX: frame.x(scrubTime))
+        drawTimeTicks(context: &context, frame: frame, avoiding: pill.rect)
         drawScrubHead(context: &context, frame: frame, layout: layout, scrubTime: scrubTime)
+        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2), with: .color(.white))
+        context.draw(pill.text, at: CGPoint(x: pill.rect.midX, y: pill.rect.midY))
+    }
+
+    private func scrubPill(context: GraphicsContext, frame: ChartFrame, headX: CGFloat) -> (text: GraphicsContext.ResolvedText, rect: CGRect) {
+        let text = context.resolve(
+            Text(verbatim: model.clockLabel)
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(Color(white: 0.07))
+        )
+        let size = text.measure(in: CGSize(width: 200, height: 20))
+        let width = size.width + 14
+        let height: CGFloat = 14
+        let x = min(max(headX - width / 2, 2), frame.width - width - 2)
+        return (text, CGRect(x: x, y: frame.chartHeight + 2, width: width, height: height))
     }
 
     private func barHeight(_ value: Double, frame: ChartFrame) -> CGFloat {
@@ -471,7 +487,7 @@ struct HourlyTimelineStrip: View {
         }
     }
 
-    private func drawTimeTicks(context: inout GraphicsContext, frame: ChartFrame) {
+    private func drawTimeTicks(context: inout GraphicsContext, frame: ChartFrame, avoiding pillRect: CGRect) {
         var calendar = Calendar.current
         calendar.timeZone = model.timeZone
         let tickFont = Font.system(size: 10, weight: .medium)
@@ -505,7 +521,11 @@ struct HourlyTimelineStrip: View {
                         .font(tickFont)
                         .foregroundStyle(.white.opacity(0.6))
                     )
-                    context.draw(label, at: CGPoint(x: tickX, y: frame.chartHeight + Self.axisHeight / 2 + 2))
+                    let labelWidth = label.measure(in: CGSize(width: 200, height: 20)).width
+                    let labelRect = CGRect(x: tickX - labelWidth / 2 - 4, y: pillRect.minY, width: labelWidth + 8, height: pillRect.height)
+                    if !labelRect.intersects(pillRect) {
+                        context.draw(label, at: CGPoint(x: tickX, y: frame.chartHeight + Self.axisHeight / 2 + 2))
+                    }
                 }
             }
             guard let next = calendar.date(byAdding: .hour, value: tickHours, to: tickDate) else { break }

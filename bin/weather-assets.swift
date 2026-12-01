@@ -324,3 +324,26 @@ for (name, phase) in [("full", 0.5), ("waxing-gibbous", 0.38), ("first-quarter",
 
 save(load("\(assets)/rainParticle.imageset/rain@3x.png"), "particles/rain.png")
 save(load("\(assets)/snowParticle.imageset/snow@3x.png"), "particles/snow.png")
+
+// A screenshot-canvas rain front (1320×2868, the 440×956 pt sim at @3x) using
+// StormDrop's rain ranges: scale 0.4–1, opacity 0.05–0.3, falling straight down.
+func rainFront(drops: Int) -> CGImage {
+    var rng = Seeded(state: 11)
+    let particle = load("\(assets)/rainParticle.imageset/rain@3x.png")
+    let pw = Double(particle.width), ph = Double(particle.height)
+    return canvas(1320, 2868) { cg in
+        for _ in 0..<drops {
+            let x = Double.random(in: 0...1320, using: &rng)
+            let y = Double.random(in: -100...2968, using: &rng)
+            let scale = Double.random(in: 0.4...1, using: &rng)
+            cg.saveGState()
+            cg.setAlpha(Double.random(in: 0.05...0.3, using: &rng))
+            cg.translateBy(x: x, y: y)
+            cg.rotate(by: .pi / 2)
+            put(cg, particle, CGRect(x: -pw * scale / 2, y: -ph * scale / 2, width: pw * scale, height: ph * scale))
+            cg.restoreGState()
+        }
+    }
+}
+save(rainFront(drops: 220), "particles/rain-front.png")
+save(rainFront(drops: 600), "particles/rain-front-heavy.png")

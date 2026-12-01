@@ -28,8 +28,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     //            w: 1 / (rain_above − snow_below)
     // pattern — xy: flake tiles per uv unit at the coarser zoom octave, z: blend to the finer
     //           octave, w: rain_above °C
-    // veil — premultiplied colour laid under the rain where the coverage mask says no radar; a = 0: off
-    struct RadarParams { float4 p; float4 wipe; float4 snow; float4 snowRamp; float4 pattern; float4 veil; };
+    struct RadarParams { float4 p; float4 wipe; float4 snow; float4 snowRamp; float4 pattern; };
 
     vertex RadarVOut radar_style_vs(uint vid [[vertex_id]],
                                     constant float4* clip [[buffer(0)]],
@@ -102,7 +101,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                                   texture2d<float> snowB   [[texture(5)]],
                                   texture2d<float> terrain [[texture(6)]],
                                   texture2d<half>  flakeTile [[texture(7)]],
-                                  texture2d<float> coverage [[texture(8)]],
                                   constant RadarParams& p [[buffer(0)]]) {
         constexpr sampler dataSampler(filter::linear, address::clamp_to_edge);
         // Derivatives must come from uniform control flow; the flake samples sit in branches.
@@ -134,14 +132,38 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                 c.rgb = mix(c.rgb, half3(c.a), mark.r);                                // white flake
             }
         }
-        c *= half(p.p.y);                                      // palette is premultiplied
-        if (p.veil.a > 0.0) {
-            half seen = half(smoothstep(0.35, 0.65, coverage.sample(dataSampler, in.uv).r));
-            c += half4(p.veil) * (1.0h - seen) * (1.0h - c.a);
-        }
         if (p.wipe.y != 0.0) {                                 // radar ↔ model handover sweep
             float kept = (p.wipe.x - in.ndcX) * p.wipe.y;
             c *= half(smoothstep(-p.wipe.z, p.wipe.z, kept));
+        }
+        return c * half(p.p.y);                                // palette is premultiplied
+    }
+
+    // Coverage veil: one full-screen pass drawn before the rain. h0..h2 map screen NDC back to
+    // the region's image uv (homogeneous, so pitch works); outside the image counts as uncovered.
+    // wrap.x — one world width in uv units
+    struct VeilParams { float4 color; float4 wipe; float4 h0; float4 h1; float4 h2; float4 wrap; };
+    struct VeilVOut { float4 position [[position]]; float2 ndc; };
+
+    vertex VeilVOut veil_vs(uint vid [[vertex_id]]) {
+        VeilVOut out;
+        out.ndc = float2((vid & 1) ? 1.0 : -1.0, (vid & 2) ? 1.0 : -1.0);
+        out.position = float4(out.ndc, 0.0, 1.0);
+        return out;
+    }
+
+    fragment half4 veil_fs(VeilVOut in [[stage_in]],
+                           texture2d<float> coverage [[texture(0)]],
+                           constant VeilParams& p [[buffer(0)]]) {
+        constexpr sampler zeroOutside(filter::linear, address::clamp_to_zero);
+        float3 h = float3x3(p.h0.xyz, p.h1.xyz, p.h2.xyz) * float3(in.ndc, 1.0);
+        if (h.z <= 0.0) return half4(0.0h);                    // above the horizon
+        float2 uv = h.xy / h.z;
+        uv.x -= round((uv.x - 0.5) / p.wrap.x) * p.wrap.x;     // nearest world copy
+        float seen = smoothstep(0.15, 0.85, sample_bspline(coverage, zeroOutside, uv));
+        half4 c = half4(p.color) * half(1.0 - seen);
+        if (p.wipe.y != 0.0) {
+            c *= half(smoothstep(-p.wipe.z, p.wipe.z, (p.wipe.x - in.ndc.x) * p.wipe.y));
         }
         return c;
     }
@@ -182,6 +204,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
 
     nonisolated(unsafe) private var device: MTLDevice?
     nonisolated(unsafe) private var pipelineState: MTLRenderPipelineState?
+    nonisolated(unsafe) private var veilPipelineState: MTLRenderPipelineState?
     nonisolated(unsafe) private var depthStencilState: MTLDepthStencilState?
 
     private var textures: [String: MTLTexture] = [:]
@@ -248,6 +271,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
             }
 
             let pipeline: MTLRenderPipelineState
+            let veilPipeline: MTLRenderPipelineState
             guard let mtkView = resource.mtkView else {
                 mapLibreLogger.error("custom layer: backendResource has no MTKView")
                 return
@@ -278,6 +302,9 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                 descriptor.stencilAttachmentPixelFormat = depthFormat
                 descriptor.rasterSampleCount = mtkView.sampleCount
                 pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+                descriptor.vertexFunction = library.makeFunction(name: "veil_vs")
+                descriptor.fragmentFunction = library.makeFunction(name: "veil_fs")
+                veilPipeline = try device.makeRenderPipelineState(descriptor: descriptor)
             } catch {
                 mapLibreLogger.error("custom layer: pipeline failed: \(error, privacy: .public)")
                 return
@@ -299,6 +326,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
             stateLock.withLock {
                 self.device = device
                 self.pipelineState = pipeline
+                self.veilPipelineState = veilPipeline
                 self.depthStencilState = depthStencil
                 self.zeroFlowTexture = zero
             }
@@ -316,6 +344,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         }
         stateLock.withLock {
             pipelineState = nil
+            veilPipelineState = nil
             depthStencilState = nil
             textureA = nil
             textureB = nil
@@ -414,7 +443,8 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         if mask !== coverageSource {
             guard let device = stateLock.withLock({ self.device }) else { return false }
             coverageSource = mask
-            let texture = mask.flatMap { Self.r8Texture($0.payload, device: device) }
+            let bounds = stateLock.withLock { overlayBounds }
+            let texture = mask.flatMap { Self.r8Texture(Self.softened($0.payload, bounds: bounds), device: device) }
             stateLock.withLock { coverageTexture = texture }
             setNeedsDisplay()
         }
@@ -430,6 +460,31 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         }
         if changed { setNeedsDisplay() }
         return true
+    }
+
+    /// Box-shrinks the mask to ~15 km texels; the veil's B-spline then fades the edge over ~30 km.
+    private static func softened(_ mask: RadarGridPayload, bounds: OscarRadarBounds?) -> RadarGridPayload {
+        guard let bounds else { return mask }
+        let kmPerPixel = (bounds.east - bounds.west) * 111
+            * cos((bounds.north + bounds.south) / 2 * .pi / 180) / Double(mask.width)
+        let factor = Int(15 / kmPerPixel)
+        guard factor > 1 else { return mask }
+        let w = max(1, mask.width / factor), h = max(1, mask.height / factor)
+        var out = [UInt8](repeating: 0, count: w * h)
+        mask.indices.withUnsafeBufferPointer { src in
+            for y in 0..<h {
+                let y0 = y * mask.height / h, y1 = (y + 1) * mask.height / h
+                for x in 0..<w {
+                    let x0 = x * mask.width / w, x1 = (x + 1) * mask.width / w
+                    var sum = 0
+                    for yy in y0..<y1 {
+                        for xx in x0..<x1 { sum += Int(src[yy * mask.width + xx]) }
+                    }
+                    out[y * w + x] = UInt8(sum / ((y1 - y0) * (x1 - x0)))
+                }
+            }
+        }
+        return RadarGridPayload(indices: out, width: w, height: h)
     }
 
     @MainActor
@@ -725,7 +780,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
 
     override func draw(in mapView: MLNMapView, with context: MLNStyleLayerDrawingContext) {
         let snapshot = stateLock.withLock {
-            (pipeline: self.pipelineState, depthStencil: self.depthStencilState,
+            (pipeline: self.pipelineState, veilPipeline: self.veilPipelineState, depthStencil: self.depthStencilState,
              texA: self.textureA, texB: self.textureB, palette: self.paletteTexture,
              flow: self.flowTexture ?? self.zeroFlowTexture, flowScale: self.flowScale,
              bounds: self.overlayBounds, phase: self.phase, opacity: self.opacity,
@@ -793,11 +848,30 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
                       SIMD4<Float>(snapshot.snowBlend.x, snapshot.snowBlend.y, snapshot.snow == nil ? 0 : 1, 0),
                       snapshot.snowRamp,
                       SIMD4<Float>(Float(spanX * tiles), Float(spanY * tiles),
-                                   Float(octaveBlend * octaveBlend * (3 - 2 * octaveBlend)), snapshot.snowRainAbove),
-                      snapshot.coverage == nil ? .zero : snapshot.veil]
+                                   Float(octaveBlend * octaveBlend * (3 - 2 * octaveBlend)), snapshot.snowRainAbove)]
+
+        renderEncoder.setDepthStencilState(depthStencilState)
+        if let veilPipeline = snapshot.veilPipeline, let coverage = snapshot.coverage, snapshot.veil.w > 0 {
+            // Image uv → clip as a 3×3 homography (same plane mapping as `clip`), inverted for the shader.
+            let west = WebMercator.unitX(longitude: bounds.west) * worldSize
+            let north = WebMercator.unitY(latitude: bounds.north) * worldSize
+            let planeToClip = simd_double3x3(columns: (
+                SIMD3(m.m00, m.m01, m.m03), SIMD3(m.m10, m.m11, m.m13),
+                SIMD3(m.m20 + m.m30, m.m21 + m.m31, m.m23 + m.m33)))
+            let uvToPlane = simd_double3x3(columns: (
+                SIMD3(spanX * worldSize, 0, 0), SIMD3(0, spanY * worldSize, 0), SIMD3(west, north, 1)))
+            let ndcToUV = (planeToClip * uvToPlane).inverse
+            func column(_ c: SIMD3<Double>) -> SIMD4<Float> { SIMD4(Float(c.x), Float(c.y), Float(c.z), 0) }
+            let veilParams = [snapshot.veil, snapshot.wipe,
+                              column(ndcToUV.columns.0), column(ndcToUV.columns.1), column(ndcToUV.columns.2),
+                              SIMD4<Float>(Float(1 / spanX), 0, 0, 0)]
+            renderEncoder.setRenderPipelineState(veilPipeline)
+            renderEncoder.setFragmentBytes(veilParams, length: MemoryLayout<SIMD4<Float>>.stride * veilParams.count, index: 0)
+            renderEncoder.setFragmentTexture(coverage, index: 0)
+            renderEncoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
 
         renderEncoder.setRenderPipelineState(pipelineState)
-        renderEncoder.setDepthStencilState(depthStencilState)
         renderEncoder.setVertexBytes(clipPositions, length: MemoryLayout<SIMD4<Float>>.stride * 4, index: 0)
         renderEncoder.setVertexBytes(uvs, length: MemoryLayout<SIMD2<Float>>.stride * 4, index: 1)
         renderEncoder.setFragmentBytes(params, length: MemoryLayout<SIMD4<Float>>.stride * params.count, index: 0)
@@ -810,7 +884,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         renderEncoder.setFragmentTexture(snapshot.snow?.b ?? textureA, index: 5)
         renderEncoder.setFragmentTexture(snapshot.snow?.terrain ?? textureA, index: 6)
         renderEncoder.setFragmentTexture(snapshot.snow?.tile ?? paletteTexture, index: 7)
-        renderEncoder.setFragmentTexture(snapshot.coverage ?? textureA, index: 8)
         renderEncoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
     }
 }

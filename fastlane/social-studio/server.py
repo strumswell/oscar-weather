@@ -38,6 +38,7 @@ STATIC = {
     "devices": STUDIO / "frames",
     "shots": ROOT / "fastlane" / "screenshots",
     "fonts": ROOT / "fastlane" / "screenshots" / "fonts",
+    "sysfonts": Path("/System/Library/Fonts"),
 }
 BUNDLE_ID = "cloud.bolte.Oscar"
 PORT = 8766

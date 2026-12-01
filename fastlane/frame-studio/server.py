@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 STUDIO = ROOT / "fastlane" / "frame-studio"
 SCREENSHOTS = ROOT / "fastlane" / "screenshots"
-COMPOSE = STUDIO / ".build" / "compose"
+COMPOSE = ROOT / "bin" / "frame-compose.sh"  # recompiles compose.swift when stale
 PORT = 8765
 
 LOCALE_RE = re.compile(r"^[A-Za-z]{2}(-[A-Za-z]{2})?$")
