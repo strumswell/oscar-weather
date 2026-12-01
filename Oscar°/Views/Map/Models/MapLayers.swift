@@ -51,6 +51,7 @@ final class MapLayers {
     }
 
     func loadActiveLayer() async {
+        resumeLoads()
         if settings.oscarRadarLayer {
             radar.setRegion(settings.oscarRadarRegion)
             if radar.frames.isEmpty {
@@ -75,10 +76,14 @@ final class MapLayers {
         await model.loadLayer(continuation.layer, after: continuation.cutoff)
     }
 
-    func refreshIfStale() async {
+    private func resumeLoads() {
         radar.resumeLoads()
         model.resumeLoads()
         clouds.resumeLoads()
+    }
+
+    func refreshIfStale() async {
+        resumeLoads()
         if settings.oscarRadarLayer {
             await radar.refreshIfStale()
         } else if settings.cloudLayerActive {

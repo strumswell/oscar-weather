@@ -42,6 +42,15 @@ enum DailyEnsembleModel: String, CaseIterable, Identifiable {
     }
   }
 
+  var forecastDays: Int {
+    switch self {
+    case .ecmwfAIFS025Ensemble, .ecmwfIFS025Ensemble, .googleWeatherNext2Ensemble: return 16
+    case .ncepAIGFS025: return 17
+    case .ncepGEFS05: return 35
+    case .iconGlobalEPS, .iconEUEPS: return 14
+    }
+  }
+
   enum Provider: String, CaseIterable {
     case ecmwf = "ECMWF"
     case google = "Google"

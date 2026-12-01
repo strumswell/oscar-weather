@@ -130,7 +130,7 @@ struct LockscreenProvider: PlaceTimelineSource {
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [TemperatureLockScreenEntry] {
         let coordinates = place.coordinates
         async let radarRequest = WidgetForecast.radar(coordinates)
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates, maxAge: 600)
         let precipSeries = try? await radarRequest
         let timeZone = weather.locationTimeZone
 

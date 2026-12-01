@@ -25,13 +25,17 @@ enum WidgetCache {
         do {
             let value = try await fetch()
             let now = WidgetClock.now()
-            if let data = try? JSONEncoder().encode(Stored(fetchedAt: now, value: value)) {
-                try? data.write(to: file, options: .atomic)
-            }
+            store(value, key, fetchedAt: now)
             return (value, now)
         } catch {
             guard let stored = load(T.self, from: file), WidgetClock.now().timeIntervalSince(stored.fetchedAt) < maxStale else { throw error }
             return (stored.value, stored.fetchedAt)
+        }
+    }
+
+    static func store<T: Codable>(_ value: T, _ key: String, fetchedAt: Date = WidgetClock.now()) {
+        if let data = try? JSONEncoder().encode(Stored(fetchedAt: fetchedAt, value: value)) {
+            try? data.write(to: directory.appending(path: "\(key).json"), options: .atomic)
         }
     }
 

@@ -491,6 +491,8 @@ enum ScreenshotFixtures {
         return [
             "latitude": latitude,
             "longitude": longitude,
+            "elevation": 113.0,
+            "timezone": "Europe/Berlin",
             "daily": ["time": times, "temperature_2m_max": values] as [String: Any],
             "daily_units": ["time": "iso8601", "temperature_2m_max": "°C"],
         ]

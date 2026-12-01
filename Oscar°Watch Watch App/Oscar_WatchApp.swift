@@ -63,7 +63,7 @@ struct Oscar_Watch_Watch_AppApp: App {
         lastRefreshStart = .now
 
         Task {
-            await weather.refresh(location: location)
+            await weather.refresh(location: location, onlyIfStale: true)
             weather.updateTime()
             WidgetCenter.shared.reloadAllTimelines()
         }

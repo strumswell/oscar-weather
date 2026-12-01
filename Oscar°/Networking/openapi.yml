@@ -93,6 +93,11 @@ paths:
             enum:
               - iso8601
               - unixtime
+        - name: elevation
+          in: query
+          description: "Target elevation for the lapse-rate correction. \"nan\" returns the raw grid-cell values."
+          schema:
+            type: string
       responses:
         200:
           description: OK

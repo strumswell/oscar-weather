@@ -110,6 +110,11 @@ final class APIClient: Sendable {
         calendar.startOfDay(for: Date(timeIntervalSince1970: $0 + 43_200)).timeIntervalSince1970
       }
     }
+    #if os(iOS)
+    if hourly == nil, forecastDays == ._14, forecast.isFresh {
+      WidgetForecast.seed(forecast, coordinates)
+    }
+    #endif
     return forecast
   }
 
@@ -155,7 +160,7 @@ final class APIClient: Sendable {
     }
     else if coordinates.country() == .spain || coordinates.country() == .portugal {
       query.models = .icon_seamless
-      let iconOnly = forecastDays == ._1 || forecastDays == ._7
+      let iconOnly = forecastDays == ._1
       if !iconOnly {
         query.forecast_days = ._7
       }
@@ -179,6 +184,8 @@ final class APIClient: Sendable {
 
       query.models = .best_match
       query.forecast_days = ._14
+      query.hourly = nil
+      query.current = nil
 
       let bestMatchResponse = try await openMeteo.getForecast(.init(query: query))
 
@@ -321,7 +328,7 @@ final class APIClient: Sendable {
       ),
       URLQueryItem(name: "models", value: model.rawValue),
       URLQueryItem(name: "timezone", value: "auto"),
-      URLQueryItem(name: "forecast_days", value: "35"),
+      URLQueryItem(name: "forecast_days", value: String(model.forecastDays)),
     ]
 
     guard let url = components.url else {
@@ -353,7 +360,9 @@ final class APIClient: Sendable {
     latitude: Double,
     longitude: Double,
     startDate: String,
-    endDate: String
+    endDate: String,
+    timezone: String = "auto",
+    elevation: String? = nil
   ) async throws -> Components.Schemas.ArchiveResponse {
     let response = try await openMeteoArchive.getArchive(
       .init(
@@ -364,7 +373,8 @@ final class APIClient: Sendable {
           end_date: endDate,
           daily: [.temperature_2m_max],
           models: .era5,
-          timezone: "auto"
+          timezone: timezone,
+          elevation: elevation
         )
       ))
 
@@ -425,5 +435,11 @@ final class APIClient: Sendable {
       }
     }
     throw lastError
+  }
+}
+
+extension Operations.getForecast.Output.Ok.Body.jsonPayload {
+  var isFresh: Bool {
+    current.map { Date.now.timeIntervalSince1970 - $0.time < 1800 } == true
   }
 }

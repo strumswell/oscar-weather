@@ -128,7 +128,7 @@ struct RootTabView: View {
     private func refreshWeatherData(isForeground: Bool = false) {
         withAnimation(.easeInOut(duration: 0.3)) { modelFallbackToast = nil }
         Task {
-            await weather.refresh(location: location)
+            await weather.refresh(location: location, onlyIfStale: isForeground)
             Task { await NotificationSettingsManager.shared.syncLocationUpdate() }
             await WidgetBasemapRenderer.refreshIfNeeded()
             if isForeground {

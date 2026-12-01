@@ -49,7 +49,7 @@ struct WeatherControlProvider: ControlValueProvider {
     func currentValue() async throws -> WeatherControlValue {
         let place = await widgetPlace(for: nil)
         let coordinates = place.coordinates
-        async let forecastRequest = WidgetForecast.forecast(coordinates)
+        async let forecastRequest = WidgetForecast.forecast(coordinates, maxAge: 600)
         async let radarRequest = WidgetForecast.radar(coordinates)
         let name = await place.locationName()
         let forecast = (try? await forecastRequest)?.value

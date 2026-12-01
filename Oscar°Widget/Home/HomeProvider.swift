@@ -51,7 +51,7 @@ final class HomeProvider: PlaceTimelineSource {
         let coordinates = place.coordinates
         let locationName = await place.locationName()
         async let radarRequest = WidgetForecast.radar(coordinates)
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates, maxAge: 600)
         let precipSeries = try? await radarRequest
 
         let timeZone = weather.locationTimeZone

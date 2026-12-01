@@ -277,7 +277,12 @@ extension DailyView {
   }
 
   func getWeatherIcon(pos: Int) -> String {
-    HourlyFormatting.weatherIconName(weatherCode: weather.forecast.daily?.weathercode?[pos] ?? 0, isDay: 1)
+    let daily = weather.forecast.daily
+    let sums = daily?.precipitation_sum ?? []
+    let code = HourlyFormatting.weatherCode(
+      daily?.weathercode?[pos] ?? 0,
+      precipitation: sums.indices.contains(pos) ? sums[pos] : nil)
+    return HourlyFormatting.weatherIconName(weatherCode: code, isDay: 1)
   }
 
   private func rowHint(isExpanded: Bool) -> Text {

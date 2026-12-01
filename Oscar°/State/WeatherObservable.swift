@@ -49,6 +49,9 @@ final class Weather {
     var loadState: WeatherLoadState = .idle
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var refreshRequestedWhileBusy = false
+    @ObservationIgnored private var queuedRefreshOnlyIfStale = true
+    @ObservationIgnored private var forecastFetchedAt: Date?
+    @ObservationIgnored private var airFetchedAt: Date?
     var loadingQueries: Set<WeatherLoadingQuery> = []
     var forecast: Operations.getForecast.Output.Ok.Body.jsonPayload
     var alerts: AlertResponse
@@ -123,18 +126,22 @@ extension Weather {
 
     func refresh(
         location: Location,
+        onlyIfStale: Bool = false,
         client: APIClient = .shared,
         locationService: LocationService = .shared
     ) async {
         guard !isRefreshing else {
             refreshRequestedWhileBusy = true
+            queuedRefreshOnlyIfStale = queuedRefreshOnlyIfStale && onlyIfStale
             return
         }
         isRefreshing = true
         defer {
             if refreshRequestedWhileBusy {
+                let queuedOnlyIfStale = queuedRefreshOnlyIfStale
                 refreshRequestedWhileBusy = false
-                Task { await refresh(location: location, client: client, locationService: locationService) }
+                queuedRefreshOnlyIfStale = true
+                Task { await refresh(location: location, onlyIfStale: queuedOnlyIfStale, client: client, locationService: locationService) }
             }
         }
         isLoading = true
@@ -149,10 +156,32 @@ extension Weather {
 
         await resolvePlace(of: location, locationService: locationService)
         let coordinates = location.coordinates
+        if !onlyIfStale {
+            forecastFetchedAt = nil
+            airFetchedAt = nil
+        }
+        let samePlace = onlyIfStale && holdsData(for: coordinates)
+        let reuseForecast = samePlace && forecastFetchedAt.map { Date.now.timeIntervalSince($0) < 10 * 60 } == true
+        let reuseAir = samePlace && airFetchedAt.map { Date.now.timeIntervalSince($0) < 3 * 3600 } == true
 
         do {
-            let fetched = try await fetchAll(coordinates: coordinates, client: client)
+            let fetched = try await fetchAll(
+                coordinates: coordinates,
+                client: client,
+                reusedForecast: reuseForecast ? forecast : nil,
+                reusedAir: reuseAir ? air : nil
+            )
             applyFetched(fetched, coordinates: coordinates, location: location, locationService: locationService)
+            let fresh = fetched.forecast.isFresh
+            if !reuseForecast { forecastFetchedAt = fresh ? .now : nil }
+            if !reuseAir {
+                airFetchedAt = fresh && fetched.air != nil ? .now : nil
+                #if os(iOS)
+                if fresh, let air = fetched.air {
+                    WidgetCache.store(air, WidgetCache.key("air", coordinates))
+                }
+                #endif
+            }
             try await loadAlertsAndStations(coordinates: coordinates, location: location, client: client)
         } catch is CancellationError {
         } catch let error as URLError where error.code == .cancelled {
@@ -172,24 +201,33 @@ extension Weather {
         location.countryCode = info.countryCode
     }
 
-    private func fetchAll(coordinates: CLLocationCoordinate2D, client: APIClient) async throws -> Fetched {
-        var forecastResponse: Operations.getForecast.Output.Ok.Body.jsonPayload?
-        var airQualityResponse: Operations.getAirQuality.Output.Ok.Body.jsonPayload?
+    private func fetchAll(
+        coordinates: CLLocationCoordinate2D,
+        client: APIClient,
+        reusedForecast: Operations.getForecast.Output.Ok.Body.jsonPayload?,
+        reusedAir: Operations.getAirQuality.Output.Ok.Body.jsonPayload?
+    ) async throws -> Fetched {
+        var forecastResponse = reusedForecast
+        var airQualityResponse = reusedAir
         var radarOutcome: RadarOutcome = .failed
         var cloudOutcome: CloudOutcome = .failed
 
         try await withThrowingTaskGroup(of: UpdateResponse.self) { group in
-            markLoading(.forecast)
-            group.addTask {
-                .forecast(try await client.getForecast(coordinates: coordinates))
+            if reusedForecast == nil {
+                markLoading(.forecast)
+                group.addTask {
+                    .forecast(try await client.getForecast(coordinates: coordinates))
+                }
             }
 
-            markLoading(.airQuality)
-            group.addTask {
-                do { return .airQuality(try await client.getAirQuality(coordinates: coordinates)) }
-                catch {
-                    if Task.isCancelled { throw error }
-                    return .airQuality(nil)
+            if reusedAir == nil {
+                markLoading(.airQuality)
+                group.addTask {
+                    do { return .airQuality(try await client.getAirQuality(coordinates: coordinates)) }
+                    catch {
+                        if Task.isCancelled { throw error }
+                        return .airQuality(nil)
+                    }
                 }
             }
 
@@ -233,10 +271,7 @@ extension Weather {
         location: Location,
         locationService: LocationService
     ) {
-        let samePlace = heldDataCoordinates.map {
-            CLLocation(latitude: $0.latitude, longitude: $0.longitude)
-                .distance(from: CLLocation(latitude: coordinates.latitude, longitude: coordinates.longitude)) < 1_000
-        } ?? false
+        let samePlace = holdsData(for: coordinates)
         forecast = fetched.forecast
         if let airQualityResponse = fetched.air {
             air = airQualityResponse
@@ -272,6 +307,13 @@ extension Weather {
                 WeatherSnapshotStore.save(snapshot)
             }
         }
+    }
+
+    private func holdsData(for coordinates: CLLocationCoordinate2D) -> Bool {
+        heldDataCoordinates.map {
+            CLLocation(latitude: $0.latitude, longitude: $0.longitude)
+                .distance(from: CLLocation(latitude: coordinates.latitude, longitude: coordinates.longitude)) < 1_000
+        } ?? false
     }
 
     private func loadAlertsAndStations(

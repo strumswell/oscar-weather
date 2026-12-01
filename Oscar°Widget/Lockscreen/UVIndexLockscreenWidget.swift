@@ -25,7 +25,7 @@ struct UVIndexProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [UVIndexLockScreenEntry] {
-        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 600) {
+        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 3600) {
             try await client.getAirQuality(coordinates: place.coordinates)
         }
         return [UVIndexLockScreenEntry(date: Date(), uvIndex: Self.currentUVIndex(from: air, now: Date()), cityID: place.cityID)]

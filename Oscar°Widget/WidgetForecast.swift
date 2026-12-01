@@ -10,16 +10,14 @@ enum WidgetForecast {
         .precipitation_probability, .snowfall, .windspeed_10m, .winddirection_10m, .windgusts_10m,
     ]
 
-    static func forecast(_ coordinates: CLLocationCoordinate2D) async throws -> (value: Payload, fetchedAt: Date) {
-        try await WidgetCache.fetch(WidgetCache.key("forecast", coordinates), maxAge: 600) {
-            try await APIClient.shared.getForecast(coordinates: coordinates, forecastDays: ._7, hourly: hourly)
+    static func forecast(_ coordinates: CLLocationCoordinate2D, maxAge: TimeInterval = 3600) async throws -> (value: Payload, fetchedAt: Date) {
+        try await WidgetCache.fetch(WidgetCache.key("daily", coordinates), maxAge: maxAge) {
+            try await APIClient.shared.getForecast(coordinates: coordinates, forecastDays: ._14, hourly: hourly)
         }
     }
 
-    static func daily(_ coordinates: CLLocationCoordinate2D) async throws -> (value: Payload, fetchedAt: Date) {
-        try await WidgetCache.fetch(WidgetCache.key("daily", coordinates), maxAge: 600) {
-            try await APIClient.shared.getForecast(coordinates: coordinates, forecastDays: ._14, hourly: hourly)
-        }
+    static func seed(_ forecast: Payload, _ coordinates: CLLocationCoordinate2D) {
+        WidgetCache.store(forecast, WidgetCache.key("daily", coordinates))
     }
 
     static func radar(_ coordinates: CLLocationCoordinate2D) async throws -> PrecipSeriesResponse? {
@@ -29,7 +27,7 @@ enum WidgetForecast {
     }
 
     static func cachedTimeZone(_ coordinates: CLLocationCoordinate2D) -> TimeZone {
-        let cached: Payload? = WidgetCache.cached(WidgetCache.key("forecast", coordinates))
+        let cached: Payload? = WidgetCache.cached(WidgetCache.key("daily", coordinates))
         return cached?.locationTimeZone ?? .current
     }
 }

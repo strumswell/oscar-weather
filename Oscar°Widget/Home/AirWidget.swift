@@ -33,7 +33,7 @@ struct AirProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [AirEntry] {
-        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 600) {
+        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 3600) {
             try await client.getAirQuality(coordinates: place.coordinates)
         }
         let location = await place.locationName()

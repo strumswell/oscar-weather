@@ -77,7 +77,10 @@ enum HourlyForecastBuilder {
         hour: HourlyFormatting.hourString(timestamp: timestamp, timeZone: timeZone),
         precipitation: units.precipitationString(hourly.precipitation?[index] ?? 0, weatherCode: hourly.weathercode?[index]),
         iconName: HourlyFormatting.weatherIconName(
-          weatherCode: hourly.weathercode?[index] ?? 0,
+          weatherCode: HourlyFormatting.weatherCode(
+            hourly.weathercode?[index] ?? 0,
+            precipitation: hourly.precipitation?[index],
+            snowfall: hourly.snowfall?[index]),
           isDay: hourly.is_day?[index] ?? 0
         ),
         temperature: units.temperatureString(hourly.temperature_2m?[index]),

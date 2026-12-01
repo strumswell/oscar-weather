@@ -395,7 +395,11 @@ struct HourlyTimelineStrip: View {
                     .map { frame.yOf($0.values[index]) }
                     .min() ?? frame.chartHeight / 2
                 let isDay = index < model.isDay.count ? model.isDay[index] : 1
-                let name = HourlyFormatting.weatherIconName(weatherCode: model.weathercode[index], isDay: isDay)
+                let code = HourlyFormatting.weatherCode(
+                    model.weathercode[index],
+                    precipitation: index < model.precipitation.count ? model.precipitation[index] : nil,
+                    snowfall: index < model.snowfall.count ? model.snowfall[index] : nil)
+                let name = HourlyFormatting.weatherIconName(weatherCode: code, isDay: isDay)
                 let icon = icons[name] ?? context.resolve(Image(name))
                 icons[name] = icon
                 let rect = CGRect(x: iconX - iconSize / 2, y: max(lineTop - 6 - iconSize, 2), width: iconSize, height: iconSize)

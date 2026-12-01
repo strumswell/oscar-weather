@@ -29,7 +29,7 @@ struct WindProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [WindLockScreenEntry] {
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates, maxAge: 600)
         let now = WidgetClock.now()
         let direction = weather.current?.wind_direction_10m
 

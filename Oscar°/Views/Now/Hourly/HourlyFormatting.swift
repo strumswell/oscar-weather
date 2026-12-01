@@ -40,6 +40,11 @@ enum HourlyFormatting {
     return SettingService.formattedWeekday(date, timeZone: timeZone)
   }
 
+  static func weatherCode(_ code: Double, precipitation: Double?, snowfall: Double? = nil) -> Double {
+    guard code < 51, (precipitation ?? 0) >= 0.1 else { return code }
+    return (snowfall ?? 0) > 0 ? 71 : 51
+  }
+
   static func weatherIconName(weatherCode: Double, isDay: Double) -> String {
     let base: String
     switch weatherCode {

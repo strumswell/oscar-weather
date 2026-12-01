@@ -3775,8 +3775,6 @@
 					StationsProvider.swift,
 					RadarWidget.swift,
 					RadarProvider.swift,
-					WidgetCache.swift,
-					WidgetForecast.swift,
 				);
 				INFOPLIST_FILE = "Oscar°/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Oscar;

@@ -34,12 +34,10 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
         family: WidgetFamily
     ) async throws -> DailyForecastEntry {
         async let radarRequest = WidgetForecast.radar(coordinates)
-        let (weather, fetchedAt) = try await family == .systemLarge
-            ? WidgetForecast.daily(coordinates)
-            : WidgetForecast.forecast(coordinates)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
         let precipSeries = try? await radarRequest
 
-        let days = Self.days(from: weather, count: 9)
+        let days = Self.days(from: weather, count: family == .systemLarge ? 9 : 7)
 
         let lows = days.map(\.low)
         let highs = days.map(\.high)

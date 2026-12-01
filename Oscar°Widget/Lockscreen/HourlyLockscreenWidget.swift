@@ -24,7 +24,7 @@ struct HourlyLockScreenProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [HourlyLockScreenEntry] {
-        let (weather, _) = try await WidgetForecast.forecast(place.coordinates)
+        let (weather, _) = try await WidgetForecast.forecast(place.coordinates, maxAge: 600)
         let placeName = await place.locationName()
         let times = weather.hourly?.time ?? []
         let temperatures = weather.hourly?.temperature_2m ?? []

@@ -23,6 +23,14 @@ actor ClimateArchiveStore {
         var time: [String]
         var tmax: [Double?]
         var lastFetchDay: String
+        var elevation: Double?
+    }
+
+    private struct CellRef: Codable {
+        let latitude: Double
+        let longitude: Double
+        let elevation: Double
+        let timezone: String
     }
 
     private let earliestDate = "1940-01-01"
@@ -83,13 +91,14 @@ actor ClimateArchiveStore {
         todayHigh: Double?
     ) -> ClimateSummary? {
         guard let directory = sharedDirectory else { return nil }
-        let key = locationKey(latitude: latitude, longitude: longitude)
-        guard let data = try? Data(contentsOf: fileURL(key, in: directory)),
-              let entry = try? JSONDecoder().decode(CacheEntry.self, from: data),
-              !entry.time.isEmpty
+        let placeKey = locationKey(latitude: latitude, longitude: longitude)
+        if let entry = read(CacheEntry.self, placeKey, in: directory) {
+            return makeSummary(entry, cell: nil, today: today, todayHigh: todayHigh)
+        }
+        guard let cell = read(CellRef.self, refKey(placeKey), in: directory),
+              let entry = read(CacheEntry.self, cellKey(cell), in: directory)
         else { return nil }
-        return ClimateSummary.make(
-            time: entry.time, tmax: entry.tmax, referenceDate: today, todayOverride: todayHigh)
+        return makeSummary(entry, cell: cell, today: today, todayHigh: todayHigh)
     }
 
     func summary(
@@ -99,7 +108,12 @@ actor ClimateArchiveStore {
         todayHigh: Double?,
         onWaiting: @Sendable () -> Void
     ) async throws -> ClimateSummary? {
-        let key = Self.locationKey(latitude: latitude, longitude: longitude)
+        let placeKey = Self.locationKey(latitude: latitude, longitude: longitude)
+        var cell: CellRef?
+        if loadEntry(key: placeKey) == nil {
+            cell = try await cellRef(placeKey: placeKey, latitude: latitude, longitude: longitude)
+        }
+        let key = cell.map(Self.cellKey) ?? placeKey
         let todayStr = Self.dayString(today)
         var entry = loadEntry(key: key)
 
@@ -111,7 +125,7 @@ actor ClimateArchiveStore {
                 let start = min(lastDay, refreshStart)
                 do {
                     let fetched = try await fetch(
-                        latitude: latitude, longitude: longitude, start: start, end: todayStr)
+                        latitude: latitude, longitude: longitude, cell: cell, start: start, end: todayStr)
                     merge(into: &existing, time: fetched.time, tmax: fetched.tmax)
                     existing.lastFetchDay = todayStr
                     save(entry: existing, key: key)
@@ -123,28 +137,61 @@ actor ClimateArchiveStore {
             } else {
                 try await acquireFullCallSlot(onWaiting: onWaiting)
                 let fetched = try await fetch(
-                    latitude: latitude, longitude: longitude, start: earliestDate, end: todayStr)
+                    latitude: latitude, longitude: longitude, cell: cell, start: earliestDate, end: todayStr)
                 var fresh = CacheEntry(
-                    time: fetched.time, tmax: fetched.tmax, lastFetchDay: todayStr)
+                    time: fetched.time, tmax: fetched.tmax, lastFetchDay: todayStr, elevation: fetched.elevation)
                 trimTrailingNils(&fresh)
                 save(entry: fresh, key: key)
                 entry = fresh
             }
         }
 
-        guard let entry, !entry.time.isEmpty else { return nil }
+        guard let entry else { return nil }
+        return Self.makeSummary(entry, cell: cell, today: today, todayHigh: todayHigh)
+    }
+
+    private static func makeSummary(
+        _ entry: CacheEntry, cell: CellRef?, today: Date, todayHigh: Double?
+    ) -> ClimateSummary? {
+        guard !entry.time.isEmpty else { return nil }
+        var tmax = entry.tmax
+        if let cell, let cellElevation = entry.elevation {
+            let shift = (cellElevation - cell.elevation) * 0.0065
+            tmax = tmax.map { value in value.map { (($0 + shift) * 10).rounded() / 10 } }
+        }
         return ClimateSummary.make(
-            time: entry.time, tmax: entry.tmax, referenceDate: today, todayOverride: todayHigh)
+            time: entry.time, tmax: tmax, referenceDate: today, todayOverride: todayHigh)
     }
 
     // MARK: - Networking
 
     private func fetch(
-        latitude: Double, longitude: Double, start: String, end: String
-    ) async throws -> (time: [String], tmax: [Double?]) {
+        latitude: Double, longitude: Double, cell: CellRef?, start: String, end: String
+    ) async throws -> (time: [String], tmax: [Double?], elevation: Double?) {
         let payload = try await APIClient.shared.getArchive(
-            latitude: latitude, longitude: longitude, startDate: start, endDate: end)
-        return (payload.daily?.time ?? [], payload.daily?.temperature_2m_max ?? [])
+            latitude: cell?.latitude ?? latitude,
+            longitude: cell?.longitude ?? longitude,
+            startDate: start,
+            endDate: end,
+            timezone: cell?.timezone ?? "auto",
+            elevation: cell == nil ? nil : "nan"
+        )
+        return (payload.daily?.time ?? [], payload.daily?.temperature_2m_max ?? [], payload.elevation)
+    }
+
+    private func cellRef(placeKey: String, latitude: Double, longitude: Double) async throws -> CellRef {
+        let key = Self.refKey(placeKey)
+        if let cell = Self.read(CellRef.self, key, in: cacheDirectory) { return cell }
+        let payload = try await APIClient.shared.getArchive(
+            latitude: latitude, longitude: longitude, startDate: earliestDate, endDate: earliestDate)
+        guard let cellLatitude = payload.latitude,
+              let cellLongitude = payload.longitude,
+              let elevation = payload.elevation,
+              let timezone = payload.timezone
+        else { throw URLError(.cannotParseResponse) }
+        let cell = CellRef(latitude: cellLatitude, longitude: cellLongitude, elevation: elevation, timezone: timezone)
+        write(cell, key: key)
+        return cell
     }
 
     // MARK: - Rate limiting
@@ -200,26 +247,29 @@ actor ClimateArchiveStore {
 
     private func loadEntry(key: String) -> CacheEntry? {
         if let cached = memory[key] { return cached }
-        guard let data = try? Data(contentsOf: fileURL(key)),
-            let entry = try? JSONDecoder().decode(CacheEntry.self, from: data)
-        else { return nil }
+        guard let entry = Self.read(CacheEntry.self, key, in: cacheDirectory) else { return nil }
         memory[key] = entry
         return entry
     }
 
     private func save(entry: CacheEntry, key: String) {
         memory[key] = entry
+        write(entry, key: key)
+    }
+
+    private func write<T: Encodable>(_ value: T, key: String) {
         try? fileManager.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
         do {
-            try JSONEncoder().encode(entry).write(to: fileURL(key), options: .atomic)
+            try JSONEncoder().encode(value).write(to: Self.fileURL(key, in: cacheDirectory), options: .atomic)
         } catch {
             Self.logger.error(
                 "Climate cache write failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
-    private func fileURL(_ key: String) -> URL {
-        Self.fileURL(key, in: cacheDirectory)
+    private static func read<T: Decodable>(_ type: T.Type, _ key: String, in directory: URL) -> T? {
+        guard let data = try? Data(contentsOf: fileURL(key, in: directory)) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
     }
 
     private static func fileURL(_ key: String, in directory: URL) -> URL {
@@ -228,6 +278,14 @@ actor ClimateArchiveStore {
 
     static func locationKey(latitude: Double, longitude: Double) -> String {
         String(format: "%.2f,%.2f", latitude, longitude)
+    }
+
+    private static func refKey(_ placeKey: String) -> String {
+        "era5-ref|" + placeKey
+    }
+
+    private static func cellKey(_ cell: CellRef) -> String {
+        "era5|" + locationKey(latitude: cell.latitude, longitude: cell.longitude) + "|" + cell.timezone
     }
 
     private static func dayString(_ date: Date) -> String {
