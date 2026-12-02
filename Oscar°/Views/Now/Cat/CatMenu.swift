@@ -9,6 +9,8 @@ import SwiftUI
 struct CatMenu: View {
     let cat: CatModel
     @Environment(NowPresentationCoordinator.self) private var presentation
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControlEnabled
     @State private var shown = false
     private let supporter = SupporterStore.shared
 
@@ -59,6 +61,7 @@ struct CatMenu: View {
         }
         .onAppear { shown = true }
         .task(id: cat.menuPage) {
+            guard !voiceOverEnabled, !switchControlEnabled else { return }
             guard (try? await Task.sleep(for: .seconds(6))) != nil else { return }
             if cat.isMenuOpen { cat.toggleMenu() }
         }

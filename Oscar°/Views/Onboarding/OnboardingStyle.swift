@@ -59,12 +59,36 @@ struct OnboardingPage<Hero: View, Content: View, Buttons: View>: View {
     @ViewBuilder var buttons: Buttons
 
     @Environment(\.onboardingLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let card = layout.cardFrame
-        stacked
-            .frame(width: layout.isPad ? card.width : nil, height: layout.isPad ? card.height : nil)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                scrolling
+            } else {
+                stacked
+            }
+        }
+        .frame(width: layout.isPad ? card.width : nil, height: layout.isPad ? card.height : nil)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var scrolling: some View {
+        ScrollView {
+            content
+                .frame(maxWidth: OnboardingMetrics.contentMaxWidth)
+                .padding(.horizontal, OnboardingMetrics.edgePadding)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaBar(edge: .bottom) {
+            buttons
+                .frame(maxWidth: OnboardingMetrics.contentMaxWidth)
+                .padding(.horizontal, OnboardingMetrics.edgePadding)
+                .padding(.bottom, layout.isPad ? 20 : 6)
+        }
     }
 
     private var stacked: some View {
@@ -96,16 +120,16 @@ struct OnboardingPage<Hero: View, Content: View, Buttons: View>: View {
 }
 
 struct OnboardingHeadline<Footer: View>: View {
-    let title: LocalizedStringKey
-    let copy: LocalizedStringKey
+    let title: Text
+    let copy: Text
     @ViewBuilder var footer: Footer
 
     var body: some View {
         VStack(spacing: 10) {
-            Text(title)
+            title
                 .font(.onboardingTitle)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(copy)
+            copy
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -117,7 +141,7 @@ struct OnboardingHeadline<Footer: View>: View {
 }
 
 extension OnboardingHeadline where Footer == EmptyView {
-    init(title: LocalizedStringKey, copy: LocalizedStringKey) {
+    init(title: Text, copy: Text) {
         self.init(title: title, copy: copy, footer: { EmptyView() })
     }
 }

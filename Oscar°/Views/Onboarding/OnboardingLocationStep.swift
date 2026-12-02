@@ -24,9 +24,15 @@ struct OnboardingLocationStep: View {
             secondaryTitle: "Ort selbst suchen",
             secondaryAction: { onResolved(false) }
         ) {
-            Text("Auf etwa 100 Meter gerundet. Nur fürs Wetter.")
-                .font(.footnote)
-                .foregroundStyle(.tertiary)
+            VStack(spacing: 12) {
+                Text("Auf etwa 100 Meter gerundet. Nur fürs Wetter.")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
+                if waitingForFix {
+                    ProgressView("Standort wird ermittelt …")
+                        .font(.footnote)
+                }
+            }
         }
         .disabled(waitingForFix)
         .onChange(of: locationService.authStatus) { _, status in
@@ -57,6 +63,7 @@ struct OnboardingLocationStep: View {
     private func resolveGranted() {
         guard !waitingForFix else { return }
         waitingForFix = true
+        AccessibilityNotification.Announcement(String(localized: "Standort wird ermittelt …")).post()
         Task {
             _ = await locationService.awaitGPSCoordinates(timeout: .seconds(5))
             onResolved(true)

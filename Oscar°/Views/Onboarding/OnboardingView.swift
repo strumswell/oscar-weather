@@ -7,6 +7,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var step: OnboardingStep = ScreenshotMode.onboardingStep ?? .welcome
     @State private var tourPage = OnboardingTourPage.staged ?? .forecast
     @State private var radarGrids: Task<[[UInt8]], Never>?
@@ -30,7 +31,8 @@ struct OnboardingView: View {
 
     private func content(size: CGSize, insets: EdgeInsets) -> some View {
         let layout = OnboardingLayout(size: size, insets: insets)
-        let showsSky = layout.isPad ? step != .finale : step == .welcome || step == .tour
+        let showsStage = step == .tour && !dynamicTypeSize.isAccessibilitySize
+        let showsSky = layout.isPad ? step != .finale : step == .welcome || showsStage
         return ZStack {
             if step == .finale {
                 OnboardingFrost()
@@ -42,13 +44,14 @@ struct OnboardingView: View {
             }
 
             if showsSky {
-                OnboardingSky(layout: layout, isWindowed: step == .tour, showsCard: layout.isPad && step != .welcome) {
-                    if step == .tour {
+                OnboardingSky(layout: layout, isWindowed: showsStage, showsCard: layout.isPad && step != .welcome) {
+                    if showsStage {
                         OnboardingFeatureStage(page: tourPage, radarGrids: radarGrids)
                             .id(tourPage)
                             .transition(.onboardingSlide(reduceMotion: reduceMotion))
                     }
                 }
+                .accessibilityHidden(true)
                 .transition(.opacity)
             }
 
@@ -142,11 +145,14 @@ private struct OnboardingSky<Stage: View>: View {
 }
 
 private struct OnboardingFrost: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
     var body: some View {
         Rectangle()
             .fill(.ultraThinMaterial)
             .environment(\.colorScheme, .light)
-            .overlay(Color.black.opacity(0.18))
+            .overlay(Color.black.opacity(reduceTransparency || contrast == .increased ? 0.55 : 0.18))
             .ignoresSafeArea()
             .allowsHitTesting(false)
     }

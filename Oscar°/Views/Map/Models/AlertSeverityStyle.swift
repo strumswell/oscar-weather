@@ -48,9 +48,7 @@ enum AlertSeverityStyle {
 
     static func sourceLogo(_ source: String?) -> String? {
         switch source {
-        case "nws": "logo-noaa"
-        case "cwa", "ec": nil
-        case "meteoalarm": "logo-eumetnet"
+        case "nws", "cwa", "ec", "meteoalarm": nil
         default: "logo-dwd"
         }
     }

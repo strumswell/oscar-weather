@@ -21,6 +21,7 @@ struct RainRadarLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 5) {
                         RainActivityIcon(model: model)
+                            .accessibilityHidden(true)
                         Text(model.locationName)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.white.opacity(0.7))
@@ -49,10 +50,14 @@ struct RainRadarLiveActivityWidget: Widget {
                 }
             } compactLeading: {
                 RainActivityIcon(model: model)
+                    .accessibilityLabel(model.headline)
             } compactTrailing: {
                 RainActivityCompactTrailing(model: model)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(model.subline)
             } minimal: {
                 RainActivityIcon(model: model)
+                    .accessibilityLabel(model.headline)
             }
             .widgetURL(RainActivityStyle.openURL)
             .keylineTint(model.tint)
@@ -281,11 +286,12 @@ private struct RainActivityFullCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
                         RainActivityIcon(model: model)
+                            .accessibilityHidden(true)
                         Text(model.locationName)
                             .foregroundStyle(.white.opacity(0.75))
                         Text(model.radarStamp)
                             .monospacedDigit()
-                            .foregroundStyle(.white.opacity(0.45))
+                            .foregroundStyle(.white.opacity(0.7))
                     }
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
@@ -365,6 +371,9 @@ private struct RainHeroValue: View {
             .foregroundStyle(.white.opacity(0.6))
         }
         .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(RainIntensity.format(hero.value)) \(RainIntensity.unit)"))
+        .accessibilityValue(Text(hero.label))
     }
 }
 
@@ -386,6 +395,9 @@ private struct RainInlineValue: View {
                 }
             }
             .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "\(RainIntensity.format(hero.value)) \(RainIntensity.unit)"))
+            .accessibilityValue(Text(hero.label))
         } else {
             Text(model.trailingStatus)
                 .font(.caption.weight(.semibold))
@@ -487,7 +499,7 @@ private struct RainTimelineChart: View {
         }
         .font(.system(size: 9, weight: .medium))
         .monospacedDigit()
-        .foregroundStyle(.white.opacity(0.5))
+        .foregroundStyle(.white.opacity(0.7))
         .frame(width: scaleWidth, height: plotHeight, alignment: .bottomLeading)
     }
 
@@ -523,7 +535,7 @@ private struct RainTimelineChart: View {
         }
         .font(.caption2)
         .monospacedDigit()
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.white.opacity(0.7))
         .frame(height: 12)
     }
 }
@@ -574,7 +586,6 @@ private struct RainActivityIcon: View {
         Image(systemName: symbolName)
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(model.tint)
-            .accessibilityHidden(true)
     }
 
     private var symbolName: String {

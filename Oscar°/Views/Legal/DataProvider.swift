@@ -37,6 +37,9 @@ extension DataProvider {
             licenseURL: DataProvider.ccBy,
             links: [DataProviderLink(title: "open-meteo.com", url: URL(string: "https://open-meteo.com/")!)],
             sources: [
+                DataProviderLink(title: "CAMS - Copernicus Atmosphere Monitoring Service", url: URL(string: "https://atmosphere.copernicus.eu/")!),
+                DataProviderLink(title: "ERA5 - Copernicus Climate Change Service", url: URL(string: "https://climate.copernicus.eu/")!),
+                DataProviderLink(title: "GeoNames (CC BY 4.0)", url: URL(string: "https://www.geonames.org/")!),
                 DataProviderLink(title: "ICON - Deutscher Wetterdienst (DWD)", url: URL(string: "https://www.dwd.de/")!),
                 DataProviderLink(title: "GFS & HRRR - NOAA", url: URL(string: "https://www.noaa.gov/")!),
                 DataProviderLink(title: "ARPEGE & AROME - Météo-France", url: URL(string: "https://meteofrance.com/")!),
@@ -49,6 +52,7 @@ extension DataProvider {
                 DataProviderLink(title: "GFS GRAPES - China Meteorological Administration (CMA)", url: URL(string: "https://www.cma.gov.cn/en/")!),
                 DataProviderLink(title: "ACCESS-G - Australian Bureau of Meteorology (BOM)", url: URL(string: "http://www.bom.gov.au/")!),
                 DataProviderLink(title: "COSMO 2I & 5M - AM ARPAE ARPAP", url: URL(string: "https://www.arpae.it/it")!),
+                DataProviderLink(title: "UKMO - UK Met Office (CC BY-SA 4.0)", url: URL(string: "https://www.metoffice.gov.uk/")!),
             ]
         ),
         DataProvider(
@@ -84,6 +88,14 @@ extension DataProvider {
             links: [DataProviderLink(title: "eumetsat.int", url: URL(string: "https://www.eumetsat.int/")!)]
         ),
         DataProvider(
+            id: "ecmwf", name: "ECMWF", title: "ECMWF",
+            systemImage: "wind", tint: .blue,
+            about: "Oscar verwendet Vorhersagedaten des Europäischen Zentrums für mittelfristige Wettervorhersage (European Centre for Medium-Range Weather Forecasts, ECMWF) aus dem Datensatz ECMWF Open Data. Das IFS-Modell liefert die Vorhersageebenen der Karte: Niederschlag, Temperatur, Wind und Luftdruck. Oscar wandelt die Daten in Kartenebenen um und verändert sie dafür. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum ECMWF dar.",
+            license: "Attribution 4.0 International (CC BY 4.0)",
+            licenseURL: DataProvider.ccBy,
+            links: [DataProviderLink(title: "ECMWF Open Data", url: URL(string: "https://www.ecmwf.int/en/forecasts/datasets/open-data")!)]
+        ),
+        DataProvider(
             id: "noaa", name: "NOAA & NWS", title: "NOAA",
             systemImage: "globe.americas.fill", tint: .indigo,
             about: "Oscar verwendet Daten der US-Wetterbehörde NOAA: Prognosedaten aus den Modellen GFS und HRRR, das MRMS-Radarkomposit für das Regenradar über den USA sowie amtliche Warnungen des National Weather Service (NWS). NOAA/NWS-Daten sind in der Regel gemeinfrei, sofern nicht anders gekennzeichnet. Die Nutzung stellt keine Unterstützung, Empfehlung oder offizielle Verbindung zu NOAA oder NWS dar.",
@@ -110,6 +122,14 @@ extension DataProvider {
             systemImage: "globe.europe.africa.fill", tint: .purple,
             about: "Oscar verwendet Radardaten der Agencia Estatal de Meteorología (AEMET), des staatlichen spanischen Wetterdienstes, für das Regenradar über den Kanarischen Inseln. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zu AEMET dar.",
             links: [DataProviderLink(title: "aemet.es", url: URL(string: "https://www.aemet.es/")!)]
+        ),
+        DataProvider(
+            id: "dpc", name: "Protezione Civile (DPC)", title: "DPC",
+            systemImage: "globe.europe.africa.fill", tint: .red,
+            about: "Oscar verwendet Radardaten des italienischen Zivilschutzes (Dipartimento della Protezione Civile, DPC) für das Regenradar über Italien. Oscar fügt sie in das europäische Radarkomposit ein und verändert sie dafür. Quelle: Radar-DPC. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum DPC dar.",
+            license: "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+            licenseURL: URL(string: "https://creativecommons.org/licenses/by-sa/4.0/"),
+            links: [DataProviderLink(title: "Radar-DPC", url: URL(string: "https://mappe.protezionecivile.gov.it/en/risks-maps-and-dashboards/radar-map/")!)]
         ),
         DataProvider(
             id: "eccc", name: "Environment and Climate Change Canada", title: "ECCC",

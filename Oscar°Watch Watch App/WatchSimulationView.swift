@@ -31,15 +31,18 @@ struct WatchSimulationView: View {
             ? snapshotCache.snapshot(from: weather, at: location.coordinates)
             : .twilight
 
-        switch style {
-        case .gradientOnly:
-            Rectangle()
-                .fill(AtmosphereSampler.skyGradient(snapshot: snapshot))
-                .overlay(.black.opacity(0.35))
-                .ignoresSafeArea()
-        case .full:
-            fullScene(snapshot: snapshot)
+        Group {
+            switch style {
+            case .gradientOnly:
+                Rectangle()
+                    .fill(AtmosphereSampler.skyGradient(snapshot: snapshot))
+                    .overlay(.black.opacity(0.35))
+                    .ignoresSafeArea()
+            case .full:
+                fullScene(snapshot: snapshot)
+            }
         }
+        .accessibilityHidden(true)
     }
 
     private func fullScene(snapshot: AtmosphereSnapshot) -> some View {
@@ -127,6 +130,7 @@ struct WatchSimulationView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AtmosphereSampler.skyGradient(snapshot: snapshot))
+            .overlay(.black.opacity(0.2))
         }
         .ignoresSafeArea()
     }

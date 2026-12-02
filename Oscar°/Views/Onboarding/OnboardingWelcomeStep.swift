@@ -127,7 +127,7 @@ struct OnboardingLockup: View {
 
     var body: some View {
         VStack(spacing: compact ? 14 : 22) {
-            Image("AppIconOriginalPreview")
+            Image(decorative: "AppIconOriginalPreview")
                 .resizable()
                 .scaledToFit()
                 .frame(width: compact ? 80 : 104, height: compact ? 80 : 104)
@@ -137,9 +137,12 @@ struct OnboardingLockup: View {
             VStack(spacing: 2) {
                 Text("Willkommen bei")
                     .font(.title3)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.white.opacity(0.92))
                 Text(verbatim: "Oscar°")
                     .font(.system(.largeTitle, design: .rounded, weight: .bold).scaled(by: compact ? 1.05 : 1.3))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.white)
             }
             .shadow(color: .black.opacity(0.25), radius: 10, y: 4)

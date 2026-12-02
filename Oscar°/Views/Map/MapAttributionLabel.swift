@@ -7,7 +7,7 @@ struct MapAttributionLabel: View {
         Link(destination: URL(string: "https://www.openstreetmap.org/copyright")!) {
             Text(verbatim: "© OpenMapTiles © OpenStreetMap")
                 .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.8))
                 .shadow(color: .black.opacity(0.4), radius: 1)
         }
         .opacity(visible ? 1 : 0)

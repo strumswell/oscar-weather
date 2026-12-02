@@ -7,6 +7,10 @@ import SwiftUI
 
 struct WatchHourlyView: View {
     @Environment(Weather.self) private var weather: Weather
+    @ScaledMetric(relativeTo: .body) private var timeSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .body) private var temperatureSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .body) private var sunTimeSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
 
     private static let maxRows = 14
 
@@ -25,6 +29,7 @@ struct WatchHourlyView: View {
                 Text("Stündlich")
                     .font(.title3.weight(.semibold))
                     .padding(.bottom, 2)
+                    .accessibilityAddTraits(.isHeader)
 
                 if items.isEmpty {
                     Text("Keine Daten")
@@ -50,15 +55,15 @@ struct WatchHourlyView: View {
     private func forecastRow(_ item: HourlyForecastItem, hourFormatter: DateFormatter) -> some View {
         HStack(spacing: 6) {
             Text(hourLabel(for: item, formatter: hourFormatter))
-                .font(.system(size: 15, weight: item.isNow ? .bold : .medium, design: .rounded))
-                .frame(width: 44, alignment: .leading)
+                .font(.system(size: timeSize, weight: item.isNow ? .bold : .medium, design: .rounded))
+                .frame(minWidth: 44, alignment: .leading)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
             Image(decorative: item.iconName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 22, height: 22)
+                .frame(width: iconSize, height: iconSize)
 
             if item.precipitationValue > 0 {
                 Text(item.precipitation)
@@ -71,31 +76,41 @@ struct WatchHourlyView: View {
             Spacer(minLength: 2)
 
             Text(item.temperature)
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .font(.system(size: temperatureSize, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
         .background(.white.opacity(item.isNow ? 0.16 : 0.08), in: .rect(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            [item.hour, item.condition, item.precipitationValue > 0 ? item.precipitation : nil, item.temperature]
+                .compactMap { $0 }
+                .joined(separator: ", ")
+        )
     }
 
     private func sunEventRow(_ item: HourlySunEventItem) -> some View {
         HStack(spacing: 6) {
             Text(item.time)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: sunTimeSize, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
-                .frame(width: 44, alignment: .leading)
+                .frame(minWidth: 44, alignment: .leading)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
             Image(decorative: item.kind.imageName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 22, height: 22)
+                .frame(width: iconSize, height: iconSize)
 
             Spacer(minLength: 2)
         }
         .padding(.vertical, 3)
         .padding(.horizontal, 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([item.kind.title, item.time].joined(separator: " "))
     }
 
     private func hourLabel(for item: HourlyForecastItem, formatter: DateFormatter) -> String {

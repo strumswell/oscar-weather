@@ -30,7 +30,7 @@ struct RadarInfoView: View {
                     provider: "Verbund der europäischen Wetterdienste",
                     grid: "≈ 2 km · 15 Min.",
                     imageName: "layer-radar-europe",
-                    summary: "Gemeinsames Radarbild der europäischen Wetterdienste. Gemessen wird alle 15 Minuten, die Bilder dazwischen berechnet Oscar.")
+                    summary: "Gemeinsames Radarbild der europäischen Wetterdienste. Über Italien kommt Radar-DPC des italienischen Zivilschutzes dazu. Gemessen wird alle 15 Minuten, die Bilder dazwischen berechnet Oscar.")
                 WeatherModelCard(
                     name: "NOAA MRMS",
                     provider: "US-Wetterbehörde NOAA",

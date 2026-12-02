@@ -596,6 +596,72 @@
         }
       }
     },
+    "Höchstwert %@, Tiefstwert %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstwert %1$@, Tiefstwert %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High %1$@, low %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En yüksek %1$@, en düşük %2$@"
+          }
+        }
+      }
+    },
+    "Regenradar, Stand %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla"
+          }
+        }
+      }
+    },
+    "Regenradar, Stand %@, offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@, offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@, offline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla, çevrimdışı"
+          }
+        }
+      }
+    },
     "Schneefall bis %@" : {
       "comment" : "Regenverlauf: Schneefall endet um Uhrzeit",
       "localizations" : {
@@ -730,6 +796,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karla karışık yağmur · ~%lld dk kaldı"
+          }
+        }
+      }
+    },
+    "Temperatur %@, heute %@ bis %@" : {
+      "comment" : "LS Widget Temperatur: Bedienungshilfe",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatur %1$@, heute %2$@ bis %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperature %1$@, today %2$@ to %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıcaklık %1$@, bugün %2$@ ile %3$@ arası"
+          }
+        }
+      }
+    },
+    "UV-Index %lld, %@" : {
+      "comment" : "LS Widget UV-Index: Bedienungshilfe mit WHO-Kategorie",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV-Index %1$lld, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV Index %1$lld, %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV İndeksi %1$lld, %2$@"
           }
         }
       }

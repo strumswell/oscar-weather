@@ -26,6 +26,15 @@ enum WeatherColormap {
         }
     }
 
+    var title: LocalizedStringKey {
+        switch self {
+        case .radar: "Niederschlag"
+        case .temperature: "Temperatur"
+        case .wind: "Wind"
+        case .pressure: "Luftdruck"
+        }
+    }
+
     func verticalLabels(_ units: Units) -> [(Double, Text)] {
         switch self {
         case .radar:
@@ -103,6 +112,7 @@ struct StormCellLegend: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .glassEffect(in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -134,5 +144,13 @@ struct ColormapVerticalLegend: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .glassEffect(in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Legende \(Text(colormap.title))"))
+        .accessibilityValue(legendRange)
+    }
+
+    private var legendRange: Text {
+        guard let first = labels.first?.1, let last = labels.last?.1 else { return Text(verbatim: "") }
+        return Text("\(first) bis \(last)")
     }
 }

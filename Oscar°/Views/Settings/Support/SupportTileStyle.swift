@@ -52,7 +52,14 @@ struct SupportTileStyle: ProductViewStyle {
         }
         .buttonStyle(PressScaleButtonStyle())
         .disabled(configuration.product == nil || isPending)
-        .accessibilityLabel(configuration.product.map { Text("\($0.displayName), \(Self.price(of: $0))") } ?? Text(verbatim: "–"))
+        .accessibilityLabel(configuration.product.map { Text("\($0.displayName), \(Self.price(of: $0))") } ?? Text("Nicht verfügbar"))
+        .accessibilityValue(accessibilityValue(entitled: configuration.hasCurrentEntitlement))
+    }
+
+    private func accessibilityValue(entitled: Bool) -> Text {
+        var parts = [String(localized: treat.name)]
+        if entitled { parts.append(String(localized: "Aktiv")) }
+        return Text(parts.joined(separator: ", "))
     }
 
     static func price(of product: Product) -> Text {

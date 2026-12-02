@@ -15,6 +15,16 @@ enum PollenTier: Int, Comparable {
     var severityFraction: Double {
         Double(rawValue) / 4.0
     }
+
+    var titleKey: String {
+        switch self {
+        case .none: "Keine"
+        case .low: "Gering"
+        case .moderate: "Mäßig"
+        case .high: "Hoch"
+        case .veryHigh: "Sehr Hoch"
+        }
+    }
 }
 
 enum PollenType {

@@ -13,6 +13,9 @@ struct TimelineScrubber: View {
     let onInteractionChanged: (Bool) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .caption) private var axisHeight: CGFloat = 14
+    @ScaledMetric(relativeTo: .caption2) private var nowLabelWidth: CGFloat = 48
     @State private var isDragging = false
     @State private var dragX: CGFloat?
     @State private var cachedDates: [Date?] = []
@@ -175,9 +178,7 @@ struct TimelineScrubber: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Zeitleiste")
-        .accessibilityValue(
-            selectedDate.map { Text("\(axisTime($0)), \(selectedIndex + 1) von \(frameCount)") }
-                ?? Text("\(selectedIndex + 1) von \(frameCount)"))
+        .accessibilityValue(accessibilityPosition)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment:
@@ -196,20 +197,22 @@ struct TimelineScrubber: View {
                          midMarks: [(x: CGFloat, text: String, width: CGFloat)],
                          nowLabelX: CGFloat, showStart: Bool, showEnd: Bool) -> some View {
         ZStack(alignment: .topLeading) {
-            HStack {
-                if showStart {
-                    Text(edgeLabel(dates.first ?? nil))
+            if !typeSize.isAccessibilitySize {
+                HStack {
+                    if showStart {
+                        Text(edgeLabel(dates.first ?? nil))
+                    }
+                    Spacer()
+                    if showEnd {
+                        Text(edgeLabel(dates.last ?? nil))
+                    }
                 }
-                Spacer()
-                if showEnd {
-                    Text(edgeLabel(dates.last ?? nil))
+                ForEach(midMarks, id: \.x) { label in
+                    Text(label.text)
+                        .fixedSize()
+                        .frame(width: label.width + 2)
+                        .offset(x: label.x - (label.width + 2) / 2)
                 }
-            }
-            ForEach(midMarks, id: \.x) { label in
-                Text(label.text)
-                    .fixedSize()
-                    .frame(width: label.width + 2)
-                    .offset(x: label.x - (label.width + 2) / 2)
             }
             Text("Jetzt")
                 .font(.caption2.weight(.semibold))
@@ -231,6 +234,15 @@ struct TimelineScrubber: View {
         cachedDates.indices.contains(selectedIndex) ? cachedDates[selectedIndex] : nil
     }
 
+    private var accessibilityPosition: Text {
+        let position = String(localized: "\(selectedIndex + 1) von \(frameCount)")
+        guard let date = selectedDate else { return Text(position) }
+        var parts = [date.formatted(.dateTime.weekday(.wide)) + " " + axisTime(date)]
+        if isForecast || date > .now { parts.append(String(localized: "Vorhersage")) }
+        parts.append(position)
+        return Text(parts.joined(separator: ", "))
+    }
+
     private func axisTime(_ date: Date) -> String {
         if uses12HourClock, Calendar.current.component(.minute, from: date) == 0 {
             return SettingService.formattedTime(date, showsMinutes: false)
@@ -242,11 +254,10 @@ struct TimelineScrubber: View {
         SettingService.formattedTime(.now).contains(where: \.isLetter)
     }
 
-    private static let axisUIFont = UIFont.monospacedDigitSystemFont(
-        ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .regular)
-
     private func labelWidth(_ text: String) -> CGFloat {
-        ceil((text as NSString).size(withAttributes: [.font: Self.axisUIFont]).width)
+        let font = UIFont.monospacedDigitSystemFont(
+            ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .regular)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
     private func midAxisLabels(
@@ -288,8 +299,6 @@ struct TimelineScrubber: View {
     private var thumbRadius: CGFloat { thumbDiameter / 2 }
     private var trackHeight: CGFloat { 10 }
     private var trackZoneHeight: CGFloat { 26 }
-    private var axisHeight: CGFloat { 14 }
-    private var nowLabelWidth: CGFloat { 48 }
 
     private func loadedRuns() -> [ClosedRange<Int>] {
         var runs: [ClosedRange<Int>] = []

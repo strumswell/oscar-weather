@@ -22,7 +22,7 @@ struct FavoriteStar: View {
         let settings = SettingService.shared
         let isFavorite = settings.favoriteStationIDs.contains(id)
         Button {
-            withAnimation(.bouncy) {
+            withAnimation(reduceMotion ? nil : .bouncy) {
                 if isFavorite {
                     settings.favoriteStationIDs.removeAll { $0 == id }
                 } else {
@@ -34,7 +34,7 @@ struct FavoriteStar: View {
             Image(systemName: isFavorite ? "star.fill" : "star")
                 .font(.title3)
                 .foregroundStyle(isFavorite ? AnyShapeStyle(Self.gold) : AnyShapeStyle(.primary))
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .keyframeAnimator(initialValue: Pop(), trigger: reduceMotion ? 0 : bursts) { content, pop in
                     content.scaleEffect(pop.scale).rotationEffect(.degrees(pop.angle))
                 } keyframes: { _ in
@@ -52,10 +52,12 @@ struct FavoriteStar: View {
                 .background {
                     if !reduceMotion { StarBurst(trigger: bursts) }
                 }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Favorit"))
-        .accessibilityAddTraits(isFavorite ? .isSelected : [])
+        .accessibilityAddTraits(isFavorite ? [.isToggle, .isSelected] : .isToggle)
         .sensoryFeedback(trigger: settings.favoriteStationIDs) { old, new in
             new.count > old.count ? .impact(flexibility: .soft) : .selection
         }

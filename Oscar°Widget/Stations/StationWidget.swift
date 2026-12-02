@@ -257,6 +257,7 @@ private struct StationRectangularView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(station == nil ? Text(verbatim: "") : Text("gemessen"))
         .containerBackground(.clear, for: .widget)
     }
 }

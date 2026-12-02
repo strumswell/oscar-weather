@@ -26,6 +26,8 @@ struct WeatherMapDetailView: View {
     @State private var tappedCell: StormCellInfo?
     @State private var tappedWebcam: Components.Schemas.Webcam?
     @State private var tappedPrecip: PrecipTap?
+    @State private var centerAlertsRequest = 0
+    @State private var centerPrecipRequest = 0
     @Namespace private var controlsNamespace
 
     private var timeline: CombinedTimelineState { layers.timeline }
@@ -62,9 +64,18 @@ struct WeatherMapDetailView: View {
                     guard tappedAlerts == nil, tappedCell == nil, tappedWebcam == nil else { return }
                     tappedPrecip = tap
                 },
-                precipRing: tappedPrecip?.coordinate
+                precipRing: tappedPrecip?.coordinate,
+                centerAlertsRequest: centerAlertsRequest,
+                centerPrecipRequest: centerPrecipRequest
             )
             .ignoresSafeArea()
+            .accessibilityLabel("Wetterkarte")
+            .accessibilityActions {
+                Button("Warnungen in der Kartenmitte") { centerAlertsRequest += 1 }
+                if settingsService.oscarRadarLayer, classicChrome || !timeline.isShowingModel {
+                    Button("Niederschlag in der Kartenmitte") { centerPrecipRequest += 1 }
+                }
+            }
 
             if classicChrome {
                 ClassicMapChrome(
@@ -277,6 +288,7 @@ struct WeatherMapDetailView: View {
                         .modifier(SlashedWhenOff(isOn: settingsService.radarModelContinuation))
                 }
                 .accessibilityLabel(Text("Mit \(model.shortSourceLabel) fortsetzen"))
+                .accessibilityInputLabels([Text("+\(model.horizonHours)h"), Text("Mit \(model.shortSourceLabel) fortsetzen")])
             }
         }
         .toggleStyle(MapControlToggleStyle())

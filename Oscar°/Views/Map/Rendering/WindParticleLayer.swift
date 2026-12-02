@@ -30,6 +30,8 @@ final class WindParticleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     nonisolated(unsafe) private var field: WindField?
     nonisolated(unsafe) private var globalModelStyle = false
     nonisolated(unsafe) private var isRunning = false
+    nonisolated(unsafe) private var isFrozen = false
+    nonisolated(unsafe) private var needsWarmUp = false
     nonisolated(unsafe) private var lastDrawTime: CFTimeInterval = 0
     nonisolated(unsafe) private var simulation = WindParticleSimulation()
     nonisolated(unsafe) private var tailPoints: [SIMD2<Double>] = []
@@ -45,13 +47,30 @@ final class WindParticleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     }
 
     @MainActor func setField(_ field: WindField?) {
-        stateLock.withLock {
+        let frozen = stateLock.withLock {
             self.field = field
             if field?.tiles.isEmpty ?? true { simulation.reset() }
+            needsWarmUp = isFrozen
+            return isFrozen
         }
+        if frozen { setNeedsDisplay() }
+    }
+
+    @MainActor func freeze() {
+        displayLink?.invalidate()
+        displayLink = nil
+        let wasFrozen = stateLock.withLock {
+            let wasFrozen = isFrozen
+            isRunning = true
+            isFrozen = true
+            if !wasFrozen { needsWarmUp = true }
+            return wasFrozen
+        }
+        if !wasFrozen { setNeedsDisplay() }
     }
 
     @MainActor func start() {
+        stateLock.withLock { isFrozen = false }
         guard displayLink == nil else { return }
         let proxy = WindParticleLinkProxy()
         proxy.target = self
@@ -70,6 +89,7 @@ final class WindParticleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         displayLink = nil
         stateLock.withLock {
             isRunning = false
+            isFrozen = false
             lastDrawTime = 0
             simulation.reset()
         }
@@ -179,8 +199,19 @@ final class WindParticleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         lastDrawTime = now
 
         let viewport = Self.viewport(context)
-        simulation.step(elapsed: elapsed, viewport: viewport, field: field,
-                        usesGlobalModelStyle: globalModelStyle, thermalScale: Self.thermalScale)
+        if isFrozen {
+            if needsWarmUp {
+                needsWarmUp = false
+                simulation.reset()
+                for _ in 0..<(WindParticleSimulation.tailLength + 6) {
+                    simulation.step(elapsed: WindParticleSimulation.sampleInterval, viewport: viewport, field: field,
+                                    usesGlobalModelStyle: globalModelStyle, thermalScale: Self.thermalScale)
+                }
+            }
+        } else {
+            simulation.step(elapsed: elapsed, viewport: viewport, field: field,
+                            usesGlobalModelStyle: globalModelStyle, thermalScale: Self.thermalScale)
+        }
         simulation.writeTails(points: &tailPoints, alphas: &tailAlphas)
         let count = min(WindParticleSimulation.maxParticles, tailAlphas.count)
         guard count > 0 else { return nil }

@@ -75,18 +75,17 @@ enum HourlyForecastBuilder {
     var items: [HourlyTimelineItem] = []
     for index in range {
       let timestamp = hourly.time[index]
+      let weatherCode = HourlyFormatting.weatherCode(
+        hourly.weathercode?[index] ?? 0,
+        precipitation: hourly.precipitation?[index],
+        snowfall: hourly.snowfall?[index],
+        radarKind: precipSeries?.kind(at: Date(timeIntervalSince1970: timestamp)))
       let forecastItem = HourlyForecastItem(
         timestamp: timestamp,
         hour: HourlyFormatting.hourString(timestamp: timestamp, timeZone: timeZone),
         precipitation: units.precipitationString(hourly.precipitation?[index] ?? 0, weatherCode: hourly.weathercode?[index]),
-        iconName: HourlyFormatting.weatherIconName(
-          weatherCode: HourlyFormatting.weatherCode(
-            hourly.weathercode?[index] ?? 0,
-            precipitation: hourly.precipitation?[index],
-            snowfall: hourly.snowfall?[index],
-            radarKind: precipSeries?.kind(at: Date(timeIntervalSince1970: timestamp))),
-          isDay: hourly.is_day?[index] ?? 0
-        ),
+        iconName: HourlyFormatting.weatherIconName(weatherCode: weatherCode, isDay: hourly.is_day?[index] ?? 0),
+        condition: WeatherConditionLabel.text(for: Int(weatherCode)),
         temperature: units.temperatureString(hourly.temperature_2m?[index]),
         precipitationValue: hourly.precipitation?[index] ?? 0
       )
@@ -124,6 +123,7 @@ enum HourlyForecastBuilder {
         weatherCode: weatherCode,
         isDay: current.is_day ?? 1
       ),
+      condition: WeatherConditionLabel.text(for: Int(weatherCode)),
       temperature: units.temperatureString(current.temperature),
       isNow: true,
       precipitationValue: precipitation

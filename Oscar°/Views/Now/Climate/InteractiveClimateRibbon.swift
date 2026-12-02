@@ -45,8 +45,8 @@ struct InteractiveClimateRibbon: View {
             guard !stripes.isEmpty else { return }
             let current = selectedIndex ?? stripes.count - 1
             switch direction {
-            case .increment: selectedIndex = min(current + 1, stripes.count - 1)
-            case .decrement: selectedIndex = max(current - 1, 0)
+            case .increment: selectedIndex = min(current + 5, stripes.count - 1)
+            case .decrement: selectedIndex = max(current - 5, 0)
             @unknown default: break
             }
         }
@@ -57,7 +57,10 @@ struct InteractiveClimateRibbon: View {
         let index = min(max(selectedIndex ?? stripes.count - 1, 0), stripes.count - 1)
         let stripe = stripes[index]
         let temperature = Int(unit.value(fromCelsius: stripe.value).rounded())
-        return Text(verbatim: "\(stripe.year), \(temperature)°")
+        let year = String(stripe.year)
+        return stripe.anomaly >= 0
+            ? Text("\(year), \(temperature)°, wärmer als normal")
+            : Text("\(year), \(temperature)°, kühler als normal")
     }
 
     @ViewBuilder

@@ -22,6 +22,12 @@ struct MemberCardStickerStore {
         return (try? decoder.decode([MemberCardStickerPlacement].self, from: data)) ?? []
     }
 
+    func removePremium() {
+        let placements = load()
+        let free = placements.filter { MemberCardStickerCatalog.freeAssets.contains($0.assetName) }
+        if free.count != placements.count { save(free) }
+    }
+
     func save(_ placements: [MemberCardStickerPlacement]) {
         guard !placements.isEmpty else {
             defaults.removeObject(forKey: storageKey)

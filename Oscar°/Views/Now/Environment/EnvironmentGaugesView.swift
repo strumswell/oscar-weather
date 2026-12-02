@@ -10,6 +10,7 @@ import SwiftUI
 struct EnvironmentGaugesView: View {
     @Environment(Weather.self) private var weather: Weather
     @Environment(NowPresentationCoordinator.self) private var presentation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var metrics: [EnvironmentMetric] {
         let h = weather.air.hourly
@@ -64,10 +65,10 @@ struct EnvironmentGaugesView: View {
                             AQIGaugeCard(metric: metric)
                         }
                         .buttonStyle(.plain)
-                        .scrollTransition { content, phase in
+                        .scrollTransition { [reduceMotion] content, phase in
                             content
                                 .opacity(phase.isIdentity ? 1 : 0.5)
-                                .scaleEffect(phase.isIdentity ? 1 : 0.9)
+                                .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.9)
                         }
                         .accessibilityLabel(accessibilityLabel(for: metric))
                         .accessibilityHint(Text("Öffnet stündliche Umweltdiagramme"))
@@ -75,7 +76,7 @@ struct EnvironmentGaugesView: View {
                     }
                 }
                 .scrollTargetLayout()
-                .font(.system(size: 18))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding([.leading, .trailing])
             }
             .scrollIndicators(.hidden)
@@ -83,10 +84,10 @@ struct EnvironmentGaugesView: View {
             .frame(maxWidth: .infinity)
             .padding(.bottom, 20)
         }
-        .scrollTransition { content, phase in
+        .scrollTransition { [reduceMotion] content, phase in
             content
                 .opacity(phase.isIdentity ? 1 : 0.8)
-                .scaleEffect(phase.isIdentity ? 1 : 0.99)
+                .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.99)
         }
     }
 
@@ -111,9 +112,9 @@ struct EnvironmentGaugesView: View {
 
     private func accessibilityLabel(for metric: EnvironmentMetric) -> Text {
         if let subscriptLabel = metric.subscriptLabel {
-            return Text("\(metric.label) \(subscriptLabel), \(Int(metric.rawValue))")
+            return Text("\(metric.label) \(subscriptLabel), \(Int(metric.rawValue)), \(Text(LocalizedStringKey(metric.statusKey)))")
         }
 
-        return Text("\(Text(LocalizedStringKey(metric.label))), \(Int(metric.rawValue))")
+        return Text("\(Text(LocalizedStringKey(metric.label))), \(Int(metric.rawValue)), \(Text(LocalizedStringKey(metric.statusKey)))")
     }
 }

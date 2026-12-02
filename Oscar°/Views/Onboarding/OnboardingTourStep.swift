@@ -16,7 +16,7 @@ enum OnboardingTourPage: String, CaseIterable {
         return UserDefaults.standard.string(forKey: "onboardingTourPage").flatMap(OnboardingTourPage.init)
     }
 
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
         case .forecast: "Dein Wetter"
         case .map: "Hauseigene Wetterkarten"
@@ -25,7 +25,7 @@ enum OnboardingTourPage: String, CaseIterable {
         }
     }
 
-    var line: LocalizedStringKey {
+    var line: LocalizedStringResource {
         switch self {
         case .forecast: "Genaue Wetterberichte von lokalen und internationalen Wetterdiensten wie dem DWD, NOAA und vielen mehr. Ermöglicht durch Open-Meteo & Oscar Server."
         case .map: "Oscar Server visualisiert diverse Wettermodelle und Beobachtungen von Wetterdiensten. Von Radaren bis hin zu Windkarten."
@@ -48,7 +48,7 @@ struct OnboardingTourStep: View {
         } content: {
             VStack(spacing: 18) {
                 PageDots(current: page)
-                OnboardingHeadline(title: page.title, copy: page.line)
+                OnboardingHeadline(title: Text(page.title), copy: Text(page.line))
                     .id(page)
                     .transition(.onboardingSlide(reduceMotion: reduceMotion))
             }
@@ -67,9 +67,11 @@ struct OnboardingTourStep: View {
             onContinue()
             return
         }
+        let nextPage = pages[index + 1]
         withAnimation(.smooth(duration: 0.5)) {
-            page = pages[index + 1]
+            page = nextPage
         }
+        AccessibilityNotification.Announcement("\(String(localized: nextPage.title)), \(String(localized: nextPage.line))").post()
     }
 }
 

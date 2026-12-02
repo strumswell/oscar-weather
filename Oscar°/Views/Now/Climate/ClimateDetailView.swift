@@ -60,6 +60,7 @@ struct ClimateDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Text("Jeder Streifen ist die Tageshöchsttemperatur an diesem Kalendertag eines Jahres, im Vergleich zum Normalwert (1961–1990). Wähle den Verlauf und wische nach oben oder unten, um einzelne Jahre abzulesen."))
 
                     Text(
                         "Datengrundlage ist die ERA5-Reanalyse: Wettermodelle verrechnen Messungen von Stationen, Satelliten, Flugzeugen und Bojen zu einem lückenlosen, weltweiten Verlauf zurück bis 1940."
@@ -144,5 +145,6 @@ private struct ClimateStatRow: View {
         }
         .font(.subheadline)
         .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 }

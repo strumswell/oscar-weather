@@ -8,6 +8,9 @@ import SwiftUI
 struct WatchNowView: View {
     @Environment(Weather.self) private var weather: Weather
     @Environment(Location.self) private var location: Location
+    @ScaledMetric(relativeTo: .largeTitle) private var temperatureSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .body) private var titleSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .body) private var detailSize: CGFloat = 15
 
     var body: some View {
         if weather.loadState == .failed && !weather.hasContent {
@@ -28,21 +31,36 @@ struct WatchNowView: View {
         let isRaining = (radarRate ?? forecastPrecipitation) > 0
         let rainRate = radarRate ?? forecastPrecipitation
         let radarKind = (radarRate ?? 0) > 0 ? weather.precipSeries?.kind(at: .now) : nil
+        let placeName = location.name.isEmpty ? String(localized: "Mein Standort") : location.name
+        let temperature = units.temperatureString(current?.temperature)
+        let condition = conditionDescription(weathercode: current?.weathercode, isRaining: isRaining, rate: rainRate, radarKind: radarKind)
+        let high = units.temperatureString(daily?.temperature_2m_max?.first)
+        let low = units.temperatureString(daily?.temperature_2m_min?.first)
+        let spoken = [
+            placeName,
+            temperature,
+            condition,
+            "\(String(localized: "Höchstwert")) \(high)",
+            "\(String(localized: "Tiefstwert")) \(low)",
+            rainRate > 0 ? "\(String(localized: "Niederschlag")) \(units.rateString(rainRate))" : nil
+        ]
 
         return VStack(spacing: 0) {
-            Text(location.name.isEmpty ? String(localized: "Mein Standort") : location.name)
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
+            Text(placeName)
+                .font(.system(size: titleSize, weight: .semibold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
             Spacer()
 
-            Text(units.temperatureString(current?.temperature))
-                .font(.system(size: 64, weight: .thin, design: .rounded))
+            Text(temperature)
+                .font(.system(size: temperatureSize, weight: .thin, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .contentTransition(.numericText())
 
-            Text(conditionDescription(weathercode: current?.weathercode, isRaining: isRaining, rate: rainRate, radarKind: radarKind))
-                .font(.system(size: 16, weight: .medium, design: .rounded))
+            Text(condition)
+                .font(.system(size: titleSize, weight: .medium, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.top, -2)
@@ -50,14 +68,8 @@ struct WatchNowView: View {
             Spacer()
 
             HStack(spacing: 14) {
-                Label(
-                    units.temperatureString(daily?.temperature_2m_max?.first),
-                    systemImage: "arrow.up"
-                )
-                Label(
-                    units.temperatureString(daily?.temperature_2m_min?.first),
-                    systemImage: "arrow.down"
-                )
+                Label(high, systemImage: "arrow.up")
+                Label(low, systemImage: "arrow.down")
                 if rainRate > 0 {
                     Label(
                         units.rateString(rainRate),
@@ -66,12 +78,16 @@ struct WatchNowView: View {
                     )
                 }
             }
-            .font(.system(size: 15, weight: .medium, design: .rounded))
+            .font(.system(size: detailSize, weight: .medium, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .labelStyle(WatchCompactLabelStyle())
             .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .shadow(color: .black.opacity(0.35), radius: 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ", "))
     }
 
     private var retryView: some View {
@@ -103,6 +119,7 @@ private struct WatchCompactLabelStyle: LabelStyle {
             configuration.icon
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             configuration.title
         }
     }

@@ -3,6 +3,7 @@ import SwiftUI
 struct StationsView: View {
     @Environment(Weather.self) private var weather
     @Environment(NowPresentationCoordinator.self) private var presentation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let stations = Array(weather.stations.prefix(3))
@@ -20,10 +21,10 @@ struct StationsView: View {
                     .padding(.horizontal)
                     .padding(.bottom, 20)
             }
-            .scrollTransition { content, phase in
+            .scrollTransition { [reduceMotion] content, phase in
                 content
                     .opacity(phase.isIdentity ? 1 : 0.8)
-                    .scaleEffect(phase.isIdentity ? 1 : 0.99)
+                    .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.99)
             }
         }
     }
@@ -55,6 +56,7 @@ private struct StationRow: View {
     let isDay: Bool
     let isFirst: Bool
     let onSelect: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let units = SettingService.shared.units
@@ -62,12 +64,15 @@ private struct StationRow: View {
         let detail = [stationSubtitle(station, timeZone: timeZone, units: units), rain].compactMap(\.self).joined(separator: " · ")
         let condition = station.current.weather_code.map(WeatherConditionLabel.text(for:))
         Button(action: onSelect) {
-            HStack(spacing: 12) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 12))
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(verbatim: station.name)
                             .font(.body.weight(.semibold))
-                            .lineLimit(1)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                         if let code = station.current.weather_code {
                             Image(decorative: HourlyFormatting.weatherIconName(weatherCode: Double(code), isDay: isDay ? 1 : 0))
                                 .resizable()
@@ -79,17 +84,20 @@ private struct StationRow: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                StationSparkline(history: station.history, unit: units.temperature)
-                    .frame(width: 76, height: 42)
+                HStack(spacing: 12) {
+                    StationSparkline(history: station.history, unit: units.temperature)
+                        .frame(width: 76, height: 42)
 
-                Text(verbatim: units.preciseTemperatureString(station.current.temperature_c))
-                    .font(.title3.weight(.medium))
-                    .monospacedDigit()
-                    .frame(minWidth: 58, alignment: .trailing)
+                    Text(verbatim: units.preciseTemperatureString(station.current.temperature_c))
+                        .font(.title3.weight(.medium))
+                        .monospacedDigit()
+                        .fixedSize()
+                        .frame(minWidth: 58, alignment: .trailing)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)

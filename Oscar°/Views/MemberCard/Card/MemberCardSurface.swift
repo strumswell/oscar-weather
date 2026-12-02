@@ -18,6 +18,7 @@ struct MemberCardSurface: View {
     var onStickerPressChanged: (MemberCardStickerPlacement, Bool) -> Void = { _, _ in }
     var onStickerDragChanged: (MemberCardStickerPlacement, CGSize) -> Void = { _, _ in }
     var onStickerDragEnded: (MemberCardStickerPlacement, CGSize) -> Void = { _, _ in }
+    var onStickerRemove: (UUID) -> Void = { _ in }
 
     var body: some View {
         let stamps = status.stamps
@@ -59,6 +60,9 @@ struct MemberCardSurface: View {
                         },
                         onDragEnded: { translation in
                             onStickerDragEnded(placement, translation)
+                        },
+                        onRemove: {
+                            onStickerRemove(placement.id)
                         }
                     )
                     .position(

@@ -327,6 +327,7 @@ private struct WatchTile: View {
                 RainBarsChart(values: RainNowcastSummary.values(points), height: proxy.size.height, axis: .none)
             }
             .padding(.vertical, 4)
+            .accessibilityHidden(true)
             HStack {
                 Text("Jetzt")
                 Spacer()

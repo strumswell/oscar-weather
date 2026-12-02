@@ -58,12 +58,16 @@ struct ClassicWeatherCard: View {
     private var header: some View {
         let current = forecast?.payload.current
         let daily = forecast?.payload.daily
+        let time = forecast == nil ? "" : SettingService.formattedTime(.now, timeZone: timeZone)
+        let condition = forecast.map { WeatherConditionLabel.text(for: Int($0.currentWeatherCode)) } ?? ""
+        let high = rounded(daily?.temperature_2m_max?[safe: selectedDay])
+        let low = rounded(daily?.temperature_2m_min?[safe: selectedDay])
         return HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.custom("HelveticaNeue-Bold", fixedSize: 22 * scale))
                     .lineLimit(1)
-                Text(verbatim: forecast == nil ? "" : SettingService.formattedTime(.now, timeZone: timeZone))
+                Text(verbatim: time)
                     .font(.custom("HelveticaNeue", fixedSize: 13 * scale))
                     .foregroundStyle(.white.opacity(0.6))
             }
@@ -71,7 +75,7 @@ struct ClassicWeatherCard: View {
             VStack(alignment: .trailing, spacing: 0) {
                 degrees(current?.temperature, size: 64 * scale, weight: "HelveticaNeue-Light")
                 if let daily, daily.time.indices.contains(selectedDay) {
-                    Text("H: \(rounded(daily.temperature_2m_max?[safe: selectedDay])) L: \(rounded(daily.temperature_2m_min?[safe: selectedDay]))")
+                    Text("H: \(high) L: \(low)")
                         .font(.custom("HelveticaNeue-Bold", fixedSize: 13 * scale))
                         .foregroundStyle(.white.opacity(0.6))
                 }
@@ -80,7 +84,10 @@ struct ClassicWeatherCard: View {
         .padding(.horizontal, 14 * scale)
         .padding(.top, 58 * scale)
         .padding(.bottom, 6 * scale)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(forecast == nil
+            ? Text(title)
+            : Text("\(title), \(time), \(condition), \(rounded(current?.temperature)), Höchstwert \(high), Tiefstwert \(low)"))
     }
 
     @ViewBuilder
@@ -111,7 +118,8 @@ struct ClassicWeatherCard: View {
                         degrees(hour.temperature, size: 18 * scale, weight: "HelveticaNeue-Light")
                     }
                     .frame(width: 50 * scale)
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(HourlyFormatting.hourString(timestamp: hour.time, timeZone: timeZone)), \(WeatherConditionLabel.text(for: Int(hour.code))), \(rounded(hour.temperature))"))
                 }
             }
             .padding(.horizontal, 6 * scale)
@@ -190,7 +198,7 @@ struct ClassicWeatherCard: View {
         .frame(height: 38 * scale)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(weekday), \(rounded(high)) bis \(rounded(low))"))
+        .accessibilityLabel(Text("\(weekday), \(WeatherConditionLabel.text(for: Int(code))), Höchstwert \(rounded(high)), Tiefstwert \(rounded(low))"))
         .accessibilityAddTraits(index == selectedDay ? .isSelected : [])
     }
 
@@ -213,6 +221,9 @@ struct ClassicWeatherCard: View {
                 Image(systemName: "map.circle.fill")
                     .font(.system(size: 18 * scale))
                     .foregroundStyle(.white.opacity(0.85))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                    .padding((18 * scale - 44) / 2)
             }
             .accessibilityLabel(Text("Karte"))
             Spacer()
@@ -224,6 +235,9 @@ struct ClassicWeatherCard: View {
                 Image(systemName: "info.circle.fill")
                     .font(.system(size: 18 * scale))
                     .foregroundStyle(.white.opacity(0.85))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                    .padding((18 * scale - 44) / 2)
             }
             .accessibilityLabel(Text("Orte verwalten"))
         }

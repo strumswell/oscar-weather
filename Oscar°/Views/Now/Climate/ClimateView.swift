@@ -4,6 +4,7 @@ import UIKit
 struct ClimateView: View {
     @Environment(Weather.self) private var weather: Weather
     @Environment(NowPresentationCoordinator.self) private var presentation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model = ClimateModel()
 
     private var latitude: Double { weather.forecast.latitude ?? 0 }
@@ -37,10 +38,10 @@ struct ClimateView: View {
                         .padding(.horizontal)
                         .padding(.bottom, 20)
                 }
-                .scrollTransition { content, phase in
+                .scrollTransition { [reduceMotion] content, phase in
                     content
                         .opacity(phase.isIdentity ? 1 : 0.8)
-                        .scaleEffect(phase.isIdentity ? 1 : 0.99)
+                        .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.99)
                 }
             }
         }

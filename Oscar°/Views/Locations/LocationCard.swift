@@ -21,6 +21,8 @@ struct LocationCard: View {
 
     @ScaledMetric(relativeTo: .headline) private var cardHeight: CGFloat = 102
     @ScaledMetric(relativeTo: .title) private var temperatureFontSize: CGFloat = 36
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         ZStack {
@@ -40,7 +42,7 @@ struct LocationCard: View {
                         Text(title)
                             .font(.headline)
                             .foregroundStyle(.white)
-                            .lineLimit(1)
+                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                             .minimumScaleFactor(0.8)
                         if isDefault {
                             Image(systemName: "star.fill")
@@ -59,38 +61,40 @@ struct LocationCard: View {
                         Text(detail)
                             .font(.footnote)
                             .foregroundStyle(.white.opacity(0.85))
-                            .lineLimit(1)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    }
+                    if typeSize.isAccessibilitySize {
+                        temperatureText
                     }
                 }
 
                 Spacer(minLength: 8)
 
-                Text(SettingService.shared.units.temperatureString(temperature, placeholder: "--°"))
-                    .font(.system(size: temperatureFontSize, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(temperature == nil ? 0.4 : 1))
-                    .contentTransition(.numericText())
-                    .animation(.spring(duration: 0.5), value: temperature)
+                if !typeSize.isAccessibilitySize {
+                    temperatureText
+                }
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 0)
             .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: cardHeight)
+        .frame(minHeight: cardHeight)
         .background(alignment: .leading) {
             LocationSimBackdrop(snapshot: snapshot, paused: backdropPaused)
                 .overlay(
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.12), location: 0),
-                            .init(color: .black.opacity(0.26), location: 0.45),
-                            .init(color: .black.opacity(0.45), location: 1),
+                            .init(color: .black.opacity(0.12 + gradientBoost), location: 0),
+                            .init(color: .black.opacity(0.26 + gradientBoost), location: 0.45),
+                            .init(color: .black.opacity(0.45 + gradientBoost), location: 1),
                         ],
                         startPoint: .top,
                         endPoint: .bottom
                     )
                 )
                 .containerRelativeFrame(.horizontal)
-                .frame(height: cardHeight)
+                .frame(minHeight: cardHeight)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(
@@ -115,6 +119,18 @@ struct LocationCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityValue(isSelected ? Text("Ausgewählt") : Text(""))
+    }
+
+    private var gradientBoost: Double {
+        contrast == .increased ? 0.2 : 0
+    }
+
+    private var temperatureText: some View {
+        Text(SettingService.shared.units.temperatureString(temperature, placeholder: "--°"))
+            .font(.system(size: temperatureFontSize, weight: .medium, design: .rounded))
+            .foregroundStyle(.white.opacity(temperature == nil ? 0.4 : 1))
+            .contentTransition(.numericText())
+            .animation(.spring(duration: 0.5), value: temperature)
     }
 
     private var hasBadge: Bool {

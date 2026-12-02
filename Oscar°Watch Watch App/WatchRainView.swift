@@ -37,6 +37,7 @@ struct WatchRainView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.vertical, 4)
+                .accessibilityHidden(true)
 
                 HStack {
                     Text("Jetzt")
@@ -51,6 +52,7 @@ struct WatchRainView: View {
                 }
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 4)

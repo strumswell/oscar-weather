@@ -22,7 +22,7 @@ struct OnboardingQuestionStep<Footer: View>: View {
         OnboardingPage(heroShare: 0.4) {
             OnboardingSymbol(name: symbol, tint: tint, appeared: appeared)
         } content: {
-            OnboardingHeadline(title: title, copy: copy) { footer }
+            OnboardingHeadline(title: Text(title), copy: Text(copy)) { footer }
                 .onboardingEntrance(appeared, delay: 0.15)
         } buttons: {
             OnboardingButtonStack(

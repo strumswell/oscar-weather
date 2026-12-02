@@ -5,6 +5,9 @@ struct SupportThanks: View {
     let close: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @ScaledMetric(relativeTo: .largeTitle) private var jackpotSize: CGFloat = 44
     @State private var visible = false
     @State private var start = Date.now
 
@@ -46,7 +49,7 @@ struct SupportThanks: View {
                     .accessibilityHidden(true)
                 VStack(spacing: 10) {
                     Text("Jackpot!")
-                        .font(.system(size: 44, weight: .black, design: .rounded))
+                        .font(.system(size: jackpotSize, weight: .black, design: .rounded))
                         .foregroundStyle(.yellow)
                     Text(treat.thanks)
                         .font(.title3.weight(.semibold))
@@ -73,6 +76,7 @@ struct SupportThanks: View {
             withAnimation(.easeOut(duration: 0.3)) { visible = true }
         }
         .task {
+            guard !voiceOver, !switchControl else { return }
             try? await Task.sleep(for: .seconds(6))
             fadeOut()
         }

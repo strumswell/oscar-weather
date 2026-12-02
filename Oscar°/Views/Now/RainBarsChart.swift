@@ -52,6 +52,7 @@ struct RainBarsChart: View {
     let height: CGFloat
     var axis: Axis = .span
     var ceiling = RainIntensity.ceiling
+    var summary: String? = nil
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var isFullColor: Bool { renderingMode == .fullColor }
@@ -77,6 +78,7 @@ struct RainBarsChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Regenverlauf"))
+        .accessibilityValue(Text(verbatim: summary ?? ""))
     }
 
     private func barHeight(_ value: Double) -> CGFloat {
@@ -126,7 +128,7 @@ struct RainBarsChart: View {
         .font(.system(size: 9, weight: .medium))
         .monospacedDigit()
         .lineLimit(1)
-        .foregroundStyle(isFullColor ? Color.white.opacity(0.6) : Color.secondary)
+        .foregroundStyle(isFullColor ? Color.white.opacity(0.75) : Color.secondary)
     }
 }
 

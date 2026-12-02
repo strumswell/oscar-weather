@@ -92,6 +92,7 @@ struct OnboardingManualLocationStep: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             TextField("Ort suchen …", text: $searchText)
                 .focused($searchFocused)
                 .autocorrectionDisabled()
@@ -123,7 +124,6 @@ struct OnboardingManualLocationStep: View {
                         } label: {
                             HStack {
                                 Text(formatted(result))
-                                    .lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Image(systemName: "plus.circle.fill")
                                     .foregroundStyle(.secondary)
@@ -176,6 +176,7 @@ struct OnboardingManualLocationStep: View {
         searchText = ""
         results = []
         searchFocused = false
+        AccessibilityNotification.Announcement(String(localized: "\(result.name ?? formatted(result)) ausgewählt")).post()
     }
 
     private func formatted(_ location: Components.Schemas.Location) -> String {

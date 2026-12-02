@@ -10,6 +10,7 @@ import SwiftUI
 struct HeadView: View {
   var compact = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(Weather.self) private var weather: Weather
   @Environment(Location.self) private var location: Location
   @Environment(NowPresentationCoordinator.self) private var presentation
@@ -23,9 +24,28 @@ struct HeadView: View {
 
   private var metricsDescription: String {
     settingsService.headMetrics.compactMap { metric in
-      metric.value(in: weather).map { "\(String(localized: metric.title)) \($0)" }
+      metric.value(in: weather).map { value in
+        let text = "\(String(localized: metric.title)) \(value)"
+        guard metric == .cloudCover, let trend = weather.cloudSeries?.trend() else { return text }
+        let time = SettingService.formattedTime(trend.at, timeZone: weather.forecast.locationTimeZone)
+        let trendText = trend.direction == .clearing
+          ? String(localized: "Klart ab \(time) auf")
+          : String(localized: "Zieht ab \(time) zu")
+        return "\(text), \(trendText)"
+      }
     }
     .joined(separator: ", ")
+  }
+
+  private var temperatureDescription: String {
+    let temperature = String(localized: "Temperatur \(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))")
+    guard let current = weather.forecast.current else { return temperature }
+    let code = WeatherConditionLabel.code(
+      weathercode: current.weathercode,
+      radarRate: weather.precipSeries?.currentRate,
+      radarKind: weather.precipSeries?.kind(at: .now)
+    )
+    return "\(temperature), \(WeatherConditionLabel.text(for: code))"
   }
 
   private var activePersonalization: PlacePersonalization {
@@ -175,11 +195,14 @@ struct HeadView: View {
           .contentTransition(.numericText())
           .catPerch()
           .animation(.default, value: weather.forecast.current?.temperature)
-          .accessibilityLabel(Text("Temperatur \(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))"))
+          .accessibilityLabel(temperatureDescription)
 
         Spacer(minLength: compact ? 16 : Self.metricsGapMinHeight)
 
-        HStack(spacing: 18) {
+        let metricsLayout = dynamicTypeSize.isAccessibilitySize
+          ? AnyLayout(VStackLayout(spacing: 8))
+          : AnyLayout(HStackLayout(spacing: 18))
+        metricsLayout {
           ForEach(settingsService.headMetrics) { metric in
             if let value = metric.value(in: weather) {
               let item = HStack(spacing: 6) {

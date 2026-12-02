@@ -17,6 +17,7 @@ struct OnboardingButtonStack: View {
             Button(action: primaryAction) {
                 Text(primaryTitle)
                     .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }

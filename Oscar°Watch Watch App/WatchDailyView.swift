@@ -7,6 +7,10 @@ import SwiftUI
 
 struct WatchDailyView: View {
     @Environment(Weather.self) private var weather: Weather
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var textSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .body) private var highSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
 
     private static let maxDays = 7
 
@@ -23,6 +27,7 @@ struct WatchDailyView: View {
                 Text("7 Tage")
                     .font(.title3.weight(.semibold))
                     .padding(.bottom, 2)
+                    .accessibilityAddTraits(.isHeader)
 
                 if count == 0 {
                     Text("Keine Daten")
@@ -54,42 +59,60 @@ struct WatchDailyView: View {
         let low = daily?.temperature_2m_min?[day] ?? 0
         let high = daily?.temperature_2m_max?[day] ?? 0
         let date = Date(timeIntervalSince1970: daily?.time[day] ?? 0)
+        let code = daily?.weathercode?[day]
+        var spokenWeekday = Date.FormatStyle.dateTime.weekday(.wide)
+        spokenWeekday.timeZone = weekdayFormatter.timeZone
 
         return HStack(spacing: 6) {
             Text(day == 0 ? String(localized: "Heute") : weekdayFormatter.string(from: date))
-                .font(.system(size: 15, weight: .medium, design: .rounded))
-                .frame(width: 42, alignment: .leading)
+                .font(.system(size: textSize, weight: .medium, design: .rounded))
+                .frame(minWidth: 42, alignment: .leading)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            Image(decorative: weatherIcon(for: daily?.weathercode?[day]))
+            Image(decorative: weatherIcon(for: code))
                 .resizable()
                 .scaledToFit()
-                .frame(width: 22, height: 22)
+                .frame(width: iconSize, height: iconSize)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 2)
+            }
 
             Text(units.temperatureString(low))
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .font(.system(size: textSize, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
-                .frame(width: 30, alignment: .trailing)
+                .frame(minWidth: 30, alignment: .trailing)
 
-            TemperatureRangeView(
-                low: low,
-                high: high,
-                focusLow: nil,
-                focusHigh: nil,
-                minTemp: scale.min,
-                maxTemp: scale.max,
-                unit: units.temperature
-            )
-            .frame(height: 5)
+            if !dynamicTypeSize.isAccessibilitySize {
+                TemperatureRangeView(
+                    low: low,
+                    high: high,
+                    focusLow: nil,
+                    focusHigh: nil,
+                    minTemp: scale.min,
+                    maxTemp: scale.max,
+                    unit: units.temperature
+                )
+                .frame(height: 5)
+            }
 
             Text(units.temperatureString(high))
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .frame(width: 30, alignment: .leading)
+                .font(.system(size: highSize, weight: .semibold, design: .rounded))
+                .frame(minWidth: 30, alignment: .leading)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
         .background(.white.opacity(0.08), in: .rect(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([
+            day == 0 ? String(localized: "Heute") : date.formatted(spokenWeekday),
+            WeatherConditionLabel.text(for: Int(code ?? 0)),
+            "\(String(localized: "Tiefstwert")) \(units.temperatureString(low))",
+            "\(String(localized: "Höchstwert")) \(units.temperatureString(high))"
+        ].joined(separator: ", "))
     }
 
     private func dayCount(_ daily: Components.Schemas.DailyResponse?) -> Int {

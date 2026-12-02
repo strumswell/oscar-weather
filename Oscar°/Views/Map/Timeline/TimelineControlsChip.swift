@@ -42,6 +42,7 @@ struct TimelineControlsChip: View {
                 )
             } else if frameCount == 0 {
                 GhostTrack()
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(loadingLabel))
             }
 
@@ -81,6 +82,13 @@ struct TimelineControlsChip: View {
                 headerContent(showDay: true, source: sourceLabel)
                 headerContent(showDay: false, source: sourceLabel)
                 headerContent(showDay: false, source: shortSourceLabel)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(selectedTime)
+                        .font(.headline.monospacedDigit())
+                    statusPill
+                    sourceBadge(shortSourceLabel)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -185,6 +193,7 @@ struct TimelineControlsChip: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Zur aktuellen Zeit springen"))
+                .accessibilityInputLabels([Text(label), Text("Zur aktuellen Zeit springen")])
             }
         }
     }

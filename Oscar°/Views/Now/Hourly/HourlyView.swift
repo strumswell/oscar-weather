@@ -66,6 +66,7 @@ struct HourlyView: View {
                 .onTapGesture {
                   presentDetails(at: Date(timeIntervalSince1970: item.timestamp))
                 }
+                .accessibilityAddTraits(.isButton)
             }
           }
         }
@@ -73,6 +74,7 @@ struct HourlyView: View {
         .font(.system(size: 18))
         .padding(.leading)
       }
+      .dynamicTypeSize(...DynamicTypeSize.accessibility2)
       .scrollIndicators(.hidden)
       .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
       .scrollPosition(id: $leadingItemID)

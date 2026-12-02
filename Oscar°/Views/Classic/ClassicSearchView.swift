@@ -21,7 +21,9 @@ struct ClassicSearchView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.gray)
+                        .accessibilityHidden(true)
                     TextField("", text: $query)
+                        .accessibilityLabel(Text("Ort suchen"))
                         .focused($isFocused)
                         .submitLabel(.search)
                         .autocorrectionDisabled()

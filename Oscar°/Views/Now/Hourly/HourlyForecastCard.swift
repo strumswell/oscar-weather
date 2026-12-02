@@ -3,6 +3,8 @@ import SwiftUI
 struct HourlyForecastCard: View {
   let item: HourlyForecastItem
   static let cardWidth: CGFloat = 82
+  @ScaledMetric(relativeTo: .body) private var fontSize: CGFloat = 18
+  @ScaledMetric(relativeTo: .body) private var width = Self.cardWidth
 
   var body: some View {
     VStack {
@@ -23,12 +25,14 @@ struct HourlyForecastCard: View {
         .lineLimit(1)
         .minimumScaleFactor(0.75)
     }
+    .font(.system(size: fontSize))
     .padding(.horizontal, 12)
     .padding(.vertical, 12)
-    .frame(width: Self.cardWidth)
+    .frame(width: width)
     .cardBackground()
     .clipShape(.rect(cornerRadius: 10))
     .cardBorder()
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel([item.hour, item.condition, item.temperature, item.precipitation].joined(separator: ", "))
   }
 }

@@ -89,6 +89,8 @@ struct WindLockScreenView: View {
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(windAccessibilityText(entry, units: units))
         case .accessoryRectangular:
             WindRectangularView(entry: entry)
         case .accessoryInline:

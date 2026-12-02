@@ -20,10 +20,12 @@ struct MapLayerPickerSheet: View {
     @State private var showsModelInfo = false
     @State private var showsRadarInfo = false
     @State private var showsSatelliteInfo = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .caption) private var radarTileWidth: CGFloat = 76
 
-    private static let tileColumns = Array(
-        repeating: GridItem(.flexible(), spacing: 12), count: 4)
-    private static let radarTileWidth: CGFloat = 76
+    private var tileColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 2 : 4)
+    }
 
     var body: some View {
         NavigationStack {
@@ -113,7 +115,7 @@ struct MapLayerPickerSheet: View {
                   imageName: imageName,
                   isSelected: isRadarSelected(region),
                   action: { select { onSelectRadar(region) } })
-            .frame(width: Self.radarTileWidth)
+            .frame(width: radarTileWidth)
             .id(region)
     }
 
@@ -123,7 +125,7 @@ struct MapLayerPickerSheet: View {
                                      infoSymbol: "info.circle",
                                      infoHint: "Öffnet Details zur Satellitenquelle",
                                      onInfoTap: { showsSatelliteInfo = true })
-            LazyVGrid(columns: Self.tileColumns, spacing: 14) {
+            LazyVGrid(columns: tileColumns, spacing: 14) {
                 LayerTile(title: "Wolken", subtitle: "Meteosat",
                           imageName: "layer-clouds",
                           isSelected: settingsService.cloudLayerActive,
@@ -136,12 +138,14 @@ struct MapLayerPickerSheet: View {
                           layers: [WeatherTileLayer]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             LayerPickerSectionHeader(title: title, detail: detail)
-            LazyVGrid(columns: Self.tileColumns, spacing: 14) {
+            LazyVGrid(columns: tileColumns, spacing: 14) {
                 ForEach(layers, id: \.self) { layer in
                     LayerTile(title: layer.productTitle, subtitle: nil,
                               imageName: layer.previewImageName,
                               isSelected: settingsService.activeTileLayer == layer,
                               action: { select { onSelectTileLayer(layer) } })
+                        .accessibilityLabel(Text("\(Text(layer.productTitle)), \(Text(title))"))
+                        .accessibilityInputLabels([Text(layer.productTitle)])
                 }
             }
         }
@@ -149,12 +153,7 @@ struct MapLayerPickerSheet: View {
 
     private var attributionFooter: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 18) {
-                ProviderLogo(asset: "logo-dwd", height: 28)
-                ProviderLogo(asset: "logo-ecmwf", height: 18)
-                ProviderLogo(asset: "logo-eumetnet", height: 28)
-                ProviderLogo(asset: "logo-noaa", height: 28)
-            }
+            ProviderLogo(asset: "logo-dwd", height: 28)
             Text("Contains modified EUMETSAT Meteosat data \(String(Calendar.current.component(.year, from: Date())))")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
@@ -225,31 +224,45 @@ struct MapLayerPickerSheet: View {
             }
             Slider(value: $settingsService.mapOverlayOpacity, in: 0.3...1.0, step: 0.05)
                 .accessibilityLabel(Text("Deckkraft der Wetterebenen"))
+                .accessibilityValue(Text("\(Int((settingsService.mapOverlayOpacity * 100).rounded())) %"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
     }
 
     private var basemapRow: some View {
-        HStack {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Karte")
                 Text("Stil der Hintergrundkarte")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
-            Picker("Karte", selection: $settingsService.mapBasemapStyle) {
-                ForEach(MapBasemapStyle.allCases) { style in
-                    Text(style.label).tag(style)
-                }
+            if typeSize.isAccessibilitySize {
+                basemapPicker
+                    .pickerStyle(.menu)
+            } else {
+                Spacer()
+                basemapPicker
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 190)
             }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 190)
-            .labelsHidden()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    private var basemapPicker: some View {
+        Picker("Karte", selection: $settingsService.mapBasemapStyle) {
+            ForEach(MapBasemapStyle.allCases) { style in
+                Text(style.label).tag(style)
+            }
+        }
+        .labelsHidden()
     }
 
     // MARK: Selection

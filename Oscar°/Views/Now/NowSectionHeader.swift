@@ -9,6 +9,7 @@ struct NowSectionHeader<Title: View>: View {
             title
                 .font(.title3.bold())
                 .foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer(minLength: 8)
 

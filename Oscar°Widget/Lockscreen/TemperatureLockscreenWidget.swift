@@ -29,6 +29,8 @@ struct TemperatureLockScreenView: View {
                 }
                 .gaugeStyle(.accessoryCircular)
                 .tint(Self.temperatureTint)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityText)
             case .accessoryRectangular:
                 TodayRectangularView(entry: entry)
             case .accessoryInline:
@@ -41,6 +43,7 @@ struct TemperatureLockScreenView: View {
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .accessibilityLabel(accessibilityText)
                     .widgetLabel {
                        Gauge(value: entry.temperatureNow, in: entry.temperatureMin...entry.temperatureMax) {
                        } currentValueLabel: {
@@ -59,6 +62,10 @@ struct TemperatureLockScreenView: View {
         }
         .containerBackground(.clear, for: .widget)
         .widgetURL(.oscarPlace(entry.cityID))
+    }
+
+    private var accessibilityText: String {
+        String(localized: "Temperatur \(units.temperatureString(entry.temperatureNow)), heute \(units.temperatureString(entry.temperatureMin)) bis \(units.temperatureString(entry.temperatureMax))", comment: "LS Widget Temperatur: Bedienungshilfe")
     }
 }
 

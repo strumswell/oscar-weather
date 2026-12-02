@@ -17,6 +17,7 @@ struct MemberCardEditor: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: Tab
     @State private var status: MemberStatus
     @State private var backStats: [MemberCardBackStat]
@@ -53,7 +54,7 @@ struct MemberCardEditor: View {
 
                     tabContent
                         .id(tab)
-                        .transition(.blurReplace)
+                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
                 }
                 .frame(maxWidth: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available in
@@ -110,7 +111,7 @@ struct MemberCardEditor: View {
             )
             .modifier(MemberCardShadow(motion: motion, cornerRadius: MemberCardPalette.cornerRadius(for: width)))
         }
-        .animation(.spring(duration: 0.7, bounce: 0.3), value: tab == .signature)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.7, bounce: 0.3), value: tab == .signature)
     }
 
     @ViewBuilder

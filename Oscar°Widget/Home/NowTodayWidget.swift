@@ -78,9 +78,11 @@ struct ForecastSmallView: View {
                         .monospacedDigit()
                         .foregroundStyle(.white.opacity(0.7))
                         .lineLimit(1)
+                        .accessibilityLabel(secondaryAccessibilityLabel)
                 }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityValue(Text(entry.condition))
 
             Spacer(minLength: 4)
 
@@ -101,6 +103,13 @@ struct ForecastSmallView: View {
             return "\(RainIntensity.format(rate)) \(RainIntensity.unit)"
         }
         return "\(units.temperatureString(entry.temperatureMax)) / \(units.temperatureString(entry.temperatureMin))"
+    }
+
+    private var secondaryAccessibilityLabel: Text {
+        if entry.rainNow != nil {
+            return Text("\(secondary) jetzt")
+        }
+        return Text("Höchstwert \(units.temperatureString(entry.temperatureMax)), Tiefstwert \(units.temperatureString(entry.temperatureMin))")
     }
 }
 
@@ -214,6 +223,7 @@ private struct ForecastCurrentColumn: View {
             column(inlineIcon: true)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(showsCondition ? Text(verbatim: "") : Text(entry.condition))
     }
 
     private func column(inlineIcon: Bool) -> some View {
@@ -303,6 +313,8 @@ private struct ForecastHighLow: View {
         .foregroundStyle(.white.opacity(0.75))
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Höchstwert \(units.temperatureString(entry.temperatureMax)), Tiefstwert \(units.temperatureString(entry.temperatureMin))"))
     }
 }
 

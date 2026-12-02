@@ -123,6 +123,8 @@ private struct LensTile: View {
     let isSelected: Bool
     let select: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Button(action: select) {
             VStack(alignment: .leading, spacing: 3) {
@@ -139,7 +141,7 @@ private struct LensTile: View {
                     .monospacedDigit()
                     .foregroundStyle(.white)
             }
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
             .padding(.vertical, 8)

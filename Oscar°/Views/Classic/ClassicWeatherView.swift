@@ -15,6 +15,7 @@ struct ClassicWeatherView: View {
     @Environment(NowPresentationCoordinator.self) private var presentation
     @Environment(Location.self) private var location: Location
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let store = ClassicForecastStore.shared
     @State private var page: ClassicPlace.ID = ""
     @State private var isFlipped = false
@@ -53,6 +54,10 @@ struct ClassicWeatherView: View {
     }
 
     private func flip() {
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.2)) { isFlipped.toggle() }
+            return
+        }
         let direction: Double = isFlipped ? -1 : 1
         withAnimation(.easeIn(duration: 0.3)) {
             flipAngle = 90 * direction

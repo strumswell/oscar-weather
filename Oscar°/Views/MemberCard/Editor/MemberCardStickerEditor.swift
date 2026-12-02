@@ -90,6 +90,10 @@ struct MemberCardStickerEditor: View {
                     in: cardSize,
                     removeBinFrame: removeBinFrame(for: cardSize.width)
                 )
+            },
+            onStickerRemove: { stickerID in
+                removeSticker(stickerID)
+                Haptics.impact()
             }
         )
     }

@@ -41,11 +41,6 @@ extension WeatherMapView.Coordinator {
             }
         }
 
-        guard !UIAccessibility.isReduceMotionEnabled else {
-            windLayer?.stop()
-            return
-        }
-
         let layer: WindParticleLayer
         if let existing = windLayer {
             layer = existing
@@ -57,7 +52,11 @@ extension WeatherMapView.Coordinator {
             windLoader.layer = layer
         }
         layer.setUsesGlobalModelStyle(selection.isGlobalModel)
-        layer.start()
+        if UIAccessibility.isReduceMotionEnabled {
+            layer.freeze()
+        } else {
+            layer.start()
+        }
     }
 
     private func removeWindLayer(from style: MLNStyle) {

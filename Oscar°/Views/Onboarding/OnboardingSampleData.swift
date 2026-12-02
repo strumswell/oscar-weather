@@ -9,13 +9,13 @@ import Foundation
 enum OnboardingSampleData {
     static var hourlyItems: [HourlyForecastItem] {
         let units = SettingService.shared.units
-        let samples: [(hour: String, icon: String, celsius: Double, mm: Double)] = [
-            (String(localized: "Jetzt"), "01d", 23, 0),
-            (String(localized: "15 Uhr"), "02d", 24, 0),
-            (String(localized: "16 Uhr"), "10d", 22, 0.2),
-            (String(localized: "17 Uhr"), "09d", 20, 0.8),
-            (String(localized: "18 Uhr"), "02d", 21, 0),
-            (String(localized: "22 Uhr"), "01n", 17, 0),
+        let samples: [(hour: String, icon: String, code: Int, celsius: Double, mm: Double)] = [
+            (String(localized: "Jetzt"), "01d", 0, 23, 0),
+            (String(localized: "15 Uhr"), "02d", 2, 24, 0),
+            (String(localized: "16 Uhr"), "10d", 51, 22, 0.2),
+            (String(localized: "17 Uhr"), "09d", 61, 20, 0.8),
+            (String(localized: "18 Uhr"), "02d", 2, 21, 0),
+            (String(localized: "22 Uhr"), "01n", 0, 17, 0),
         ]
         return samples.enumerated().map { index, sample in
             HourlyForecastItem(
@@ -23,6 +23,7 @@ enum OnboardingSampleData {
                 hour: sample.hour,
                 precipitation: units.precipitationString(sample.mm),
                 iconName: sample.icon,
+                condition: WeatherConditionLabel.text(for: sample.code),
                 temperature: units.temperatureString(sample.celsius),
                 isNow: index == 0,
                 precipitationValue: sample.mm

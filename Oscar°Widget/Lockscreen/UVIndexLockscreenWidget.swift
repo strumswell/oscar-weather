@@ -75,6 +75,8 @@ struct UVIndexLockScreenView: View {
                 }
                 .gaugeStyle(.accessoryCircular)
                 .tint(Self.uvBands)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityText)
             case .accessoryInline:
                 HStack {
                     Image(systemName: "sun.max.fill")
@@ -98,6 +100,13 @@ struct UVIndexLockScreenView: View {
             return String(localized: "UV-Index –", comment: "LS Widget UV-Index ohne Daten")
         }
         return String(localized: "UV \(Int(uvIndex.rounded())) · \(Self.category(for: uvIndex))", comment: "LS Widget UV-Index inline: Wert und WHO-Kategorie")
+    }
+
+    private var accessibilityText: String {
+        guard let uvIndex = entry.uvIndex else {
+            return String(localized: "UV-Index –", comment: "LS Widget UV-Index ohne Daten")
+        }
+        return String(localized: "UV-Index \(Int(uvIndex.rounded())), \(Self.category(for: uvIndex))", comment: "LS Widget UV-Index: Bedienungshilfe mit WHO-Kategorie")
     }
 
     static func category(for uvIndex: Double) -> String {

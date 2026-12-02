@@ -44,6 +44,8 @@ private struct EnsembleModelPicker: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .glassEffect(.regular.interactive(), in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(.rect)
         }
         .accessibilityLabel(Text("Wettermodell"))
         .accessibilityValue(Text(verbatim: state.model.displayName))

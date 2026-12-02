@@ -6,6 +6,7 @@ struct DailyView: View {
 
   @Environment(Weather.self) private var weather: Weather
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(NowPresentationCoordinator.self) private var presentation
   private let settingsService = SettingService.shared
   @State private var expandedDay: Int? = 0
@@ -54,6 +55,7 @@ struct DailyView: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .accessibilityLabel(dayAccessibilityLabel(dayPos, units: units))
             .accessibilityHint(rowHint(isExpanded: isExpanded))
 
             if isExpanded, let day = dayRange(dayPos) {
@@ -91,48 +93,89 @@ extension DailyView {
     isExpanded: Bool? = nil
   ) -> some View {
     let rowTemperatures = temperatureRow(for: dayPos)
-    return HStack {
-      Text(getWeekDay(timestamp: weather.forecast.daily?.time[dayPos] ?? 0.0))
-        .foregroundStyle(Color(uiColor: .label))
-        .bold()
-        .frame(width: weekdayColumnWidth, alignment: .leading)
-      Image(decorative: getWeatherIcon(pos: dayPos))
-        .resizable()
-        .scaledToFit()
-        .frame(width: dayIconSize, height: dayIconSize)
-      ZStack(alignment: .trailing) {
-        Text(units.precipitationString(88.8)).hidden()
-        Text(units.precipitationString(
-          weather.forecast.daily?.precipitation_sum?[dayPos] ?? 0,
-          weatherCode: weather.forecast.daily?.weathercode?[dayPos]
-        ))
-      }
-      .font(.caption.monospacedDigit())
-      .lineLimit(1)
-      .fixedSize()
+    let weekday = Text(getWeekDay(timestamp: weather.forecast.daily?.time[dayPos] ?? 0.0))
       .foregroundStyle(Color(uiColor: .label))
-      Text(units.temperatureString(rowTemperatures.labelLow))
-        .frame(width: temperatureColumnWidth, alignment: .trailing)
-      TemperatureRangeView(
-        low: rowTemperatures.barLow, high: rowTemperatures.barHigh,
-        focusLow: rowTemperatures.focusLow,
-        focusHigh: rowTemperatures.focusHigh,
-        minTemp: scale.min, maxTemp: scale.max,
-        unit: units.temperature
-      )
-      .frame(height: rowTemperatures.focusLow == nil ? 5 : 28)
-      Text(units.temperatureString(rowTemperatures.labelHigh))
-        .frame(width: temperatureColumnWidth, alignment: .leading)
-      if let isExpanded {
-        Image(systemName: "chevron.down")
-          .font(.caption2.weight(.bold))
-          .foregroundStyle(.secondary)
-          .rotationEffect(.degrees(isExpanded ? 180 : 0))
-          .accessibilityHidden(true)
+      .bold()
+    let icon = Image(decorative: getWeatherIcon(pos: dayPos))
+      .resizable()
+      .scaledToFit()
+      .frame(width: dayIconSize, height: dayIconSize)
+    let precipitation = ZStack(alignment: .trailing) {
+      Text(units.precipitationString(88.8)).hidden()
+      Text(units.precipitationString(
+        weather.forecast.daily?.precipitation_sum?[dayPos] ?? 0,
+        weatherCode: weather.forecast.daily?.weathercode?[dayPos]
+      ))
+    }
+    .font(.caption.monospacedDigit())
+    .lineLimit(1)
+    .fixedSize()
+    .foregroundStyle(Color(uiColor: .label))
+    let low = Text(units.temperatureString(rowTemperatures.labelLow))
+    let range = TemperatureRangeView(
+      low: rowTemperatures.barLow, high: rowTemperatures.barHigh,
+      focusLow: rowTemperatures.focusLow,
+      focusHigh: rowTemperatures.focusHigh,
+      minTemp: scale.min, maxTemp: scale.max,
+      unit: units.temperature
+    )
+    .frame(height: rowTemperatures.focusLow == nil ? 5 : 28)
+    let high = Text(units.temperatureString(rowTemperatures.labelHigh))
+    let chevron = isExpanded.map { isExpanded in
+      Image(systemName: "chevron.down")
+        .font(.caption2.weight(.bold))
+        .foregroundStyle(.secondary)
+        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+        .accessibilityHidden(true)
+    }
+    return Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: 6) {
+          HStack {
+            weekday
+              .fixedSize()
+            icon
+            Spacer(minLength: 8)
+            precipitation
+            chevron
+          }
+          HStack {
+            low
+            range
+            high
+          }
+        }
+      } else {
+        HStack {
+          weekday
+            .frame(width: weekdayColumnWidth, alignment: .leading)
+          icon
+          precipitation
+          low
+            .frame(width: temperatureColumnWidth, alignment: .trailing)
+          range
+          high
+            .frame(width: temperatureColumnWidth, alignment: .leading)
+          chevron
+        }
       }
     }
     .padding(.vertical, 8)
     .contentShape(.rect)
+  }
+
+  private func dayAccessibilityLabel(_ dayPos: Int, units: Units) -> String {
+    let daily = weather.forecast.daily
+    let row = temperatureRow(for: dayPos)
+    let date = Date(timeIntervalSince1970: daily?.time[dayPos] ?? 0)
+    let precipitation = units.precipitationString(daily?.precipitation_sum?[dayPos] ?? 0, weatherCode: daily?.weathercode?[dayPos])
+    return [
+      SettingService.formattedWeekday(date, timeZone: weather.forecast.locationTimeZone),
+      WeatherConditionLabel.text(for: Int(dayWeatherCode(dayPos))),
+      "\(String(localized: "Tiefstwert")) \(units.temperatureString(row.labelLow))",
+      "\(String(localized: "Höchstwert")) \(units.temperatureString(row.labelHigh))",
+      "\(String(localized: "Niederschlag")) \(precipitation)"
+    ].joined(separator: ", ")
   }
 
   private var placeholderDayCount: Int {
@@ -277,12 +320,15 @@ extension DailyView {
   }
 
   func getWeatherIcon(pos: Int) -> String {
+    HourlyFormatting.weatherIconName(weatherCode: dayWeatherCode(pos), isDay: 1)
+  }
+
+  private func dayWeatherCode(_ pos: Int) -> Double {
     let daily = weather.forecast.daily
     let sums = daily?.precipitation_sum ?? []
-    let code = HourlyFormatting.weatherCode(
+    return HourlyFormatting.weatherCode(
       daily?.weathercode?[pos] ?? 0,
       precipitation: sums.indices.contains(pos) ? sums[pos] : nil)
-    return HourlyFormatting.weatherIconName(weatherCode: code, isDay: 1)
   }
 
   private func rowHint(isExpanded: Bool) -> Text {

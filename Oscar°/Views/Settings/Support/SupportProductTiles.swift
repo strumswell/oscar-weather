@@ -10,6 +10,8 @@ struct SupportProductTiles: View {
     var shuffle: (() -> Void)?
     var isShuffling = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -27,7 +29,8 @@ struct SupportProductTiles: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 12) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
                 ForEach(ids.enumerated(), id: \.element) { index, id in
                     ProductView(id: id)
                         .productViewStyle(SupportTileStyle(treat: treats[id] ?? .fallback, index: index, jackpot: jackpot, isPending: pendingID == id))

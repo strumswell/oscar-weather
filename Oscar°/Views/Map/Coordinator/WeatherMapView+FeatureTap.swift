@@ -47,39 +47,74 @@ extension WeatherMapView.Coordinator {
             return
         }
         Haptics.impact()
+        showAlerts(at: coordinate, fallback: alertInfos(from: warningFeatures))
+    }
 
+    func handleCenterRequests() {
+        guard let mapView else { return }
+        let coordinate = mapView.centerCoordinate
+        if parent.centerAlertsRequest != handledCenterAlertsRequest {
+            handledCenterAlertsRequest = parent.centerAlertsRequest
+            let center = CGPoint(x: mapView.bounds.midX, y: mapView.bounds.midY)
+            let features = mapView.visibleFeatures(at: center, styleLayerIdentifiers: WeatherMapView.alertFillLayerIDs)
+            showAlerts(at: coordinate, fallback: alertInfos(from: features)) {
+                UIAccessibility.post(notification: .announcement, argument: String(localized: "Keine Warnungen in der Kartenmitte"))
+            }
+        }
+        if parent.centerPrecipRequest != handledCenterPrecipRequest {
+            handledCenterPrecipRequest = parent.centerPrecipRequest
+            precipTapped(at: coordinate) {
+                UIAccessibility.post(notification: .announcement, argument: String(localized: "Kein Radarecho in der Kartenmitte"))
+            }
+        }
+    }
+
+    private func alertInfos(from features: [any MLNFeature]) -> [WeatherAlertInfo] {
         var seen = Set<String>()
-        var attributeAlerts: [WeatherAlertInfo] = []
-        for feature in warningFeatures {
+        var infos: [WeatherAlertInfo] = []
+        for feature in features {
             guard let info = WeatherAlertInfo(attributes: feature.attributes),
                   seen.insert(info.id).inserted else { continue }
-            attributeAlerts.append(info)
+            infos.append(info)
         }
+        return infos
+    }
+
+    private func showAlerts(at coordinate: CLLocationCoordinate2D, fallback attributeAlerts: [WeatherAlertInfo],
+                            onEmpty: (@MainActor () -> Void)? = nil) {
         Task { @MainActor [weak self] in
             guard let self, let onAlertsTapped = self.parent.onAlertsTapped else { return }
             var alerts: [WeatherAlertInfo] = []
+            var fetched = false
             do {
                 alerts = try await APIClient.shared.getOscarPointAlerts(coordinates: coordinate)
                     .alerts.map(WeatherAlertInfo.init(pointAlert:))
+                fetched = true
             } catch {
                 weatherMapLogger.warning("point alerts failed: \(error.localizedDescription, privacy: .public)")
             }
             if alerts.isEmpty {
                 alerts = attributeAlerts
             }
-            guard !alerts.isEmpty else { return }
+            guard !alerts.isEmpty else {
+                if fetched { onEmpty?() }
+                return
+            }
             alerts = alerts.sortedForDisplay()
             onAlertsTapped(alerts)
         }
     }
 
-    private func precipTapped(at coordinate: CLLocationCoordinate2D) {
+    private func precipTapped(at coordinate: CLLocationCoordinate2D, onEmpty: (@MainActor () -> Void)? = nil) {
         let radarActive = parent.layerOverride?.radar ?? parent.settingsService.oscarRadarLayer
         guard radarActive, parent.combinedTimeline?.isShowingModel != true,
               let state = parent.oscarRadarState, parent.onPrecipTapped != nil else { return }
         Task { @MainActor [weak self] in
-            guard let tap = await state.precipTap(at: coordinate),
-                  let onPrecipTapped = self?.parent.onPrecipTapped else { return }
+            guard let tap = await state.precipTap(at: coordinate) else {
+                onEmpty?()
+                return
+            }
+            guard let onPrecipTapped = self?.parent.onPrecipTapped else { return }
             Haptics.impact()
             onPrecipTapped(tap)
         }

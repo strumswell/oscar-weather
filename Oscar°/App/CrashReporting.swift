@@ -32,6 +32,7 @@ enum CrashReporting {
             options.dsn = "https://f6b7fe82cd8cd8bb11dc0dc38db42255@o4507143648772096.ingest.de.sentry.io/4507143650148432"
             options.debug = false
             options.tracesSampleRate = 0.1
+            options.tracePropagationTargets = []
 
             options.attachScreenshot = true
             options.attachViewHierarchy = true
@@ -42,27 +43,33 @@ enum CrashReporting {
             options.beforeBreadcrumb = { crumb in
                 crumb.data = crumb.data?.mapValues { value -> Any in
                     guard let text = value as? String else { return value }
-                    return redactingAPIKey(text)
+                    return scrubbed(text)
                 }
                 return crumb
             }
             options.beforeSendSpan = { span in
-                if let query = span.data["http.query"] as? String {
-                    span.setData(value: redactingAPIKey(query), key: "http.query")
+                span.spanDescription = span.spanDescription.map(scrubbed)
+                for key in ["url", "http.query"] {
+                    if let text = span.data[key] as? String {
+                        span.setData(value: scrubbed(text), key: key)
+                    }
                 }
                 return span
             }
             options.beforeSend = { event in
-                event.request?.queryString = event.request?.queryString.map(redactingAPIKey)
-                event.request?.url = event.request?.url.map(redactingAPIKey)
+                event.request?.queryString = event.request?.queryString.map(scrubbed)
+                event.request?.url = event.request?.url.map(scrubbed)
                 return event
             }
         }
     }
 
-    private static func redactingAPIKey(_ text: String) -> String {
-        guard let key = OpenMeteoCustomer.apiKey else { return text }
-        return text.replacingOccurrences(of: key, with: "[redacted]")
+    private static func scrubbed(_ text: String) -> String {
+        var text = text.replacing(#/\/notifications\/(?!register\b)[^\/?#\s]+/#, with: "/notifications/[id]")
+        if let key = OpenMeteoCustomer.apiKey {
+            text = text.replacingOccurrences(of: key, with: "[redacted]")
+        }
+        return text
     }
 
     static func stop() {

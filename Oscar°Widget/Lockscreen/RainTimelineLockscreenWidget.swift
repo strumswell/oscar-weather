@@ -197,6 +197,7 @@ private struct RainTimelineRectangularView: View {
                     .foregroundStyle(.secondary)
             } else if !entry.points.isEmpty {
                 RainBarsChart(values: entry.bars, height: 24, axis: .span, ceiling: 4)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -322,7 +323,7 @@ private struct RainScaleLabels: View {
             }
             .font(.system(size: 9, weight: .medium))
             .monospacedDigit()
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.white.opacity(0.75))
             .frame(height: height, alignment: .bottomTrailing)
             .accessibilityHidden(true)
         }

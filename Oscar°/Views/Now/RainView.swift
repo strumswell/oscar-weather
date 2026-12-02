@@ -21,6 +21,7 @@ struct RainView: View {
 
     var body: some View {
         let points = oscarPoints
+        let timeZone = weather.forecast.locationTimeZone
         let hasRain = points.contains(where: { $0.value > 0 })
         if hasRain {
             VStack(alignment: .leading) {
@@ -28,7 +29,17 @@ struct RainView: View {
                     Text("Radar")
                 }
 
-                PrecipitationSeriesChart(points: points, timeZone: weather.forecast.locationTimeZone)
+                PrecipitationSeriesChart(
+                    points: points,
+                    timeZone: timeZone,
+                    summary: RainNowcastSummary.spokenHeadline(
+                        for: (weather.precipSeries?.series ?? [])
+                            .filter { $0.timestamp > Date.now.addingTimeInterval(-150) }
+                            .sorted { $0.timestamp < $1.timestamp },
+                        now: .now,
+                        timeZone: timeZone
+                    )
+                )
                     .padding(.horizontal, 20)
                     .padding(.vertical, 20)
                     .cardBackground()
@@ -69,6 +80,7 @@ struct PrecipChartPoint: Identifiable {
 struct PrecipitationSeriesChart: View {
     let points: [PrecipChartPoint]
     let timeZone: TimeZone
+    var summary: String?
 
     @State private var rawSelectedDate: Date?
     @State private var pillCover: ClosedRange<Date>?
@@ -160,6 +172,7 @@ struct PrecipitationSeriesChart: View {
         .chartScrubPill(at: rawSelectedDate, timeZone: timeZone, showsDay: false, centeredLabels: true, cover: $pillCover)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Regenradar"))
+        .accessibilityValue(summary ?? "")
     }
 
     private func nearestPrecipitation(for date: Date) -> String {

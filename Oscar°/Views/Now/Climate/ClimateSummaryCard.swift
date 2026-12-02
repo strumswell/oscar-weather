@@ -3,6 +3,7 @@ import SwiftUI
 struct ClimateSummaryCard: View {
     let summary: ClimateSummary
     let unit: TemperatureUnit
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -25,7 +26,10 @@ struct ClimateSummaryCard: View {
             }
             .padding(.top, 2)
 
-            HStack(spacing: 8) {
+            let statLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(spacing: 8))
+            statLayout {
                 Text("Heute \(summary.anomalyString(unit))")
                 Spacer(minLength: 4)
                 Text("Normal \(summary.normalString(unit))")
@@ -34,7 +38,7 @@ struct ClimateSummaryCard: View {
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

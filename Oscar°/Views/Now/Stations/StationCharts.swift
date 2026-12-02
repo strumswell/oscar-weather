@@ -44,6 +44,7 @@ private struct StationChartCard<Content: View>: View {
             }
             content
                 .frame(height: 180)
+                .accessibilityLabel(Text("\(Text(title)), letzte 24 Stunden"))
             if legend.count > 1 {
                 HStack(spacing: 12) {
                     ForEach(legend.reversed(), id: \.label) { line in
@@ -271,7 +272,6 @@ struct StationChart: View {
         .chartXSelection(value: $selectedDate)
         .chartScrubPill(at: selectedDate, timeZone: frame.timeZone, cover: $pillCover)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Verlauf der letzten 24 Stunden"))
         .accessibilityValue(Text(verbatim: accessibilitySummary))
     }
 
@@ -385,7 +385,10 @@ struct StationChart: View {
     }
 
     private var accessibilitySummary: String {
-        lines.reversed().compactMap { line in
+        if lines.isEmpty, !bars.isEmpty {
+            return String(localized: "\(valueFormat(bars.map(\.value).reduce(0, +))) in 24h")
+        }
+        return lines.reversed().compactMap { line in
             line.points.last.map { "\(line.label) \(valueFormat($0.value))" }
         }.joined(separator: ", ")
     }

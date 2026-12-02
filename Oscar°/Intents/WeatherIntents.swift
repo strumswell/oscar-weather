@@ -121,6 +121,7 @@ private struct RainNowcastSnippet: View {
             Text(headline)
                 .font(.headline)
             RainBarsChart(values: values, height: 44)
+                .accessibilityHidden(true)
         }
         .padding()
         .environment(\.widgetRenderingMode, .accented)

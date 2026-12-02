@@ -16,6 +16,7 @@ struct EnvironmentMetric: Identifiable {
     let gradient: Gradient
     let gaugeMinLabel: String
     let gaugeMaxLabel: String
+    let statusKey: String
 
     var gaugeValue: Double { severityFraction }
 
@@ -62,7 +63,8 @@ struct EnvironmentMetric: Identifiable {
             rawValue: v, severityFraction: fraction,
             color: colorFromStops(aqiColorStops, at: fraction),
             gradient: aqiGradient,
-            gaugeMinLabel: "0", gaugeMaxLabel: "100"
+            gaugeMinLabel: "0", gaugeMaxLabel: "100",
+            statusKey: EUAirQualityBand(value: v).statusKey
         )
     }
 
@@ -75,19 +77,22 @@ struct EnvironmentMetric: Identifiable {
             rawValue: v, severityFraction: fraction,
             color: uvColors[idx],
             gradient: uvGradient,
-            gaugeMinLabel: "0", gaugeMaxLabel: "13"
+            gaugeMinLabel: "0", gaugeMaxLabel: "13",
+            statusKey: UVIndexCategory(uvIndex: v).titleKey
         )
     }
 
     static func forPollen(type: PollenType, label: String, value: Double?) -> EnvironmentMetric? {
         guard let v = value else { return nil }
-        let fraction = type.tier(for: v).severityFraction
+        let tier = type.tier(for: v)
+        let fraction = tier.severityFraction
         return EnvironmentMetric(
             id: label.lowercased(), label: label, subscriptLabel: nil,
             rawValue: v, severityFraction: fraction,
             color: colorFromStops(pollenColorStops, at: fraction),
             gradient: pollenGradient,
-            gaugeMinLabel: "0", gaugeMaxLabel: "\(type.displayMax)"
+            gaugeMinLabel: "0", gaugeMaxLabel: "\(type.displayMax)",
+            statusKey: tier.titleKey
         )
     }
 }

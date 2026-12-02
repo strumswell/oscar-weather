@@ -124,6 +124,13 @@ final class CatModel {
         revision += 1
     }
 
+    func removeAllFurniture() {
+        guard !placement.isEmpty else { return }
+        placement = [:]
+        CatFurniture.save(placement)
+        revision += 1
+    }
+
     func pickUp(_ kind: CatFurniture) {
         guard dragging == nil else { return }
         dragging = kind

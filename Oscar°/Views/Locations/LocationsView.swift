@@ -212,6 +212,20 @@ struct LocationsView: View {
             onToggleDefault: { locationService.city.setDefault(city: city.isDefault ? nil : city) },
             onNotifyHere: notifications.enabled && !isNotificationPlace ? { notifications.setNotificationPlace(city) } : nil
         )
+        .accessibilityActions {
+            if let index = cities.firstIndex(of: city) {
+                if index > 0 {
+                    Button("Nach oben") {
+                        locationService.city.moveCity(from: IndexSet(integer: index), to: index - 1)
+                    }
+                }
+                if index < cities.count - 1 {
+                    Button("Nach unten") {
+                        locationService.city.moveCity(from: IndexSet(integer: index), to: index + 2)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Search

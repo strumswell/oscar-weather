@@ -231,10 +231,16 @@ struct NowView: View {
         }
     }
 
+    private var showsDWD: Bool {
+        RadarRegion.bestSource(latitude: location.coordinates.latitude, longitude: location.coordinates.longitude) == .germany
+    }
+
     private var footer: some View {
         VStack(spacing: 0) {
             HStack(spacing: 24) {
-                ProviderLogo(asset: "logo-dwd", height: 36)
+                if showsDWD {
+                    ProviderLogo(asset: "logo-dwd", height: 36)
+                }
                 ProviderLogo(asset: "logo-open-meteo", height: 32)
                 ProviderLogo(asset: "logo-oscar-server", height: 28)
             }
@@ -246,7 +252,7 @@ struct NowView: View {
             .drawingGroup()
             .padding(-12)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "DWD, Open-Meteo & Oscar Server"))
+            .accessibilityLabel(Text(verbatim: showsDWD ? "DWD, Open-Meteo & Oscar Server" : "Open-Meteo & Oscar Server"))
             .frame(maxWidth: .infinity)
             .padding(.bottom, 16)
             Button {
@@ -261,6 +267,7 @@ struct NowView: View {
                     .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 9)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityIdentifier("now.settings")

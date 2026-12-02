@@ -58,6 +58,8 @@ struct WeatherMapView: UIViewRepresentable {
     var precipRing: CLLocationCoordinate2D? = nil
     var layerOverride: MapLayerOverride? = nil
     var startZoom: Double? = nil
+    var centerAlertsRequest = 0
+    var centerPrecipRequest = 0
 
     static let radarLayerID = "oscar-radar-layer"
     static let modelLayerID = "oscar-model-image"
@@ -150,6 +152,7 @@ struct WeatherMapView: UIViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.syncAll()
         context.coordinator.recenterIfPlaceChanged()
+        context.coordinator.handleCenterRequests()
 
         let authorized = Self.locationAuthorized
         if mapView.showsUserLocation != authorized {
@@ -216,6 +219,8 @@ struct WeatherMapView: UIViewRepresentable {
         var isLoadingWebcams = false
 
         var precipRingCoordinate: CLLocationCoordinate2D?
+        var handledCenterAlertsRequest: Int
+        var handledCenterPrecipRequest: Int
 
         var isobarShapes: [String: MLNShape] = [:]
         var isobarFetchesInFlight: Set<String> = []
@@ -245,6 +250,8 @@ struct WeatherMapView: UIViewRepresentable {
         init(_ parent: WeatherMapView) {
             self.parent = parent
             centeredCoordinates = parent.coordinates
+            handledCenterAlertsRequest = parent.centerAlertsRequest
+            handledCenterPrecipRequest = parent.centerPrecipRequest
             super.init()
             reduceMotionObserver = NotificationCenter.default.addObserver(
                 forName: UIAccessibility.reduceMotionStatusDidChangeNotification,

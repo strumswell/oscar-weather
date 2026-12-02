@@ -36,6 +36,7 @@ struct LayerPickerSectionHeader: View {
             }
         }
         .contentShape(.rect)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func detailLabel(_ detail: LocalizedStringKey) -> some View {

@@ -7,6 +7,8 @@ import SwiftUI
 
 struct AQIGaugeCard: View {
     let metric: EnvironmentMetric
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @ScaledMetric(relativeTo: .body) private var fontSize: CGFloat = 18
 
     var body: some View {
         VStack {
@@ -25,7 +27,13 @@ struct AQIGaugeCard: View {
             }
             .gaugeStyle(.accessoryCircular)
             .tint(metric.gradient)
+            if differentiateWithoutColor {
+                Text(LocalizedStringKey(metric.statusKey))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
         }
+        .font(.system(size: min(fontSize, 24)))
         .padding(.horizontal, 10)
         .padding(.vertical, 10)
         .cardBackground()

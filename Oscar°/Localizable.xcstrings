@@ -29177,6 +29177,644 @@
           }
         }
       }
+    },
+    "%@ ausgewählt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ausgewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ selected"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seçildi"
+          }
+        }
+      }
+    },
+    "Standort wird ermittelt …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort wird ermittelt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding your location…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuz belirleniyor…"
+          }
+        }
+      }
+    },
+    "Klart ab %@ auf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klart ab %@ auf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clears up at %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ itibarıyla açılıyor"
+          }
+        }
+      }
+    },
+    "Zieht ab %@ zu" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieht ab %@ zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clouds over at %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ itibarıyla bulutlanıyor"
+          }
+        }
+      }
+    },
+    "%@ %@, %lld, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$lld, %4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$lld, %4$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$lld, %4$@"
+          }
+        }
+      }
+    },
+    "%@, %lld, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld, %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "%@, %lld°, wärmer als normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, wärmer als normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, warmer than normal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, normalden sıcak"
+          }
+        }
+      }
+    },
+    "Jeder Streifen ist die Tageshöchsttemperatur an diesem Kalendertag eines Jahres, im Vergleich zum Normalwert (1961–1990). Wähle den Verlauf und wische nach oben oder unten, um einzelne Jahre abzulesen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Streifen ist die Tageshöchsttemperatur an diesem Kalendertag eines Jahres, im Vergleich zum Normalwert (1961–1990). Wähle den Verlauf und wische nach oben oder unten, um einzelne Jahre abzulesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each stripe shows the daily high on this date in one year, compared with the 1961–1990 normal. Select the chart and swipe up or down to go from year to year."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şerit, bir yılda bu tarihteki en yüksek sıcaklığı 1961–1990 normaline göre gösterir. Yıllar arasında gezinmek için grafiği seçip yukarı veya aşağı kaydırın."
+          }
+        }
+      }
+    },
+    "%@, letzte 24 Stunden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, letzte 24 Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, last 24 hours"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, son 24 saat"
+          }
+        }
+      }
+    },
+    "%@, %@, %@, %@, Höchstwert %@, Tiefstwert %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@, %4$@, Höchstwert %5$@, Tiefstwert %6$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@, %4$@, high %5$@, low %6$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@, %4$@, en yüksek %5$@, en düşük %6$@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@, %@, Höchstwert %@, Tiefstwert %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, Höchstwert %3$@, Tiefstwert %4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, high %3$@, low %4$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, en yüksek %3$@, en düşük %4$@"
+          }
+        }
+      }
+    },
+    "Ort suchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ort suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a place"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer arayın"
+          }
+        }
+      }
+    },
+    "Nicht verfügbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılamıyor"
+          }
+        }
+      }
+    },
+    "Holt den Sticker nach vorne." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holt den Sticker nach vorne."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings the sticker to the front."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkartmayı öne getirir."
+          }
+        }
+      }
+    },
+    "Wetterkarte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetterkarte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather map"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava durumu haritası"
+          }
+        }
+      }
+    },
+    "Warnungen in der Kartenmitte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnungen in der Kartenmitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnings at map center"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita merkezindeki uyarılar"
+          }
+        }
+      }
+    },
+    "Niederschlag in der Kartenmitte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niederschlag in der Kartenmitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precipitation at map center"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita merkezindeki yağış"
+          }
+        }
+      }
+    },
+    "Keine Warnungen in der Kartenmitte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Warnungen in der Kartenmitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No warnings at map center"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita merkezinde uyarı yok"
+          }
+        }
+      }
+    },
+    "Legende %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legende %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ legend"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ göstergesi"
+          }
+        }
+      }
+    },
+    "Kein Radarecho in der Kartenmitte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Radarecho in der Kartenmitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No radar echo at map center"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita merkezinde radar yankısı yok"
+          }
+        }
+      }
+    },
+    "Regenradar, Stand %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla"
+          }
+        }
+      }
+    },
+    "Regenradar, Stand %@, offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@, offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@, offline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla, çevrimdışı"
+          }
+        }
+      }
+    },
+    "Höchstwert %@, Tiefstwert %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstwert %1$@, Tiefstwert %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High %1$@, low %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En yüksek %1$@, en düşük %2$@"
+          }
+        }
+      }
+    },
+    "Nutzung und Käufe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutzung und Käufe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms and Purchases"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanım ve Satın Almalar"
+          }
+        }
+      }
+    },
+    "Oscar verwendet Vorhersagedaten des Europäischen Zentrums für mittelfristige Wettervorhersage (European Centre for Medium-Range Weather Forecasts, ECMWF) aus dem Datensatz ECMWF Open Data. Das IFS-Modell liefert die Vorhersageebenen der Karte: Niederschlag, Temperatur, Wind und Luftdruck. Oscar wandelt die Daten in Kartenebenen um und verändert sie dafür. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum ECMWF dar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar verwendet Vorhersagedaten des Europäischen Zentrums für mittelfristige Wettervorhersage (European Centre for Medium-Range Weather Forecasts, ECMWF) aus dem Datensatz ECMWF Open Data. Das IFS-Modell liefert die Vorhersageebenen der Karte: Niederschlag, Temperatur, Wind und Luftdruck. Oscar wandelt die Daten in Kartenebenen um und verändert sie dafür. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum ECMWF dar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar uses forecast data from the European Centre for Medium-Range Weather Forecasts (ECMWF) from the ECMWF open data set. The IFS model provides the forecast layers on the map: precipitation, temperature, wind and air pressure. Oscar converts this data into map layers and modifies it for that purpose. Use does not imply endorsement by or official affiliation with the ECMWF."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar, Avrupa Orta Vadeli Hava Tahminleri Merkezi'nin (European Centre for Medium-Range Weather Forecasts, ECMWF) ECMWF açık veri setindeki tahmin verilerini kullanır. Haritadaki tahmin katmanlarını IFS modeli sağlar: yağış, sıcaklık, rüzgâr ve hava basıncı. Oscar bu verileri harita katmanlarına dönüştürür ve bu amaçla değiştirir. Kullanım, ECMWF ile bir destek veya resmi bağlantı anlamına gelmez."
+          }
+        }
+      }
+    },
+    "%@, %lld°, kühler als normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, kühler als normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, cooler than normal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld°, normalden serin"
+          }
+        }
+      }
+    },
+    "Gemeinsames Radarbild der europäischen Wetterdienste. Über Italien kommt Radar-DPC des italienischen Zivilschutzes dazu. Gemessen wird alle 15 Minuten, die Bilder dazwischen berechnet Oscar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsames Radarbild der europäischen Wetterdienste. Über Italien kommt Radar-DPC des italienischen Zivilschutzes dazu. Gemessen wird alle 15 Minuten, die Bilder dazwischen berechnet Oscar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joint radar image of Europe's national weather services. Over Italy, it also includes Radar-DPC data from the Italian Civil Protection Department. The radars measure every 15 minutes. Oscar computes the images in between."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avrupa ulusal meteoroloji servislerinin ortak radar görüntüsü. İtalya üzerinde İtalyan Sivil Savunma Dairesi'nin Radar-DPC verileri de eklenir. Ölçüm 15 dakikada bir yapılır, aradaki görüntüleri Oscar hesaplar."
+          }
+        }
+      }
+    },
+    "Oscar verwendet Radardaten des italienischen Zivilschutzes (Dipartimento della Protezione Civile, DPC) für das Regenradar über Italien. Oscar fügt sie in das europäische Radarkomposit ein und verändert sie dafür. Quelle: Radar-DPC. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum DPC dar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar verwendet Radardaten des italienischen Zivilschutzes (Dipartimento della Protezione Civile, DPC) für das Regenradar über Italien. Oscar fügt sie in das europäische Radarkomposit ein und verändert sie dafür. Quelle: Radar-DPC. Die Nutzung stellt keine Unterstützung oder offizielle Verbindung zum DPC dar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar uses radar data from the Italian Civil Protection Department (Dipartimento della Protezione Civile, DPC) for the rain radar over Italy. Oscar adds this data to the European radar composite and modifies it for that purpose. Source: Radar-DPC. Use does not imply endorsement by or official affiliation with the DPC."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar, İtalya üzerindeki yağmur radarı için İtalyan Sivil Savunma Dairesi'nin (Dipartimento della Protezione Civile, DPC) radar verilerini kullanır. Oscar bu verileri Avrupa radar kompozitine ekler ve bu amaçla değiştirir. Kaynak: Radar-DPC. Kullanım, DPC ile bir destek veya resmi bağlantı anlamına gelmez."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -91,6 +91,8 @@ struct RadarMapTile: View {
                 .overlay(alignment: .topLeading) {
                     RadarTimeBadge(frameDate: frameDate, isOffline: isOffline, timeZone: timeZone)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityText)
         } else {
             Text("Radar nicht erreichbar")
                 .font(.footnote.weight(.medium))
@@ -99,6 +101,11 @@ struct RadarMapTile: View {
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    private var accessibilityText: Text {
+        let time = SettingService.formattedTime(frameDate, timeZone: timeZone)
+        return isOffline ? Text("Regenradar, Stand \(time), offline") : Text("Regenradar, Stand \(time)")
     }
 }
 
@@ -155,6 +162,7 @@ struct RadarNowcastPanel: View {
             Spacer(minLength: 0)
             if bars.contains(where: { $0 > 0 }) {
                 RainBarsChart(values: bars, height: 40, axis: .span)
+                    .accessibilityHidden(true)
             } else if let forecastStart {
                 Text("Laut Vorhersage")
                     .font(.caption)

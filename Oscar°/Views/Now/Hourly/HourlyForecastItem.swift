@@ -28,6 +28,7 @@ struct HourlyForecastItem: Identifiable {
   let hour: String
   let precipitation: String
   let iconName: String
+  let condition: String
   let temperature: String
   var isNow: Bool = false
   var precipitationValue: Double = 0
@@ -48,6 +49,15 @@ struct HourlySunEventItem: Identifiable {
         return "sunrise"
       case .sunset:
         return "sunset"
+      }
+    }
+
+    var title: String {
+      switch self {
+      case .sunrise:
+        return String(localized: "Sonnenaufgang")
+      case .sunset:
+        return String(localized: "Sonnenuntergang")
       }
     }
   }

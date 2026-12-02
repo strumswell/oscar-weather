@@ -10,6 +10,7 @@ struct MemberCardPlacedStickerView: View {
     let onPressChanged: (Bool) -> Void
     let onDragChanged: (CGSize) -> Void
     let onDragEnded: (CGSize) -> Void
+    var onRemove: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var liftProgress: CGFloat = 0
@@ -53,9 +54,10 @@ struct MemberCardPlacedStickerView: View {
                 stickerBody
                     .highPriorityGesture(moveGesture, including: isGestureLocked ? .subviews : .all)
                     .accessibilityLabel(MemberCardStickerCatalog.title(for: placement.assetName))
-                    .accessibilityHint("Drag to reposition. While dragging, pinch with a second finger to resize or rotate.")
+                    .accessibilityHint("Holt den Sticker nach vorne.")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { onTap() }
+                    .accessibilityAction(named: "Sticker entfernen", onRemove)
             } else {
                 stickerBody
                     .accessibilityHidden(true)

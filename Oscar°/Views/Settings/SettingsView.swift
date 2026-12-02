@@ -246,6 +246,8 @@ struct SettingsView: View {
     .onTapGesture {
       showsMemory = true
     }
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
   }
 
   private var appVersion: String {

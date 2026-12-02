@@ -4,6 +4,7 @@ struct DetailDeckCaption: View {
     let eyebrow: String
     let title: String
     var footnote: String?
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -12,7 +13,7 @@ struct DetailDeckCaption: View {
                 .textCase(.uppercase)
                 .tracking(1.2)
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.72))
+                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.72))
                 .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: eyebrow)
@@ -21,11 +22,12 @@ struct DetailDeckCaption: View {
                 .font(.title.weight(.bold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.3), radius: 2.5, y: 1)
+                .accessibilityAddTraits(.isHeader)
 
             if let footnote {
                 Text(verbatim: footnote)
                     .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.85))
                     .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
@@ -45,6 +47,7 @@ struct DetailDeckRow<Chart: View>: View {
     let showsDivider: Bool
     let toggle: () -> Void
     @ViewBuilder let chart: Chart
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         VStack(spacing: 0) {
@@ -94,7 +97,7 @@ struct DetailDeckRow<Chart: View>: View {
             Text(verbatim: value)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.9))
 
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.bold))

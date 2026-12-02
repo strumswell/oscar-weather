@@ -5,6 +5,7 @@ struct EnvironmentDetailHeaderView: View {
     let value: String
     let badge: LocalizedStringKey?
     let color: Color
+    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 42
 
     var body: some View {
         Text(title)
@@ -13,7 +14,7 @@ struct EnvironmentDetailHeaderView: View {
 
         HStack(alignment: .center, spacing: 12) {
             Text(verbatim: value)
-                .font(.system(size: 42, weight: .bold, design: .rounded))
+                .font(.system(size: valueSize, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
 
             if let badge {

@@ -12,7 +12,7 @@ struct ToastBanner: View {
         Text(message)
             .font(.footnote.weight(.medium))
             .foregroundStyle(Color(uiColor: .label))
-            .lineLimit(1)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
             .padding(.vertical, 9)
             .background(.regularMaterial, in: Capsule())
@@ -20,5 +20,6 @@ struct ToastBanner: View {
             .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
             .accessibilityElement()
             .accessibilityLabel(Text(message))
+            .onAppear { AccessibilityNotification.Announcement(message).post() }
     }
 }

@@ -189,6 +189,7 @@ struct WeatherSimulationView: View, Animatable {
             powerThrottled = Self.isPowerThrottled
         }
         .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     private func moonAltitudeProgress(

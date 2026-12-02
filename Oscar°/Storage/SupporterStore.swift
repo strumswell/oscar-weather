@@ -10,6 +10,7 @@
 import Foundation
 import Observation
 import StoreKit
+import UIKit
 
 @MainActor
 @Observable
@@ -47,7 +48,7 @@ final class SupporterStore {
         await refresh()
     }
 
-    private func refresh() async {
+    func refresh() async {
         var sawValid = false
         var sawRevoked = false
         for await result in Transaction.all {
@@ -67,6 +68,14 @@ final class SupporterStore {
         AppGroup.defaults.set(false, forKey: Self.key)
         UsageStatsStore.shared.record { $0.supporterSince = nil }
         UsageStatsStore.shared.flush()
+        if SettingService.shared.classicTheme { SettingService.shared.classicTheme = false }
+        CatModel.shared.removeAllFurniture()
+        MemberCardStickerStore().removePremium()
+        let icons = AppIconCatalog.sections.flatMap(\.icons)
+        if let current = UIApplication.shared.alternateIconName,
+           icons.contains(where: { $0.alternateIconName == current && !$0.isFree }) {
+            Task { try? await UIApplication.shared.setAlternateIconName(nil) }
+        }
     }
 
     func markSupporter(since: Date) {

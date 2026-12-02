@@ -173,14 +173,13 @@ private struct StationFooter: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 22) {
-                ProviderLogo(asset: "logo-eumetnet", height: 28)
                 ProviderLogo(asset: "logo-dwd", height: 28)
                 ProviderLogo(asset: "logo-oscar-server", height: 24)
             }
             .foregroundStyle(.white)
             .opacity(0.7)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "EUMETNET, DWD & Oscar Server"))
+            .accessibilityLabel(Text(verbatim: "DWD & Oscar Server"))
         }
         .padding(.top, 8)
     }

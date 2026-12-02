@@ -14,10 +14,13 @@ extension EnvironmentValues {
 }
 
 private struct CardBackgroundModifier: ViewModifier {
-    @Environment(\.cardBackgroundStyle) private var style
+    @Environment(\.cardBackgroundStyle) private var cardStyle
     @Environment(\.cardTint) private var tint
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
+        let style = reduceTransparency || contrast == .increased ? AnyShapeStyle(Color(.secondarySystemBackground)) : cardStyle
         if let tint {
             content.background(tint).background(style)
         } else {
@@ -27,11 +30,14 @@ private struct CardBackgroundModifier: ViewModifier {
 }
 
 private struct CardShapeBackgroundModifier<S: Shape>: ViewModifier {
-    @Environment(\.cardBackgroundStyle) private var style
+    @Environment(\.cardBackgroundStyle) private var cardStyle
     @Environment(\.cardTint) private var tint
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     let shape: S
 
     func body(content: Content) -> some View {
+        let style = reduceTransparency || contrast == .increased ? AnyShapeStyle(Color(.secondarySystemBackground)) : cardStyle
         if let tint {
             content.background(tint, in: shape).background(style, in: shape)
         } else {
