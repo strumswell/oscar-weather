@@ -6,8 +6,7 @@ enum AtmosphereWeatherMapper {
     @MainActor static func snapshot(
         from weather: Weather,
         at location: CLLocationCoordinate2D,
-        for date: Date? = nil,
-        usesRadarKind: Bool = false
+        for date: Date? = nil
     ) -> AtmosphereSnapshot {
         guard location.latitude != 0 || location.longitude != 0 else {
             return .fallback
@@ -15,7 +14,7 @@ enum AtmosphereWeatherMapper {
 
         let now = Date.now.timeIntervalSince1970
         if let date, abs(date.timeIntervalSince1970 - now) > 900 {
-            return scrubbedSnapshot(from: weather, at: location, for: date, usesRadarKind: usesRadarKind)
+            return scrubbedSnapshot(from: weather, at: location, for: date)
         }
         let forecastTimes = weather.forecast.hourly?.time ?? []
         let currentTimestamp: Double
@@ -73,7 +72,7 @@ enum AtmosphereWeatherMapper {
             humidity: humidity,
             deck: deck,
             radarRate: radarRate,
-            radarKind: usesRadarKind ? weather.precipSeries?.kind(at: Date()) : nil,
+            radarKind: weather.precipSeries?.kind(at: Date()),
             modelPrecipitation: modelPrecipitation,
             modelSnowfall: modelSnowfall,
             windSpeed: windSpeed,
@@ -84,8 +83,7 @@ enum AtmosphereWeatherMapper {
     @MainActor private static func scrubbedSnapshot(
         from weather: Weather,
         at location: CLLocationCoordinate2D,
-        for date: Date,
-        usesRadarKind: Bool
+        for date: Date
     ) -> AtmosphereSnapshot {
         let hourly = weather.forecast.hourly
         let times = hourly?.time ?? []
@@ -130,7 +128,7 @@ enum AtmosphereWeatherMapper {
             humidity: humidity,
             deck: deck,
             radarRate: radarRate,
-            radarKind: usesRadarKind ? weather.precipSeries?.kind(at: Date(timeIntervalSince1970: timestamp)) : nil,
+            radarKind: weather.precipSeries?.kind(at: Date(timeIntervalSince1970: timestamp)),
             modelPrecipitation: modelPrecipitation,
             modelSnowfall: modelSnowfall,
             windSpeed: windSpeed,

@@ -412,6 +412,328 @@
         }
       }
     },
+    "Ab %@ gibt es Schneeregen." : {
+      "comment" : "Siri: Schneeregen beginnt um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@ gibt es Schneeregen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix starts at %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ itibarıyla karla karışık yağmur başlıyor."
+          }
+        }
+      }
+    },
+    "Ab %@ schneit es." : {
+      "comment" : "Siri: Schneefall beginnt um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@ schneit es."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow starts at %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ itibarıyla kar yağışı başlıyor."
+          }
+        }
+      }
+    },
+    "Der Schneeregen hält bis %@ an." : {
+      "comment" : "Siri: Schneeregen endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält bis %@ an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix continues until %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur %@ saatine kadar sürüyor."
+          }
+        }
+      }
+    },
+    "Der Schneeregen hält noch etwa %lld Minuten an." : {
+      "comment" : "Siri: Schneeregen endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält noch etwa %lld Minuten an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix for about %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur yaklaşık %lld dakika daha sürüyor."
+          }
+        }
+      }
+    },
+    "Der Schneeregen hält noch mindestens %lld Minuten an." : {
+      "comment" : "Siri: Schneeregen noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält noch mindestens %lld Minuten an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix for at least %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur en az %lld dakika daha sürüyor."
+          }
+        }
+      }
+    },
+    "Es schneit bis %@." : {
+      "comment" : "Siri: Schneefall endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit bis %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow continues until %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı %@ saatine kadar sürüyor."
+          }
+        }
+      }
+    },
+    "Es schneit noch etwa %lld Minuten." : {
+      "comment" : "Siri: Schneefall endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit noch etwa %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow for about %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı yaklaşık %lld dakika daha sürüyor."
+          }
+        }
+      }
+    },
+    "Es schneit noch mindestens %lld Minuten." : {
+      "comment" : "Siri: Schneefall noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit noch mindestens %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow for at least %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı en az %lld dakika daha sürüyor."
+          }
+        }
+      }
+    },
+    "Schneefall bis %@" : {
+      "comment" : "Regenverlauf: Schneefall endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow until %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatine kadar kar yağışı"
+          }
+        }
+      }
+    },
+    "Schneefall · noch >%lld min" : {
+      "comment" : "Regenverlauf: Schneefall noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall · noch >%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow · >%lld min left"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı · >%lld dk kaldı"
+          }
+        }
+      }
+    },
+    "Schneefall · noch ~%lld min" : {
+      "comment" : "Regenverlauf: Schneefall endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall · noch ~%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow · ~%lld min left"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı · ~%lld dk kaldı"
+          }
+        }
+      }
+    },
+    "Schneeregen bis %@" : {
+      "comment" : "Regenverlauf: Schneeregen endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix until %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatine kadar karla karışık yağmur"
+          }
+        }
+      }
+    },
+    "Schneeregen · noch >%lld min" : {
+      "comment" : "Regenverlauf: Schneeregen noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen · noch >%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix · >%lld min left"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur · >%lld dk kaldı"
+          }
+        }
+      }
+    },
+    "Schneeregen · noch ~%lld min" : {
+      "comment" : "Regenverlauf: Schneeregen endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen · noch ~%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix · ~%lld min left"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karla karışık yağmur · ~%lld dk kaldı"
+          }
+        }
+      }
+    },
     "−24 h" : {
       "localizations" : {
         "de" : {

@@ -42,6 +42,7 @@ enum HourlyForecastBuilder {
       items += hourlyItems(
         range: firstFutureIndex...min(firstFutureIndex + 47, availableCount - 1),
         hourly: hourly,
+        precipSeries: precipSeries,
         units: units,
         timeZone: timeZone,
         sunEvents: sunEvents,
@@ -54,6 +55,7 @@ enum HourlyForecastBuilder {
     return hourlyItems(
       range: startIndex...min(startIndex + 48, availableCount - 1),
       hourly: hourly,
+      precipSeries: precipSeries,
       units: units,
       timeZone: timeZone,
       sunEvents: sunEvents,
@@ -64,6 +66,7 @@ enum HourlyForecastBuilder {
   private static func hourlyItems(
     range: ClosedRange<Int>,
     hourly: Operations.getForecast.Output.Ok.Body.jsonPayload.hourlyPayload,
+    precipSeries: PrecipSeriesResponse?,
     units: Units,
     timeZone: TimeZone,
     sunEvents: SunEventIndex,
@@ -80,7 +83,8 @@ enum HourlyForecastBuilder {
           weatherCode: HourlyFormatting.weatherCode(
             hourly.weathercode?[index] ?? 0,
             precipitation: hourly.precipitation?[index],
-            snowfall: hourly.snowfall?[index]),
+            snowfall: hourly.snowfall?[index],
+            radarKind: precipSeries?.kind(at: Date(timeIntervalSince1970: timestamp))),
           isDay: hourly.is_day?[index] ?? 0
         ),
         temperature: units.temperatureString(hourly.temperature_2m?[index]),

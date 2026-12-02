@@ -71,6 +71,7 @@ struct PrecipitationSeriesChart: View {
     let timeZone: TimeZone
 
     @State private var rawSelectedDate: Date?
+    @State private var pillCover: ClosedRange<Date>?
 
     private var units: Units { SettingService.shared.units }
 
@@ -119,15 +120,11 @@ struct PrecipitationSeriesChart: View {
                         position: .topTrailing, spacing: 0,
                         overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
                     ) {
-                        VStack(alignment: .center) {
-                            Text(SettingService.formattedTime(rawSelectedDate, timeZone: timeZone))
-                                .font(.caption2).foregroundStyle(.white.opacity(0.72))
-                            VStack {
-                                Text(nearestPrecipitation(for: rawSelectedDate))
-                                    .bold().foregroundStyle(.white)
-                                Text(verbatim: units.precipitation.rateSymbol).font(.caption2).foregroundStyle(.white.opacity(0.72))
-                                    .padding(.top, -12)
-                            }
+                        VStack {
+                            Text(nearestPrecipitation(for: rawSelectedDate))
+                                .bold().foregroundStyle(.white)
+                            Text(verbatim: units.precipitation.rateSymbol).font(.caption2).foregroundStyle(.white.opacity(0.72))
+                                .padding(.top, -12)
                         }
                         .padding(6)
                         .background(.ultraThinMaterial.opacity(0.5))
@@ -141,7 +138,7 @@ struct PrecipitationSeriesChart: View {
             AxisMarks(position: .bottom, values: xAxisValues) { value in
                 AxisTick()
                 AxisValueLabel(anchor: value.index == 0 ? .topLeading : .top) {
-                    if let date = value.as(Date.self) {
+                    if let date = value.as(Date.self), pillCover?.contains(date) != true {
                         Text(SettingService.formattedTime(date, timeZone: timeZone))
                             .foregroundStyle(.white.opacity(0.72))
                     }
@@ -160,6 +157,7 @@ struct PrecipitationSeriesChart: View {
             }
         }
         .chartXSelection(value: $rawSelectedDate)
+        .chartScrubPill(at: rawSelectedDate, timeZone: timeZone, showsDay: false, centeredLabels: true, cover: $pillCover)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Regenradar"))
     }

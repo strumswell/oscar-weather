@@ -54,6 +54,9 @@ struct HourlyDetailView: View {
             .onChange(of: weather.lastUpdated) { _, _ in
                 model.update(from: weather)
             }
+            .onChange(of: weather.precipSeries) { _, _ in
+                model.update(from: weather)
+            }
         }
         .preferredColorScheme(.dark)
     }
@@ -78,8 +81,7 @@ private struct HourlyContent: View {
         let snapshot = AtmosphereWeatherMapper.snapshot(
             from: weather,
             at: location.coordinates,
-            for: model.stageDate,
-            usesRadarKind: true
+            for: model.stageDate
         )
         ZStack {
             HourlyStage(model: model, snapshot: snapshot, isCovered: isCovered)

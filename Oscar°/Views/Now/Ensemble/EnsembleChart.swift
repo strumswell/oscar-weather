@@ -52,20 +52,35 @@ struct EnsembleChart: View {
         let chartHeight = size.height - Self.axisHeight
         let column = size.width / CGFloat(days.count)
 
+        let date = Date(timeIntervalSince1970: days[selected].noon)
+        let pill = HourlyChartUtilities.scrubPill(
+            HourlyChartUtilities.pillLabel(
+                day: HourlyChartUtilities.shortWeekday(date, timeZone: state.timeZone),
+                value: SettingService.formattedDayMonth(date, timeZone: state.timeZone)
+            ),
+            centerX: (CGFloat(selected) + 0.5) * column,
+            top: chartHeight + 2,
+            width: size.width,
+            context: context
+        )
+
         let labelFont = Font.system(size: 10, weight: .medium)
         for label in state.axisLabels(columnWidth: column) {
             let text = context.resolve(
                 Text(verbatim: label.text)
                     .font(labelFont)
-                    .foregroundStyle(.white.opacity(label.index == selected ? 0.95 : 0.6))
+                    .foregroundStyle(.white.opacity(0.6))
             )
             let x = (CGFloat(label.index) + 0.5) * column
             context.fill(
                 Path(CGRect(x: x - 0.375, y: 0, width: 0.75, height: chartHeight)),
                 with: .color(.white.opacity(0.1))
             )
-            let anchor: UnitPoint = label.index == 0 && column < 22 ? .leading : .center
-            context.draw(text, at: CGPoint(x: anchor == .leading ? 0 : x, y: chartHeight + Self.axisHeight / 2 + 2), anchor: anchor)
+            let leading = label.index == 0 && column < 22
+            let labelWidth = text.measure(in: CGSize(width: 200, height: 20)).width
+            let labelRect = CGRect(x: (leading ? 0 : x - labelWidth / 2) - 4, y: pill.rect.minY, width: labelWidth + 8, height: pill.rect.height)
+            guard !labelRect.intersects(pill.rect) else { continue }
+            context.draw(text, at: CGPoint(x: leading ? 0 : x, y: chartHeight + Self.axisHeight / 2 + 2), anchor: leading ? .leading : .center)
         }
 
         if lens == .sky {
@@ -73,6 +88,7 @@ struct EnsembleChart: View {
         } else {
             drawSpread(context: &context, days: days, selected: selected, size: size, column: column, chartHeight: chartHeight)
         }
+        HourlyChartUtilities.drawScrubPill(pill, in: context)
     }
 
     private func drawSky(
@@ -240,11 +256,6 @@ private struct EnsembleReadout: View {
     var body: some View {
         if let day = state.selectedDay {
             VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: state.shortDateLabel(day))
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.65))
-                    .padding(.bottom, 1)
-
                 if lens == .sky {
                     ForEach(EnsembleSky.allCases.reversed().filter { day.sky.share(of: $0) > 0 }, id: \.self) { sky in
                         row(swatch: Circle().fill(sky.color), label: sky.title,

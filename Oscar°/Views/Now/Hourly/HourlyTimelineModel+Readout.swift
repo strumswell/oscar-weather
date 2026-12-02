@@ -49,13 +49,14 @@ extension HourlyTimelineModel {
     }
 
     var conditionLabel: String {
-        guard hasData else { return "" }
-        let code = Int(nearestValue(in: weathercode) ?? 0)
-        let dryCodes = code < 51 || code > 99
-        if dryCodes, precipitationRate >= 0.1 {
-            return WeatherConditionLabel.text(for: (sample(snowfall) ?? 0) > 0 ? .snow : .rain)
+        guard hasData, let first = times.first else { return "" }
+        var code = Int(nearestValue(in: weathercode) ?? 0)
+        if code < 51 || code > 99, precipitationRate >= 0.1 {
+            code = (sample(snowy) ?? 0) > 0 ? 71 : 61
         }
-        return WeatherConditionLabel.text(for: code)
+        let index = Int(((scrubTime - first) / 3_600).rounded())
+        let kind = radarKinds.indices.contains(index) ? radarKinds[index] : nil
+        return WeatherConditionLabel.text(for: WeatherConditionLabel.code(code, radarKind: kind))
     }
 
     var precipitationRate: Double {

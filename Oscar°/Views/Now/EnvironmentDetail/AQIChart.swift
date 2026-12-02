@@ -44,6 +44,7 @@ struct AQIChart: View {
     let timeZone: TimeZone
 
     @State private var selectedDate: Date?
+    @State private var pillCover: ClosedRange<Date>?
 
     private let seriesColors: [String: Color] = [
         "PM2.5": .blue,
@@ -84,7 +85,7 @@ struct AQIChart: View {
                 HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
             }
             .chartLegend(.hidden)
-            .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone) }
+            .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
             .chartYAxis {
                 AxisMarks(values: stride(from: 0, through: maxYValue, by: 20).map { $0 }) {
                     AxisGridLine()
@@ -97,6 +98,7 @@ struct AQIChart: View {
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: 108_000)
             .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+            .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
             .frame(height: 240)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Luftqualitätsverlauf"))
@@ -148,10 +150,7 @@ struct AQIChart: View {
                     spacing: 0,
                     overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
                 ) {
-                    AQIChartAnnotationView(
-                        time: SettingService.formattedTime(selectedData.time, timeZone: timeZone),
-                        rows: annotationRows(for: selectedData)
-                    )
+                    AQIChartAnnotationView(rows: annotationRows(for: selectedData))
                 }
         }
     }
@@ -245,15 +244,10 @@ struct AQIChart: View {
 }
 
 private struct AQIChartAnnotationView: View {
-    let time: String
     let rows: [(label: String, value: Double, seriesColor: Color)]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(time)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
             ForEach(rows.enumerated(), id: \.offset) { _, row in
                 HStack(spacing: 6) {
                     Circle()

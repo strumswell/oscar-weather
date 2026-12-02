@@ -31,6 +31,7 @@ struct UVChart: View {
     let timeZone: TimeZone
 
     @State private var selectedDate: Date?
+    @State private var pillCover: ClosedRange<Date>?
 
     private var maxYValue: Double {
         let highestValue = points.map(\.value).max() ?? 0
@@ -100,20 +101,14 @@ struct UVChart: View {
                         spacing: 0,
                         overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
                     ) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(SettingService.formattedTime(selectedData.time, timeZone: timeZone))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(.white)
+                                .frame(width: 6, height: 6)
 
-                            HStack(spacing: 6) {
-                                Circle()
-                                    .fill(.white)
-                                    .frame(width: 6, height: 6)
-
-                                Text("UV: \(selectedData.value, specifier: "%.1f")")
-                                    .font(.caption2)
-                                    .foregroundStyle(.primary)
-                            }
+                            Text("UV: \(selectedData.value, specifier: "%.1f")")
+                                .font(.caption2)
+                                .foregroundStyle(.primary)
                         }
                         .padding(8)
                         .background(.ultraThinMaterial.opacity(0.9), in: .rect(cornerRadius: 8))
@@ -124,7 +119,7 @@ struct UVChart: View {
             HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
         }
         .chartLegend(.hidden)
-        .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone) }
+        .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
         .chartYAxis {
             AxisMarks(values: [0.0, 3.0, 6.0, 8.0, 11.0]) { value in
                 AxisGridLine()
@@ -141,6 +136,7 @@ struct UVChart: View {
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: 108_000)
         .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+        .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
         .frame(height: 220)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("UV-Index-Verlauf"))

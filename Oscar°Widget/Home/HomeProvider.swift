@@ -65,7 +65,7 @@ final class HomeProvider: PlaceTimelineSource {
 
         return nowcastEntryDates(refreshMinutes: refreshMinutes).map { date in
             let radarRate = precipSeries?.rate(at: date)
-            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate)
+            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate, radarKind: precipSeries?.kind(at: date))
             let points = RainNowcastSummary.points(from: precipSeries, now: date)
             let rainingNow = (points.first?.precipitation ?? 0) > 0
             return HomeEntry(

@@ -53,8 +53,9 @@ struct CurrentWeatherIntent: AppIntent {
               let low = weather.daily?.temperature_2m_min?.first else {
             return .result(dialog: "Für \(name) gibt es gerade keine Wetterdaten.", view: EmptyView())
         }
-        let radarRate = await radar?.rate(at: Date())
-        let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate)
+        let radarSeries = await radar
+        let radarRate = radarSeries?.rate(at: Date())
+        let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate, radarKind: radarSeries?.kind(at: Date()))
         let units = SettingService.resolvedUnits
         let snippet = CurrentWeatherSnippet(
             place: name,

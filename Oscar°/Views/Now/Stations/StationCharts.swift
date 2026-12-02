@@ -218,6 +218,7 @@ struct StationChart: View {
     var arrows: [Point] = []
 
     @State private var selectedDate: Date?
+    @State private var pillCover: ClosedRange<Date>?
 
     private static let maxGap: TimeInterval = 3.5 * 3600
 
@@ -243,7 +244,8 @@ struct StationChart: View {
         .chartXAxis {
             AxisMarks(values: tickDates) { value in
                 AxisValueLabel {
-                    if let date = value.as(Date.self), frame.window.upperBound.timeIntervalSince(date) >= 3.5 * 3600 {
+                    if let date = value.as(Date.self), frame.window.upperBound.timeIntervalSince(date) >= 3.5 * 3600,
+                       pillCover?.contains(date) != true {
                         Text(HourlyChartUtilities.hourString(from: date, timeZone: frame.timeZone))
                     }
                 }
@@ -267,6 +269,7 @@ struct StationChart: View {
             }
         }
         .chartXSelection(value: $selectedDate)
+        .chartScrubPill(at: selectedDate, timeZone: frame.timeZone, cover: $pillCover)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Verlauf der letzten 24 Stunden"))
         .accessibilityValue(Text(verbatim: accessibilitySummary))
@@ -352,9 +355,6 @@ struct StationChart: View {
 
     private func tooltip(at date: Date) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: SettingService.formattedTime(date, timeZone: frame.timeZone))
-                .font(.caption)
-                .foregroundStyle(.secondary)
             ForEach(Array(lines.reversed().enumerated()), id: \.offset) { _, line in
                 StationValueRow(color: line.color, label: LocalizedStringKey(line.label),
                                 text: Self.sample(line.points, at: date).map(valueFormat) ?? "--")

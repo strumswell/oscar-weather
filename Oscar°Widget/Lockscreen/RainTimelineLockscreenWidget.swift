@@ -182,7 +182,7 @@ private struct RainTimelineRectangularView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: entry.hasRadarCoverage ? "cloud.rain.fill" : "cloud.slash")
+                Image(systemName: entry.hasRadarCoverage ? RainNowcastSummary.symbol(for: entry.points) : "cloud.slash")
                     .font(.system(size: 11))
                     .accessibilityHidden(true)
                 Text(entry.headline)

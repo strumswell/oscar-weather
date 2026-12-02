@@ -28,13 +28,7 @@ struct ClassicForecast {
 
     let payload: Payload
     let sky: AtmosphereSnapshot
-    let isRadarRaining: Bool
-
-    var currentWeatherCode: Double {
-        let code = payload.current?.weathercode ?? 0
-        let isPrecipitation = [51...57, 61...67, 71...77, 80...86, 95...99].contains { $0.contains(Int(code)) }
-        return isRadarRaining && !isPrecipitation ? 61 : code
-    }
+    let currentWeatherCode: Double
 }
 
 @MainActor
@@ -88,7 +82,7 @@ final class ClassicForecastStore {
             fetched[place.id] = ClassicForecast(
                 payload: payload,
                 sky: Self.sky(for: payload, radar: radar, at: place.coordinate),
-                isRadarRaining: radar?.isRaining() ?? false
+                currentWeatherCode: Double(WeatherConditionLabel.code(Int(payload.current?.weathercode ?? 0), radar: radar))
             )
         }
 

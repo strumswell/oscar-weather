@@ -158,24 +158,16 @@ struct HourlyTimelineStrip: View {
         drawDayMarks(context: &context, frame: frame, labelRects: &labelRects)
         drawExtremes(context: &context, frame: frame, layout: layout, labelRects: &labelRects)
         drawNowLine(context: &context, frame: frame)
-        let pill = scrubPill(context: context, frame: frame, headX: frame.x(scrubTime))
+        let label = HourlyChartUtilities.pillLabel(
+            day: HourlyChartUtilities.shortWeekday(Date(timeIntervalSince1970: (scrubTime / 600).rounded(.down) * 600), timeZone: model.timeZone),
+            value: model.clockLabel
+        )
+        let pill = HourlyChartUtilities.scrubPill(
+            label, centerX: frame.x(scrubTime), top: frame.chartHeight + 2, width: frame.width, context: context
+        )
         drawTimeTicks(context: &context, frame: frame, avoiding: pill.rect)
         drawScrubHead(context: &context, frame: frame, layout: layout, scrubTime: scrubTime)
-        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2), with: .color(.white))
-        context.draw(pill.text, at: CGPoint(x: pill.rect.midX, y: pill.rect.midY))
-    }
-
-    private func scrubPill(context: GraphicsContext, frame: ChartFrame, headX: CGFloat) -> (text: GraphicsContext.ResolvedText, rect: CGRect) {
-        let text = context.resolve(
-            Text(verbatim: model.clockLabel)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(Color(white: 0.07))
-        )
-        let size = text.measure(in: CGSize(width: 200, height: 20))
-        let width = size.width + 14
-        let height: CGFloat = 14
-        let x = min(max(headX - width / 2, 2), frame.width - width - 2)
-        return (text, CGRect(x: x, y: frame.chartHeight + 2, width: width, height: height))
+        HourlyChartUtilities.drawScrubPill(pill, in: context)
     }
 
     private func barHeight(_ value: Double, frame: ChartFrame) -> CGFloat {
@@ -314,7 +306,7 @@ struct HourlyTimelineStrip: View {
                     width: barWidth,
                     height: barHeight(value, frame: frame)
                 )
-                let isSnow = index < model.snowfall.count && model.snowfall[index] > 0
+                let isSnow = index < model.snowy.count && model.snowy[index] > 0
                 let isPast = model.times[index] < frame.nowTime
                 context.fill(
                     Path(roundedRect: rect, cornerRadii: RectangleCornerRadii(topLeading: 2, topTrailing: 2)),
@@ -398,7 +390,8 @@ struct HourlyTimelineStrip: View {
                 let code = HourlyFormatting.weatherCode(
                     model.weathercode[index],
                     precipitation: index < model.precipitation.count ? model.precipitation[index] : nil,
-                    snowfall: index < model.snowfall.count ? model.snowfall[index] : nil)
+                    snowfall: index < model.snowy.count ? model.snowy[index] : nil,
+                    radarKind: index < model.radarKinds.count ? model.radarKinds[index] : nil)
                 let name = HourlyFormatting.weatherIconName(weatherCode: code, isDay: isDay)
                 let icon = icons[name] ?? context.resolve(Image(name))
                 icons[name] = icon
@@ -561,7 +554,7 @@ struct HourlyTimelineStrip: View {
         if layout.showsBars {
             let rate = interpolated(model.precipitation) ?? 0
             if rate >= 0.05 {
-                let isSnow = (interpolated(model.snowfall) ?? 0) > 0
+                let isSnow = (interpolated(model.snowy) ?? 0) > 0
                 let dot = Path(ellipseIn: CGRect(
                     x: headX - 4, y: frame.chartHeight - barHeight(rate, frame: frame) - 4, width: 8, height: 8
                 ))

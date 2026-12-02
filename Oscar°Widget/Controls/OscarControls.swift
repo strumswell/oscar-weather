@@ -62,10 +62,12 @@ struct WeatherControlProvider: ControlValueProvider {
             return WeatherControlValue(title: name, subtitle: subtitle, symbol: "cloud.sun")
         }
         let precipitation = series?.rate(at: now) ?? current.precipitation ?? 0
+        let code = WeatherConditionLabel.code(
+            weathercode: current.weathercode, radarRate: series?.rate(at: now), radarKind: series?.kind(at: now))
         let symbol = WeatherSymbol.sfSymbol(
-            weathercode: current.weathercode,
+            weathercode: Double(code),
             isDay: current.is_day ?? 1,
-            isRaining: precipitation > 0,
+            isRaining: code >= 51 || precipitation > 0,
             precipitation: precipitation
         )
         let title = "\(name) \(SettingService.resolvedUnits.temperatureString(current.temperature))"

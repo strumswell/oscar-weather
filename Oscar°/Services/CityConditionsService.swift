@@ -16,7 +16,6 @@ struct CityConditions {
     let temperature: Double
     let weathercode: Int
     let isDay: Bool
-    let isRadarRaining: Bool
     let snapshot: AtmosphereSnapshot
 
     var conditionText: String {
@@ -24,10 +23,7 @@ struct CityConditions {
     }
 
     var iconAssetName: String {
-        if isRadarRaining, ![51...57, 61...67, 71...77, 80...86, 95...99].contains(where: { $0.contains(weathercode) }) {
-            return isDay ? "10d" : "10n"
-        }
-        return HourlyFormatting.weatherIconName(weatherCode: Double(weathercode), isDay: isDay ? 1 : 0)
+        HourlyFormatting.weatherIconName(weatherCode: Double(weathercode), isDay: isDay ? 1 : 0)
     }
 }
 
@@ -140,9 +136,8 @@ final class CityConditionsStore {
         guard let temperature = current.temperature else { return nil }
         return CityConditions(
             temperature: temperature,
-            weathercode: Int(current.weathercode ?? 0),
+            weathercode: WeatherConditionLabel.code(Int(current.weathercode ?? 0), radar: radar),
             isDay: current.is_day == 1,
-            isRadarRaining: radar?.isRaining() ?? false,
             snapshot: snapshot
         )
     }

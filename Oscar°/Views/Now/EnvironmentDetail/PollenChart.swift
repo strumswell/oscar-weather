@@ -61,6 +61,7 @@ struct PollenChart: View {
     let timeZone: TimeZone
 
     @State private var selectedDate: Date?
+    @State private var pillCover: ClosedRange<Date>?
 
     private var accessibilitySummary: String {
         let loads = series.compactMap { pollenSeries -> String? in
@@ -149,10 +150,6 @@ struct PollenChart: View {
 
                             if !selectedRows.isEmpty {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(SettingService.formattedTime(selectedRows[0].time, timeZone: timeZone))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-
                                     ForEach(selectedRows.enumerated(), id: \.offset) { _, row in
                                         HStack(spacing: 6) {
                                             Circle()
@@ -175,7 +172,7 @@ struct PollenChart: View {
                 HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
             }
             .chartLegend(.hidden)
-            .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone) }
+            .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
             .chartYAxis {
                 AxisMarks(values: [0.0, 0.25, 0.5, 0.75, 1.0]) { value in
                     AxisGridLine()
@@ -203,6 +200,7 @@ struct PollenChart: View {
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: 108_000)
             .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+            .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
             .frame(height: 240)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Pollenverlauf"))

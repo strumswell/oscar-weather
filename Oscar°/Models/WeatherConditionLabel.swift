@@ -1,12 +1,16 @@
 import Foundation
 
 enum WeatherConditionLabel {
-    static func code(weathercode: Double, radarRate: Double?) -> Int {
+    static func code(weathercode: Double, radarRate: Double?, radarKind: String?) -> Int {
         let code = Int(weathercode)
         guard let radarRate else { return code }
-        if radarRate > 0, code < 51 { return radarRate >= 2.5 ? 61 : 51 }
-        if radarRate <= 0, code >= 51 { return 3 }
-        return code
+        guard radarRate > 0 else { return code >= 51 ? 3 : code }
+        return self.code(code < 51 ? (radarRate >= 2.5 ? 61 : 51) : code, radarKind: radarKind)
+    }
+
+    static func code(_ code: Int, radar: PrecipSeriesResponse?) -> Int {
+        guard let radar, radar.isRaining() else { return code }
+        return self.code(code < 51 ? 51 : code, radarKind: radar.kind(at: .now))
     }
 
     /// The server's rain / sleet / snow call for a falling echo replaces the forecast's own

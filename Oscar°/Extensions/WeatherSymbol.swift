@@ -31,11 +31,11 @@ enum WeatherSymbol {
             return raining ? "cloud.drizzle.fill" : "cloud.fog.fill"
         case 51, 53, 55, 61, 63, 65:
             return raining ? "cloud.drizzle.fill" : "cloud.fill"
-        case 56, 57:
+        case 56, 57, 66, 67, 68, 69:
             return raining ? "cloud.sleet.fill" : "cloud.fill"
-        case 71, 73, 75, 77:
+        case 71, 73, 75, 77, 85, 86:
             return raining ? "cloud.snow.fill" : "cloud.fill"
-        case 80, 81, 82, 85, 86:
+        case 80, 81, 82:
             return raining ? "cloud.heavyrain.fill" : "cloud.fill"
         case 95, 96, 99:
             return raining ? "cloud.bolt.rain.fill" : "cloud.fill"

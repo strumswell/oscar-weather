@@ -50,7 +50,7 @@ struct HourlyReadoutBox: View {
         }
         if layout.showsBars, let barsLabel = layout.barsLabel {
             let rate = model.sample(model.precipitation) ?? 0
-            let isSnow = (model.sample(model.snowfall) ?? 0) > 0
+            let isSnow = (model.sample(model.snowy) ?? 0) > 0
             rows.append(Row(
                 id: rows.count,
                 color: isSnow ? .cyan : .hourlyRain,

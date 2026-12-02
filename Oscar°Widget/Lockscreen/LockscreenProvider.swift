@@ -149,7 +149,7 @@ struct LockscreenProvider: PlaceTimelineSource {
 
         return nowcastEntryDates(refreshMinutes: refreshMinutes).map { date in
             let radarRate = precipSeries?.rate(at: date)
-            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate)
+            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate, radarKind: precipSeries?.kind(at: date))
             let icon = WeatherSymbol.sfSymbol(weathercode: Double(code), isDay: isDay, isRaining: code >= 51, precipitation: radarRate ?? 0)
             let points = RainNowcastSummary.points(from: precipSeries, now: date)
             let rainHeadline = points.contains { $0.precipitation > 0 } ? RainNowcastSummary.headline(for: points, now: date, timeZone: timeZone) : nil

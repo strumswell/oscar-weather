@@ -23,6 +23,8 @@ final class HourlyTimelineModel {
     private(set) var apparentTemperature: [Double] = []
     private(set) var precipitation: [Double] = []
     private(set) var snowfall: [Double] = []
+    private(set) var snowy: [Double] = []
+    private(set) var radarKinds: [String?] = []
     private(set) var weathercode: [Double] = []
     private(set) var isDay: [Double] = []
     private(set) var windspeed: [Double] = []
@@ -98,6 +100,14 @@ final class HourlyTimelineModel {
         apparentTemperature = hourly?.apparent_temperature ?? []
         precipitation = hourly?.precipitation ?? []
         snowfall = hourly?.snowfall ?? []
+        radarKinds = newTimes.map { weather.precipSeries?.kind(at: Date(timeIntervalSince1970: $0)) }
+        snowy = newTimes.indices.map { index in
+            switch radarKinds[index] {
+            case "snow": 1
+            case "rain": 0
+            default: index < snowfall.count && snowfall[index] > 0 ? 1 : 0
+            }
+        }
         weathercode = hourly?.weathercode ?? []
         isDay = hourly?.is_day ?? []
         windspeed = hourly?.windspeed_10m ?? []
