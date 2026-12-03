@@ -8,116 +8,126 @@ final class PrecipFlagAnchor {
 }
 
 struct PrecipFlag: View {
-    let tap: PrecipTap
+    let tap: PrecipTap?
     let anchor: PrecipFlagAnchor
     let timeline: CombinedTimelineState?
     let radar: OscarRadarState
     let onClose: () -> Void
-    @State private var series: PrecipSeriesResponse?
-    @State private var isLoading = true
-    @State private var size: CGSize = .zero
-    @AccessibilityFocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let ringGap: CGFloat = 12
-    private static let edgeMargin: CGFloat = 12
-    private static let topInset: CGFloat = 64
+    static let animation: Animation = .snappy(duration: 0.25)
 
     var body: some View {
         GeometryReader { proxy in
-            if timeline?.isShowingModel != true,
+            if let tap, timeline?.isShowingModel != true,
                let point = anchor.point, CGRect(origin: .zero, size: proxy.size).contains(point) {
-                let placement = placement(for: point, in: proxy.size)
+                PrecipFlagBubble(tap: tap, point: point, bounds: proxy.size, radar: radar, onClose: onClose)
+                    .id(tap.id)
+                    .transition(pop(at: UnitPoint(x: point.x / proxy.size.width,
+                                                  y: point.y / proxy.size.height)))
+            }
+        }
+    }
+
+    private func pop(at unitPoint: UnitPoint) -> AnyTransition {
+        reduceMotion ? .opacity : .scale(scale: 0.85, anchor: unitPoint).combined(with: .opacity)
+    }
+}
+
+private struct PrecipFlagBubble: View {
+    let tap: PrecipTap
+    let point: CGPoint
+    let bounds: CGSize
+    let radar: OscarRadarState
+    let onClose: () -> Void
+    @State private var live: PrecipSample?
+    @AccessibilityFocusState private var isFocused: Bool
+
+    private nonisolated static let ringGap: CGFloat = 12
+    private nonisolated static let edgeMargin: CGFloat = 12
+    private nonisolated static let topInset: CGFloat = 64
+
+    var body: some View {
+        let ring = point, area = bounds
+        Color.clear
+            .overlay(alignment: .topLeading) {
                 Button(action: onClose) {
-                    PrecipFlagLabel(series: series, isLoading: isLoading, radar: radar)
+                    PrecipFlagLabel(sample: live ?? tap.sample)
                         .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .padding(placement.below ? .top : .bottom, FlagShape.tailHeight)
-                        .background(.regularMaterial, in: FlagShape(tailX: placement.tailX, pointsUp: placement.below))
-                        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
-                        .contentShape(FlagShape(tailX: placement.tailX, pointsUp: placement.below))
+                        .padding(.vertical, 10 + FlagShape.tailHeight)
+                        .background {
+                            GeometryReader { proxy in
+                                let placement = Self.placement(of: proxy.size, point: ring, bounds: area)
+                                FlagShape(tailX: placement.tailX, pointsUp: placement.below)
+                                    .fill(.regularMaterial)
+                                    .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                            }
+                        }
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("Blendet die Niederschlagsangabe aus"))
                 .accessibilityAction(.escape, onClose)
                 .accessibilityFocused($isFocused)
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-                .opacity(size == .zero ? 0 : 1)
-                .position(placement.center)
+                .alignmentGuide(.leading) {
+                    -Self.placement(of: CGSize(width: $0.width, height: $0.height), point: ring, bounds: area).origin.x
+                }
+                .alignmentGuide(.top) {
+                    -Self.placement(of: CGSize(width: $0.width, height: $0.height), point: ring, bounds: area).origin.y
+                }
             }
-        }
-        .task {
-            let fetched = try? await APIClient.shared.getRadarSeries(coordinates: tap.coordinate)
-            guard !Task.isCancelled else { return }
-            series = fetched
-            isLoading = false
-            isFocused = true
-        }
+            .transaction { $0.animation = nil }
+            .task(id: [radar.currentFrame?.timestamp, radar.snow?.id]) {
+                guard let sample = await radar.precipSample(at: tap.coordinate), !Task.isCancelled else { return }
+                live = sample
+            }
+            .task { isFocused = true }
     }
 
-    private func placement(for point: CGPoint, in bounds: CGSize) -> (center: CGPoint, tailX: CGFloat, below: Bool) {
+    private nonisolated static func placement(of size: CGSize, point: CGPoint,
+                                              bounds: CGSize) -> (origin: CGPoint, tailX: CGFloat, below: Bool) {
         let below = point.y - Self.ringGap - size.height < Self.topInset
-        let halfWidth = size.width / 2
-        let x = min(max(point.x, Self.edgeMargin + halfWidth), bounds.width - Self.edgeMargin - halfWidth)
-        let y = below ? point.y + Self.ringGap + size.height / 2 : point.y - Self.ringGap - size.height / 2
+        let x = min(max(point.x - size.width / 2, Self.edgeMargin), bounds.width - Self.edgeMargin - size.width)
+        let y = below ? point.y + Self.ringGap : point.y - Self.ringGap - size.height
         let tailInset = FlagShape.cornerRadius + FlagShape.tailWidth / 2
-        let tailX = min(max(point.x - (x - halfWidth), tailInset), size.width - tailInset)
+        let tailX = min(max(point.x - x, tailInset), size.width - tailInset)
         return (CGPoint(x: x, y: y), tailX, below)
     }
 }
 
 private struct PrecipFlagLabel: View {
-    let series: PrecipSeriesResponse?
-    let isLoading: Bool
-    let radar: OscarRadarState
+    let sample: PrecipSample
 
     var body: some View {
-        let date = frameDate
-        let sample = isLoading ? 1 : series?.rate(at: date)
-        let rate = sample.flatMap { $0 > 0 ? $0 : nil }
-        let kind = isLoading ? "Niederschlag" : kindName(sample: sample, at: date)
-        let change = isLoading ? nil : change(after: date)
+        let kind = kindName
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(kind)
                     .font(.headline)
-                Spacer(minLength: 12)
-                if let rate {
+                if let rate = sample.rate {
+                    Spacer(minLength: 12)
                     Text(units.rateString(rate))
                         .font(.headline.monospacedDigit())
                 }
             }
-            if let rate {
+            if let rate = sample.rate {
                 Text(intensity(rate))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            if let change {
-                Text(change)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        .frame(width: change == nil ? nil : 212, alignment: .leading)
         .fixedSize()
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .redacted(reason: isLoading ? .placeholder : [])
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isLoading ? Text(kind) : spokenLabel(kind: kind, rate: rate, change: change))
+        .accessibilityLabel(spokenLabel(kind: kind))
     }
 
-    private var frameDate: Date {
-        radar.currentFrame.flatMap { parseFrameDate($0.timestamp) } ?? .now
-    }
-
-    private func kindName(sample: Double?, at date: Date) -> LocalizedStringKey {
-        guard let series, let sample else { return "Niederschlag" }
-        guard sample > 0 else { return "Kein Niederschlag" }
-        switch series.kind(at: date) {
-        case "snow": return "Schnee"
-        case "sleet": return "Schneeregen"
-        case "rain": return "Regen"
-        default: return "Niederschlag"
+    private var kindName: LocalizedStringKey {
+        guard sample.rate != nil else { return "Kein Niederschlag" }
+        switch sample.kind {
+        case .snow: return "Schnee"
+        case .sleet: return "Schneeregen"
+        case .rain: return "Regen"
+        case .precipitation: return "Niederschlag"
         }
     }
 
@@ -125,30 +135,13 @@ private struct PrecipFlagLabel: View {
         ServerColormapStops.stormCellSteps[ServerColormapStops.stormCellStep(rate)].label
     }
 
-    private func change(after date: Date) -> LocalizedStringKey? {
-        guard let point = series?.nextKindChange(after: date) else { return nil }
-        let time = SettingService.formattedTime(point.timestamp)
-        switch point.kind {
-        case "snow": return "Ab \(time) voraussichtlich Schnee."
-        case "sleet": return "Ab \(time) voraussichtlich Schneeregen."
-        case "rain": return "Ab \(time) voraussichtlich Regen."
-        default: return nil
-        }
-    }
-
-    private func spokenLabel(kind: LocalizedStringKey, rate: Double?, change: LocalizedStringKey?) -> Text {
-        var label = Text(kind)
-        if let rate {
-            let number = units.precipitationNumber(rate)
-            let spokenRate = units.precipitation == .inch
-                ? Text("\(number) Zoll pro Stunde")
-                : Text("\(number) Millimeter pro Stunde")
-            label = Text("\(label), \(spokenRate), \(Text(intensity(rate)))")
-        }
-        if let change {
-            label = Text("\(label), \(Text(change))")
-        }
-        return label
+    private func spokenLabel(kind: LocalizedStringKey) -> Text {
+        guard let rate = sample.rate else { return Text(kind) }
+        let number = units.precipitationNumber(rate)
+        let spokenRate = units.precipitation == .inch
+            ? Text("\(number) Zoll pro Stunde")
+            : Text("\(number) Millimeter pro Stunde")
+        return Text("\(Text(kind)), \(spokenRate), \(Text(intensity(rate)))")
     }
 
     private var units: Units { SettingService.shared.units }
@@ -163,9 +156,7 @@ private struct FlagShape: Shape {
     let pointsUp: Bool
 
     func path(in rect: CGRect) -> Path {
-        var body = rect
-        body.size.height -= Self.tailHeight
-        if pointsUp { body.origin.y += Self.tailHeight }
+        let body = rect.insetBy(dx: 0, dy: Self.tailHeight)
         let tipY = pointsUp ? rect.minY : rect.maxY
         let baseY = pointsUp ? body.minY + 1 : body.maxY - 1
         let halfWidth = Self.tailWidth / 2

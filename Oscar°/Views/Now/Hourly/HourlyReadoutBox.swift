@@ -54,7 +54,7 @@ struct HourlyReadoutBox: View {
             rows.append(Row(
                 id: rows.count,
                 color: isSnow ? .cyan : .hourlyRain,
-                label: barsLabel,
+                label: isSnow ? String(localized: "Schnee") : barsLabel,
                 value: model.units.precipitationString(rate)
             ))
         }

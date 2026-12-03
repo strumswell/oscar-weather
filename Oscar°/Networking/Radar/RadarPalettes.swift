@@ -28,6 +28,10 @@ enum RadarPlasma {
     }()
     private static let dbzMax = 85.0
 
+    static func millimetersPerHour(index: Int) -> Double {
+        dbzToMmH(Double(index) / 255 * dbzMax)
+    }
+
     private static func sample(_ value: Double) -> PixelRGBA {
         guard let first = stops.first, let last = stops.last else { return PixelRGBA(r: 0, g: 0, b: 0, a: 0) }
         if value <= first.value { return first.color }

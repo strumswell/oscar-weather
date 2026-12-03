@@ -112,13 +112,11 @@ extension WeatherMapView.Coordinator {
               let state = parent.oscarRadarState else { return onPrecipTapped(nil) }
         Task { @MainActor [weak self] in
             let tap = await state.precipTap(at: coordinate)
-            if let tap {
-                Haptics.impact()
-                self?.placePrecipFlag(at: tap.coordinate)
-            } else {
-                onEmpty?()
+            if tap != nil { Haptics.impact() } else { onEmpty?() }
+            withAnimation(PrecipFlag.animation) {
+                if let tap { self?.placePrecipFlag(at: tap.coordinate) }
+                self?.parent.onPrecipTapped?(tap)
             }
-            self?.parent.onPrecipTapped?(tap)
         }
     }
 

@@ -34,9 +34,16 @@ struct RadarSnowOverlay {
     let terrainScale: Double
 }
 
+struct PrecipSample {
+    enum Kind { case snow, sleet, rain, precipitation }
+    let rate: Double?
+    let kind: Kind
+}
+
 struct PrecipTap: Identifiable {
     let id = UUID()
     let coordinate: CLLocationCoordinate2D
+    let sample: PrecipSample
 }
 
 @MainActor
@@ -59,6 +66,7 @@ final class OscarRadarState {
     @ObservationIgnored private var snowActive = false
     @ObservationIgnored private var snowView: OscarRadarBounds?
     @ObservationIgnored private var snowEvaluatedFor: (String, OscarRadarBounds?, OscarRadarBounds?) = ("", nil, nil)
+    @ObservationIgnored private var tapTerrain: (id: String, grid: RadarGridPayload)?
 
     private(set) var frameTimestamps: [String] = []
 
@@ -477,6 +485,7 @@ final class OscarRadarState {
         snowRelief = nil
         snowActive = false
         snowEvaluatedFor = ("", nil, nil)
+        tapTerrain = nil
         if snow != nil { snow = nil }
     }
 
@@ -535,6 +544,13 @@ final class OscarRadarState {
     }
 
     func precipTap(at coordinate: CLLocationCoordinate2D) async -> PrecipTap? {
+        guard let sample = await precipSample(at: coordinate), sample.rate != nil else { return nil }
+        return PrecipTap(coordinate: coordinate, sample: sample)
+    }
+
+    func precipSample(at coordinate: CLLocationCoordinate2D) async -> PrecipSample? {
+        let snowOverlay = snow
+        let rainOnly = snowWanted && snowStepsID != nil && !snowActive
         guard let frame = currentFrame, let bounds,
               let point = Self.unitPoint(coordinate, in: bounds) else { return nil }
         let grid = frame.gridPayload
@@ -542,11 +558,53 @@ final class OscarRadarState {
         let column = min(grid.width - 1, Int(point.x * Double(grid.width)))
         let row = min(grid.height - 1, Int(point.y * Double(grid.height)))
         let index = Int(grid.indices[row * grid.width + column])
-        guard index > 0 else { return nil }
+        let dry = PrecipSample(rate: nil, kind: .precipitation)
+        guard index > 0 else { return dry }
         let palette = await ServerPalettes.resolve(id: RadarPlasma.colormapId)
         let alpha = palette.flatMap { $0.indices.contains(index) ? $0[index].a : nil } ?? 255
-        guard alpha > 0 else { return nil }
-        return PrecipTap(coordinate: coordinate)
+        guard alpha > 0 else { return dry }
+        let rate = RadarPlasma.millimetersPerHour(index: index)
+        guard let overlay = snowOverlay, let date = parseFrameDate(frame.timestamp),
+              let wetBulb = await groundWetBulb(overlay, at: point, date: date) else {
+            return PrecipSample(rate: rate, kind: rainOnly ? .rain : .precipitation)
+        }
+        let kind: PrecipSample.Kind = wetBulb <= overlay.snowBelow ? .snow : wetBulb < overlay.rainAbove ? .sleet : .rain
+        return PrecipSample(rate: rate, kind: kind)
+    }
+
+    private func groundWetBulb(_ snow: RadarSnowOverlay, at point: (x: Double, y: Double), date: Date) async -> Double? {
+        guard !snow.steps.isEmpty else { return nil }
+        let terrain: RadarGridPayload
+        if let cached = tapTerrain, cached.id == snow.terrainID {
+            terrain = cached.grid
+        } else {
+            guard let decoded = await RadarFrameDecodeLane.shared.decodeRawGrid(snow.terrainData),
+                  decoded.indices.count == decoded.width * decoded.height else { return nil }
+            if self.snow?.terrainID == snow.terrainID { tapTerrain = (snow.terrainID, decoded) }
+            terrain = decoded
+        }
+        let after = snow.steps.firstIndex { $0.date > date } ?? snow.steps.count - 1
+        let stepA = snow.steps[max(0, after - 1)], stepB = snow.steps[after]
+        guard [stepA, stepB].allSatisfy({ $0.payload.indices.count == $0.payload.width * $0.payload.height })
+        else { return nil }
+        let span = stepB.date.timeIntervalSince(stepA.date)
+        let blend = span > 0 ? min(1, max(0, date.timeIntervalSince(stepA.date) / span)) : 0
+        let fieldByte = Self.bilinear(stepA.payload, at: point) * (1 - blend)
+            + Self.bilinear(stepB.payload, at: point) * blend
+        let height = Self.bilinear(terrain, at: point) * snow.terrainScale
+        return fieldByte * snow.fieldScale + snow.fieldOffset - snow.lapsePerMeter * height
+    }
+
+    private nonisolated static func bilinear(_ grid: RadarGridPayload, at point: (x: Double, y: Double)) -> Double {
+        let fx = min(max(point.x * Double(grid.width) - 0.5, 0), Double(grid.width - 1))
+        let fy = min(max(point.y * Double(grid.height) - 0.5, 0), Double(grid.height - 1))
+        let x0 = Int(fx), y0 = Int(fy)
+        let x1 = min(x0 + 1, grid.width - 1), y1 = min(y0 + 1, grid.height - 1)
+        let tx = fx - Double(x0), ty = fy - Double(y0)
+        func value(_ x: Int, _ y: Int) -> Double { Double(grid.indices[y * grid.width + x]) }
+        let top = value(x0, y0) * (1 - tx) + value(x1, y0) * tx
+        let bottom = value(x0, y1) * (1 - tx) + value(x1, y1) * tx
+        return top * (1 - ty) + bottom * ty
     }
 
     private nonisolated static func unitPoint(_ coordinate: CLLocationCoordinate2D,

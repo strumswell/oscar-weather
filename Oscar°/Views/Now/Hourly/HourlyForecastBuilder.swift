@@ -108,11 +108,11 @@ enum HourlyForecastBuilder {
     let precipitation = precipSeries?.currentRate ?? current.precipitation ?? 0
 
     var weatherCode = current.weathercode
-    if precipitation > 0, weatherCode < 51 {
+    if let radarRate = precipSeries?.currentRate {
+      weatherCode = Double(WeatherConditionLabel.code(
+        weathercode: weatherCode, radarRate: radarRate, radarKind: precipSeries?.kind(at: .now)))
+    } else if precipitation > 0, weatherCode < 51 {
       weatherCode = precipitation >= 2.5 ? 61 : 51
-    }
-    if let radarRate = precipSeries?.currentRate, radarRate > 0 {
-      weatherCode = Double(WeatherConditionLabel.code(Int(weatherCode), radarKind: precipSeries?.kind(at: .now)))
     }
 
     return HourlyForecastItem(
