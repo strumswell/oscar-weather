@@ -56,33 +56,68 @@ extension EnsembleSky {
     }
 }
 
-struct EnsembleConfidence {
-    enum Level { case sure, fairlySure, fairlyUnsure, unsure }
+enum EnsembleAgreement: Int {
+    case disagree, partly, agree
 
-    let level: Level
-    let temperatureSpread: Double
-    let rainIsOpen: Bool
-
-    init(day: EnsembleDay) {
-        let spreads = [day.high, day.low].compactMap { $0.map { $0.high - $0.low } }
-        temperatureSpread = spreads.isEmpty ? 0 : spreads.reduce(0, +) / Double(spreads.count)
-        let temperatureDoubt = temperatureSpread / 8
-        let rainDoubt = 1 - abs(2 * day.wetShare - 1)
-        rainIsOpen = rainDoubt > temperatureDoubt
-        switch max(temperatureDoubt, rainDoubt) {
-        case ..<0.3: level = .sure
-        case ..<0.55: level = .fairlySure
-        case ..<0.8: level = .fairlyUnsure
-        default: level = .unsure
+    init?(_ lens: EnsembleLens, of day: EnsembleDay) {
+        switch lens {
+        case .sky:
+            guard let tenths = day.wetTenths else { return nil }
+            switch tenths {
+            case 0, 1, 9, 10: self = .agree
+            case 2, 8: self = .partly
+            default: self = .disagree
+            }
+        case .high, .low:
+            guard let spread = lens == .high ? day.high : day.low else { return nil }
+            self = Self(spread.high - spread.low, agreeBelow: 3, partlyBelow: 6)
+        case .wind:
+            guard let spread = day.wind else { return nil }
+            self = Self(spread.high - spread.low, agreeBelow: 10, partlyBelow: 20)
+        case .precipitation:
+            guard let spread = day.precipitation else { return nil }
+            self = Self((spread.high + 2) / (spread.low + 2), agreeBelow: 2, partlyBelow: 4)
         }
     }
 
-    var title: String {
-        switch level {
-        case .sure: String(localized: "Sicher")
-        case .fairlySure: String(localized: "Ziemlich sicher")
-        case .fairlyUnsure: String(localized: "Ziemlich unsicher")
-        case .unsure: String(localized: "Unsicher")
+    init?(day: EnsembleDay) {
+        let levels = EnsembleLens.allCases.compactMap { Self($0, of: day)?.rawValue }
+        guard !levels.isEmpty else { return nil }
+        let sum = levels.reduce(0, +)
+        if sum >= 2 * levels.count - 1 {
+            self = .agree
+        } else if sum < levels.count {
+            self = .disagree
+        } else {
+            self = .partly
+        }
+    }
+
+    private init(_ value: Double, agreeBelow: Double, partlyBelow: Double) {
+        self = value < agreeBelow ? .agree : value < partlyBelow ? .partly : .disagree
+    }
+
+    var heading: String {
+        switch self {
+        case .agree: String(localized: "Einig")
+        case .partly: String(localized: "Teils einig")
+        case .disagree: String(localized: "Uneinig")
+        }
+    }
+
+    var footnote: String {
+        switch self {
+        case .agree: String(localized: "Fast alle Berechnungen sagen dasselbe")
+        case .partly: String(localized: "Die Berechnungen stimmen nur teilweise überein")
+        case .disagree: String(localized: "Die Berechnungen gehen weit auseinander")
+        }
+    }
+
+    var rowWord: String {
+        switch self {
+        case .agree: String(localized: "einig")
+        case .partly: String(localized: "teils einig")
+        case .disagree: String(localized: "uneinig")
         }
     }
 }

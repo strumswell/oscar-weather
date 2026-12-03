@@ -85,7 +85,11 @@ private struct EnsembleContent: View {
                     Spacer(minLength: 0)
 
                     ZStack(alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)) {
-                        DetailDeckCaption(eyebrow: state.eyebrowLabel, title: state.titleLabel, footnote: state.footnote)
+                        DetailDeckCaption(eyebrow: state.eyebrowLabel, title: state.titleLabel, footnote: state.footnote) {
+                            InfoButton {
+                                EnsembleInfoSheet(runs: state.selectedDay?.runs ?? 0, modelName: state.model.displayName)
+                            }
+                        }
                         EnsembleModelPicker(state: state)
                     }
                     .padding(.horizontal, 18)
@@ -122,6 +126,7 @@ private struct EnsembleDeck: View {
                     systemImage: lens.systemImage,
                     tint: lens.color,
                     value: state.rowValue(for: lens),
+                    note: state.rowNote(for: lens),
                     isExpanded: isExpanded,
                     showsDivider: index > 0 && !isExpanded && EnsembleLens.allCases[index - 1] != expandedLens,
                     toggle: {
@@ -135,5 +140,32 @@ private struct EnsembleDeck: View {
             }
         }
         .detailDeckCard()
+    }
+}
+
+private struct EnsembleInfoSheet: View {
+    let runs: Int
+    let modelName: String
+
+    var body: some View {
+        InfoSheet(title: "Ensemble") {
+            InfoSection("Wie einig sind die Berechnungen?") {
+                Text("Ein Ensemble berechnet dieselbe Vorhersage viele Male. Jede Berechnung startet mit leicht anderen Werten. Hier siehst du \(runs) Berechnungen von \(modelName).")
+            }
+            InfoSection("Was bedeuten die Wörter?") {
+                InfoTerms(terms: [
+                    ("Einig", "Die Berechnungen liegen nah beieinander."),
+                    ("Teils einig", "Einige Berechnungen weichen ab."),
+                    ("Uneinig", "Die Berechnungen liegen weit auseinander.")
+                ])
+                Text("Jede Zeile hat ein eigenes Wort. Die Überschrift fasst alle Zeilen zusammen.")
+            }
+            InfoSection("Wie lese ich die Werte?") {
+                Text("Die Spanne zeigt die mittleren 8 von 10 Berechnungen. Regen 9 von 10 heißt: 9 von 10 Berechnungen zeigen an diesem Tag 1 mm Regen oder mehr.")
+            }
+            InfoSection("Was zeigt das nicht?") {
+                Text("Einig heißt nicht richtig. Alle Berechnungen können gleichzeitig falsch liegen.")
+            }
+        }
     }
 }

@@ -189,7 +189,7 @@ final class SettingService {
         precipitationUnit = units.precipitation
         pressureUnit = units.pressure
         distanceUnit = units.distance
-        oscarRadarLayer = UserDefaults.standard.bool(forKey: "oscarRadarLayer")
+        oscarRadarLayer = (UserDefaults.standard.object(forKey: "oscarRadarLayer") as? Bool) ?? true
         activeTileLayerRaw = UserDefaults.standard.string(forKey: "activeTileLayer")
         let resolvedRadarRegion = Self.defaults.string(forKey: "oscarRadarRegion")
             ?? UserDefaults.standard.string(forKey: "oscarRadarRegion")

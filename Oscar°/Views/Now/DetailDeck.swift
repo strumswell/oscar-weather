@@ -1,9 +1,10 @@
 import SwiftUI
 
-struct DetailDeckCaption: View {
+struct DetailDeckCaption<Accessory: View>: View {
     let eyebrow: String
     let title: String
     var footnote: String?
+    @ViewBuilder let accessory: Accessory
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
@@ -17,12 +18,18 @@ struct DetailDeckCaption: View {
                 .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: eyebrow)
+                .accessibilityHidden(true)
 
-            Text(verbatim: title)
-                .font(.title.weight(.bold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.3), radius: 2.5, y: 1)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Text(verbatim: title)
+                    .font(.title.weight(.bold))
+                    .accessibilityLabel(Text(verbatim: [eyebrow, title, footnote ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")))
+                    .accessibilityAddTraits(.isHeader)
+
+                accessory
+            }
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.3), radius: 2.5, y: 1)
 
             if let footnote {
                 Text(verbatim: footnote)
@@ -31,10 +38,16 @@ struct DetailDeckCaption: View {
                     .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    }
+}
+
+extension DetailDeckCaption where Accessory == EmptyView {
+    init(eyebrow: String, title: String, footnote: String? = nil) {
+        self.init(eyebrow: eyebrow, title: title, footnote: footnote) { EmptyView() }
     }
 }
 
@@ -43,11 +56,11 @@ struct DetailDeckRow<Chart: View>: View {
     let systemImage: String
     let tint: Color
     let value: String
+    var note: String? = nil
     let isExpanded: Bool
     let showsDivider: Bool
     let toggle: () -> Void
     @ViewBuilder let chart: Chart
-    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         VStack(spacing: 0) {
@@ -94,10 +107,7 @@ struct DetailDeckRow<Chart: View>: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(verbatim: value)
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.9))
+            DetailDeckValue(value: value, note: note)
 
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.bold))
@@ -106,8 +116,45 @@ struct DetailDeckRow<Chart: View>: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text(verbatim: value))
+        .accessibilityValue(Text(verbatim: [value, note].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityHint(isExpanded ? Text("Klappt das Diagramm ein") : Text("Zeigt das Diagramm"))
+    }
+}
+
+private struct DetailDeckValue: View {
+    let value: String
+    let note: String?
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .trailing, spacing: 2) {
+                valueText
+                noteText
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                noteText
+                valueText
+            }
+            .fixedSize(horizontal: note != nil, vertical: false)
+        }
+    }
+
+    private var valueText: some View {
+        Text(verbatim: value)
+            .font(.subheadline.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.9))
+    }
+
+    @ViewBuilder private var noteText: some View {
+        if let note {
+            Text(verbatim: note)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : 0.6))
+        }
     }
 }
 

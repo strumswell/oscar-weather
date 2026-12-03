@@ -123,6 +123,9 @@ extension WeatherMapView.Coordinator {
     func placePrecipFlag(at coordinate: CLLocationCoordinate2D?) {
         guard let anchor = parent.precipFlagAnchor, let mapView else { return }
         let point = coordinate.map { mapView.convert($0, toPointTo: mapView) }
+        if anchor.coordinate?.latitude != coordinate?.latitude || anchor.coordinate?.longitude != coordinate?.longitude {
+            anchor.coordinate = coordinate
+        }
         guard point != precipFlagPoint else { return }
         precipFlagPoint = point
         anchor.point = point

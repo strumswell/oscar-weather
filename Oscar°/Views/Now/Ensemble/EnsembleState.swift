@@ -79,15 +79,12 @@ final class EnsembleState {
             let digits = units.precipitation == .inch ? 0...2 : (value < 10 ? 0...1 : 0...0)
             return value.formatted(.number.precision(.fractionLength(digits)))
         default:
-            let rounded = Int(value.rounded())
-            return rounded < 0 ? "−\(-rounded)" : "\(rounded)"
+            return String.signed(Int(value.rounded()))
         }
     }
 
     func range(_ low: Double, _ high: Double, for lens: EnsembleLens) -> String {
-        let from = number(low, for: lens)
-        let to = number(high, for: lens)
-        return (from == to ? from : from + "–" + to) + unitSuffix(for: lens)
+        String.rangeText(number(low, for: lens), number(high, for: lens)) + unitSuffix(for: lens)
     }
 
     func formatted(_ value: Double, for lens: EnsembleLens) -> String {
@@ -106,8 +103,10 @@ final class EnsembleState {
     func rowValue(for lens: EnsembleLens) -> String {
         guard let day = selectedDay else { return "--" }
         if lens == .sky {
-            let wet: EnsembleSky = day.sky.share(of: .snow) > day.sky.share(of: .rain) ? .snow : .rain
-            return wet.title + " " + day.wetShare.formatted(.percent.precision(.fractionLength(0)))
+            guard let tenths = day.wetTenths else { return "--" }
+            return day.sky.share(of: .snow) > day.sky.share(of: .rain)
+                ? String(localized: "Schnee \(tenths) von 10")
+                : String(localized: "Regen \(tenths) von 10")
         }
         guard let spread = spread(lens, of: day) else { return "--" }
         return range(spread.low, spread.high, for: lens)
@@ -121,17 +120,15 @@ final class EnsembleState {
     }
 
     var titleLabel: String {
-        guard let day = selectedDay else { return "" }
-        return EnsembleConfidence(day: day).title
+        selectedDay.flatMap(EnsembleAgreement.init(day:))?.heading ?? ""
     }
 
     var footnote: String {
-        guard let day = selectedDay else { return "" }
-        let confidence = EnsembleConfidence(day: day)
-        if confidence.level == .sure { return String(localized: "Fast alle Berechnungen sagen dasselbe") }
-        if confidence.rainIsOpen { return String(localized: "Regen offen") }
-        let spread = units.temperature.value(fromCelsius: confidence.temperatureSpread) - units.temperature.value(fromCelsius: 0)
-        return String(localized: "Temperatur streut um \(Int(spread.rounded()))°")
+        selectedDay.flatMap(EnsembleAgreement.init(day:))?.footnote ?? ""
+    }
+
+    func rowNote(for lens: EnsembleLens) -> String? {
+        selectedDay.flatMap { EnsembleAgreement(lens, of: $0) }?.rowWord
     }
 
     func shortDateLabel(_ day: EnsembleDay) -> String {
@@ -153,7 +150,7 @@ final class EnsembleState {
 
     func accessibilityValue(for lens: EnsembleLens) -> String {
         guard let day = selectedDay else { return "" }
-        return shortDateLabel(day) + ", " + rowValue(for: lens) + ", " + titleLabel
+        return [shortDateLabel(day), rowValue(for: lens), rowNote(for: lens)].compactMap { $0 }.joined(separator: ", ")
     }
 }
 

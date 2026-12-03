@@ -130,6 +130,7 @@ private struct EnsembleStage: View {
                         systemImage: lens.systemImage,
                         tint: lens.color,
                         value: state.rowValue(for: lens),
+                        note: state.rowNote(for: lens),
                         isExpanded: isExpanded,
                         showsDivider: index > 0 && !isExpanded && lenses[index - 1] != expandedLens,
                         toggle: {

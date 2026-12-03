@@ -48,18 +48,27 @@ struct EnsembleDay: Identifiable {
   let high: EnsembleSpread?
   let low: EnsembleSpread?
   let precipitation: EnsembleSpread?
-  let wetShare: Double
+  let wetShare: Double?
   let wind: EnsembleSpread?
   let snowfall: Double?
   let cloudCover: Double?
   let sky: EnsembleSkyMix
 
-  static func wetShare(of precipitation: [Double]) -> Double {
-    precipitation.isEmpty ? 0 : Double(precipitation.count(where: { $0 >= 1 })) / Double(precipitation.count)
+  var wetTenths: Int? {
+    wetShare.map { share in
+      let tenths = Int((share * 10).rounded())
+      return share > 0 && share < 1 ? min(max(tenths, 1), 9) : tenths
+    }
+  }
+
+  static func wetShare(of precipitation: [Double]) -> Double? {
+    precipitation.count < EnsembleSpread.minimumRuns ? nil : Double(precipitation.count(where: { $0 >= 1 })) / Double(precipitation.count)
   }
 }
 
 struct EnsembleSpread {
+  static let minimumRuns = 10
+
   let lowest: Double
   let low: Double
   let median: Double
@@ -67,7 +76,7 @@ struct EnsembleSpread {
   let highest: Double
 
   init?(_ values: [Double]) {
-    guard !values.isEmpty else { return nil }
+    guard values.count >= Self.minimumRuns else { return nil }
     let sorted = values.sorted()
     func quantile(_ q: Double) -> Double {
       let position = q * Double(sorted.count - 1)
@@ -136,7 +145,7 @@ extension DailyEnsembleForecastResponse {
     daily.time.indices.compactMap { index in
       guard let midnight = Self.dayFormatter.date(from: daily.time[index]) else { return nil }
       let highs = daily.highs.values(at: index)
-      guard !highs.isEmpty else { return nil }
+      guard highs.count >= EnsembleSpread.minimumRuns else { return nil }
       let codes = zip(daily.weatherCodes, daily.precipitation).compactMap { codeRun, mmRun -> Int? in
         guard codeRun.indices.contains(index), let code = codeRun[index].map({ Int($0) }) else { return nil }
         let mm = mmRun.indices.contains(index) ? mmRun[index] ?? 1 : 1

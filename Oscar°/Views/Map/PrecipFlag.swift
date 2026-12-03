@@ -1,3 +1,4 @@
+import CoreLocation
 import Observation
 import SwiftUI
 
@@ -5,6 +6,11 @@ import SwiftUI
 @Observable
 final class PrecipFlagAnchor {
     var point: CGPoint?
+    var coordinate: CLLocationCoordinate2D?
+
+    func belongs(to tap: PrecipTap) -> Bool {
+        coordinate?.latitude == tap.coordinate.latitude && coordinate?.longitude == tap.coordinate.longitude
+    }
 }
 
 struct PrecipFlag: View {
@@ -19,7 +25,7 @@ struct PrecipFlag: View {
 
     var body: some View {
         GeometryReader { proxy in
-            if let tap, timeline?.isShowingModel != true,
+            if let tap, timeline?.isShowingModel != true, anchor.belongs(to: tap),
                let point = anchor.point, CGRect(origin: .zero, size: proxy.size).contains(point) {
                 PrecipFlagBubble(tap: tap, point: point, bounds: proxy.size, radar: radar, onClose: onClose)
                     .id(tap.id)

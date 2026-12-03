@@ -1,6 +1,358 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "Ein Ensemble berechnet dieselbe Vorhersage viele Male. Jede Berechnung startet mit leicht anderen Werten. Hier siehst du %lld Berechnungen von %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An ensemble calculates the same forecast many times. Each calculation starts from slightly different values. This view shows %1$lld calculations from %2$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir topluluk aynı tahmini birçok kez hesaplar. Her hesaplama biraz farklı değerlerle başlar. Burada %2$@ modelinden %1$lld hesaplama görüyorsunuz."
+          }
+        }
+      }
+    },
+    "Die Berechnungen liegen nah beieinander." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculations are close together."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamalar birbirine yakın."
+          }
+        }
+      }
+    },
+    "Einige Berechnungen weichen ab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some calculations are different."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazı hesaplamalar farklı."
+          }
+        }
+      }
+    },
+    "Die Berechnungen liegen weit auseinander." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculations are far apart."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamalar birbirinden çok uzak."
+          }
+        }
+      }
+    },
+    "Die Spanne zeigt die mittleren 8 von 10 Berechnungen. Regen 9 von 10 heißt: 9 von 10 Berechnungen zeigen an diesem Tag 1 mm Regen oder mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The range shows the middle 8 of 10 calculations. Rain 9 in 10 means: 9 of 10 calculations show 1 mm of rain or more on that day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aralık, 10 hesaplamanın ortadaki 8'ini gösterir. Yağmur 10'da 9 şu anlama gelir: 10 hesaplamanın 9'u o gün 1 mm veya daha fazla yağmur gösteriyor."
+          }
+        }
+      }
+    },
+    "Einig heißt nicht richtig. Alle Berechnungen können gleichzeitig falsch liegen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agreement does not mean correct. All calculations can be wrong at the same time."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemfikir olmak doğru olmak anlamına gelmez. Tüm hesaplamalar aynı anda yanılıyor olabilir."
+          }
+        }
+      }
+    },
+    "Einig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In agreement"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemfikir"
+          }
+        }
+      }
+    },
+    "Teils einig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly in agreement"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısmen hemfikir"
+          }
+        }
+      }
+    },
+    "Uneinig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In disagreement"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemfikir değil"
+          }
+        }
+      }
+    },
+    "Die Berechnungen stimmen nur teilweise überein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculations only partly agree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamalar yalnızca kısmen örtüşüyor"
+          }
+        }
+      }
+    },
+    "Die Berechnungen gehen weit auseinander" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculations are far apart"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamalar birbirinden çok uzak"
+          }
+        }
+      }
+    },
+    "einig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hemfikir"
+          }
+        }
+      }
+    },
+    "teils einig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "partly agree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kısmen hemfikir"
+          }
+        }
+      }
+    },
+    "uneinig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disagree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hemfikir değil"
+          }
+        }
+      }
+    },
+    "Regen %lld von 10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain %lld in 10"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur 10'da %lld"
+          }
+        }
+      }
+    },
+    "Schnee %lld von 10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow %lld in 10"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar 10'da %lld"
+          }
+        }
+      }
+    },
+    "Erklärung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıklama"
+          }
+        }
+      }
+    },
+    "Wie einig sind die Berechnungen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do the calculations agree?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamalar ne kadar uyumlu?"
+          }
+        }
+      }
+    },
+    "Was bedeuten die Wörter?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do the words mean?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kelimeler ne anlama geliyor?"
+          }
+        }
+      }
+    },
+    "Jede Zeile hat ein eigenes Wort. Die Überschrift fasst alle Zeilen zusammen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each row has its own word. The heading combines all rows."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her satırın kendi kelimesi var. Başlık tüm satırları özetler."
+          }
+        }
+      }
+    },
+    "Wie lese ich die Werte?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I read the values?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değerler nasıl okunur?"
+          }
+        }
+      }
+    },
+    "Was zeigt das nicht?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does this not show?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu neyi göstermez?"
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -758,7 +1110,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ile %@ arası"
+            "value" : "%@ ile %@"
           }
         }
       }
@@ -17959,29 +18311,6 @@
         }
       }
     },
-    "Ø Ensemble-Unsicherheit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ø Ensemble-Unsicherheit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avg. Ensemble Uncertainty"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ort. Topluluk Belirsizliği"
-          }
-        }
-      }
-    },
     "Offene Daten. Für immer kostenlos." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21137,22 +21466,6 @@
         }
       }
     },
-    "Regen offen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain undecided"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur belirsiz"
-          }
-        }
-      }
-    },
     "Regen und Schnee pro Stunde" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -22641,28 +22954,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şiddetli"
-          }
-        }
-      }
-    },
-    "Sicher" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sicher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Certain"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kesin"
           }
         }
       }
@@ -24866,22 +25157,6 @@
         }
       }
     },
-    "Temperatur streut um %lld°" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temperature varies by %lld°"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıcaklık %lld° oynuyor"
-          }
-        }
-      }
-    },
     "Temperatur und Niederschlag" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -25757,28 +26032,6 @@
         }
       }
     },
-    "Unsicher" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unsicher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uncertain"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belirsiz"
-          }
-        }
-      }
-    },
     "Unsicherheit & Modell" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -25821,29 +26074,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belirsizliği Görünür Kılmak"
-          }
-        }
-      }
-    },
-    "Unsicherster Tag" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unsicherster Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Most Uncertain Day"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En Belirsiz Gün"
           }
         }
       }
@@ -27927,29 +28157,6 @@
     "Wie sicher ist das?" : {
 
     },
-    "Wie sicher ist die Vorhersage?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie sicher ist die Vorhersage?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How sure is the forecast?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahmin ne kadar kesin?"
-          }
-        }
-      }
-    },
     "Wiedergabe" : {
       "localizations" : {
         "de" : {
@@ -28665,50 +28872,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muhtemelen konumunun yakınından geçecek."
-          }
-        }
-      }
-    },
-    "Ziemlich sicher" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziemlich sicher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fairly certain"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oldukça kesin"
-          }
-        }
-      }
-    },
-    "Ziemlich unsicher" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziemlich unsicher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fairly uncertain"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oldukça belirsiz"
           }
         }
       }

@@ -300,6 +300,18 @@ struct Units: Equatable {
     }
 }
 
+extension String {
+    static func signed(_ value: Int) -> String {
+        value < 0 ? "−\(-value)" : "\(value)"
+    }
+
+    static func rangeText(_ low: String, _ high: String) -> String {
+        if low == high { return low }
+        guard low.hasPrefix("−") || high.hasPrefix("−") else { return low + "–" + high }
+        return String(localized: "\(low) bis \(high)")
+    }
+}
+
 private let appLocale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
 
 private func localizedSymbol<UnitType: Dimension>(_ unit: UnitType) -> String {

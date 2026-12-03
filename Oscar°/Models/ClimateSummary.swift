@@ -231,9 +231,7 @@ extension ClimateSummary {
     }
 
     func typicalRangeString(_ unit: TemperatureUnit) -> String {
-        let low = Int(unit.value(fromCelsius: typicalLow).rounded())
-        let high = Int(unit.value(fromCelsius: typicalHigh).rounded())
-        return "\(low)–\(high)°"
+        String.rangeText(.signed(unit.rounded(typicalLow)), .signed(unit.rounded(typicalHigh))) + "°"
     }
 
     func hotThresholdLabel(_ unit: TemperatureUnit) -> String {
