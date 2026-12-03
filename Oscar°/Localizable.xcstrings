@@ -6498,6 +6498,28 @@
         }
       }
     },
+    "Blendet die Niederschlagsangabe aus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet die Niederschlagsangabe aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides the precipitation details"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağış bilgisini gizler"
+          }
+        }
+      }
+    },
     "Bluesky-Handle" : {
       "localizations" : {
         "de" : {
@@ -10332,28 +10354,6 @@
         }
       }
     },
-    "Feuchttemperatur am Boden" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feuchttemperatur am Boden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wet-bulb temperature at the ground"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yerde yaş termometre sıcaklığı"
-          }
-        }
-      }
-    },
     "Fiord" : {
       "localizations" : {
         "de" : {
@@ -11063,28 +11063,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hissedilen sıcaklık"
-          }
-        }
-      }
-    },
-    "Geländehöhe" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geländehöhe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elevation"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arazi yüksekliği"
           }
         }
       }
@@ -12984,28 +12962,6 @@
       },
       "shouldTranslate" : false
     },
-    "Intensität" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensität"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensity"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yoğunluk"
-          }
-        }
-      }
-    },
     "Isobaren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13868,6 +13824,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emoji yok"
+          }
+        }
+      }
+    },
+    "Kein Niederschlag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Niederschlag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No precipitation"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağış yok"
           }
         }
       }
@@ -28529,28 +28507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayrıntıları gösterir"
-          }
-        }
-      }
-    },
-    "Zeigt, wie kalt die Luft wird, wenn Niederschlag in ihr verdunstet, und damit, ob Schnee bis zum Boden kommt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt, wie kalt die Luft wird, wenn Niederschlag in ihr verdunstet, und damit, ob Schnee bis zum Boden kommt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows how cold the air gets when precipitation evaporates in it, and so whether snow makes it to the ground."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağış havada buharlaştığında havanın ne kadar soğuduğunu ve böylece karın yere kadar ulaşıp ulaşmadığını gösterir."
           }
         }
       }

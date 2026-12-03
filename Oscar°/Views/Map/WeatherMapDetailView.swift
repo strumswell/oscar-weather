@@ -26,6 +26,7 @@ struct WeatherMapDetailView: View {
     @State private var tappedCell: StormCellInfo?
     @State private var tappedWebcam: Components.Schemas.Webcam?
     @State private var tappedPrecip: PrecipTap?
+    @State private var precipFlagAnchor = PrecipFlagAnchor()
     @State private var centerAlertsRequest = 0
     @State private var centerPrecipRequest = 0
     @Namespace private var controlsNamespace
@@ -52,23 +53,30 @@ struct WeatherMapDetailView: View {
                 cloudLayerState: cloudLayerState,
                 combinedTimeline: classicChrome ? nil : timeline,
                 onAlertsTapped: { alerts in
+                    tappedPrecip = nil
                     tappedAlerts = TappedAlerts(alerts: alerts)
                 },
                 onCellTapped: { cell in
+                    tappedPrecip = nil
                     tappedCell = cell
                 },
                 onWebcamTapped: { webcam in
+                    tappedPrecip = nil
                     tappedWebcam = webcam
                 },
                 onPrecipTapped: { tap in
+                    guard let tap else {
+                        tappedPrecip = nil
+                        return
+                    }
                     guard tappedAlerts == nil, tappedCell == nil, tappedWebcam == nil else { return }
                     tappedPrecip = tap
                 },
                 precipRing: tappedPrecip?.coordinate,
+                precipFlagAnchor: precipFlagAnchor,
                 centerAlertsRequest: centerAlertsRequest,
                 centerPrecipRequest: centerPrecipRequest
             )
-            .ignoresSafeArea()
             .accessibilityLabel("Wetterkarte")
             .accessibilityActions {
                 Button("Warnungen in der Kartenmitte") { centerAlertsRequest += 1 }
@@ -76,6 +84,11 @@ struct WeatherMapDetailView: View {
                     Button("Niederschlag in der Kartenmitte") { centerPrecipRequest += 1 }
                 }
             }
+            .overlay {
+                precipFlag
+                    .animation(.easeOut(duration: 0.2), value: tappedPrecip != nil)
+            }
+            .ignoresSafeArea()
 
             if classicChrome {
                 ClassicMapChrome(
@@ -163,6 +176,7 @@ struct WeatherMapDetailView: View {
                 }
             } else {
                 radarState.pause()
+                tappedPrecip = nil
             }
         }
         .onChange(of: settingsService.radarModelContinuation) { _, isOn in
@@ -204,13 +218,6 @@ struct WeatherMapDetailView: View {
             .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             .presentationDragIndicator(.hidden)
         }
-        .sheet(item: $tappedPrecip) { tap in
-            PrecipInfoSheet(tap: tap)
-                .id(tap.id)
-                .presentationDetents([.medium])
-                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-                .presentationDragIndicator(.hidden)
-        }
         .sheet(item: $tappedWebcam) { webcam in
             WebcamSheet(webcam: webcam)
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
@@ -219,6 +226,19 @@ struct WeatherMapDetailView: View {
 
     private var continuation: MapLayers.Continuation? {
         classicChrome ? nil : layers.continuation
+    }
+
+    @ViewBuilder
+    private var precipFlag: some View {
+        if let tappedPrecip {
+            PrecipFlag(tap: tappedPrecip,
+                       anchor: precipFlagAnchor,
+                       timeline: classicChrome ? nil : timeline,
+                       radar: radarState,
+                       onClose: { self.tappedPrecip = nil })
+                .id(tappedPrecip.id)
+                .transition(.opacity)
+        }
     }
 
     // MARK: - Map controls

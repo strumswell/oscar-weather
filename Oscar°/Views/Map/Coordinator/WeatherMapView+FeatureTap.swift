@@ -106,18 +106,28 @@ extension WeatherMapView.Coordinator {
     }
 
     private func precipTapped(at coordinate: CLLocationCoordinate2D, onEmpty: (@MainActor () -> Void)? = nil) {
+        guard let onPrecipTapped = parent.onPrecipTapped else { return }
         let radarActive = parent.layerOverride?.radar ?? parent.settingsService.oscarRadarLayer
         guard radarActive, parent.combinedTimeline?.isShowingModel != true,
-              let state = parent.oscarRadarState, parent.onPrecipTapped != nil else { return }
+              let state = parent.oscarRadarState else { return onPrecipTapped(nil) }
         Task { @MainActor [weak self] in
-            guard let tap = await state.precipTap(at: coordinate) else {
+            let tap = await state.precipTap(at: coordinate)
+            if let tap {
+                Haptics.impact()
+                self?.placePrecipFlag(at: tap.coordinate)
+            } else {
                 onEmpty?()
-                return
             }
-            guard let onPrecipTapped = self?.parent.onPrecipTapped else { return }
-            Haptics.impact()
-            onPrecipTapped(tap)
+            self?.parent.onPrecipTapped?(tap)
         }
+    }
+
+    func placePrecipFlag(at coordinate: CLLocationCoordinate2D?) {
+        guard let anchor = parent.precipFlagAnchor, let mapView else { return }
+        let point = coordinate.map { mapView.convert($0, toPointTo: mapView) }
+        guard point != precipFlagPoint else { return }
+        precipFlagPoint = point
+        anchor.point = point
     }
 
     func syncPrecipRing(style: MLNStyle) {
@@ -152,5 +162,6 @@ extension WeatherMapView.Coordinator {
             style.insertLayer(ring, above: halo)
         }
         precipRingCoordinate = coordinate
+        placePrecipFlag(at: coordinate)
     }
 }

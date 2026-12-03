@@ -54,8 +54,9 @@ struct WeatherMapView: UIViewRepresentable {
     var onAlertsTapped: (([WeatherAlertInfo]) -> Void)? = nil
     var onCellTapped: ((StormCellInfo) -> Void)? = nil
     var onWebcamTapped: ((Components.Schemas.Webcam) -> Void)? = nil
-    var onPrecipTapped: ((PrecipTap) -> Void)? = nil
+    var onPrecipTapped: ((PrecipTap?) -> Void)? = nil
     var precipRing: CLLocationCoordinate2D? = nil
+    var precipFlagAnchor: PrecipFlagAnchor? = nil
     var layerOverride: MapLayerOverride? = nil
     var startZoom: Double? = nil
     var centerAlertsRequest = 0
@@ -219,6 +220,7 @@ struct WeatherMapView: UIViewRepresentable {
         var isLoadingWebcams = false
 
         var precipRingCoordinate: CLLocationCoordinate2D?
+        var precipFlagPoint: CGPoint?
         var handledCenterAlertsRequest: Int
         var handledCenterPrecipRequest: Int
 
@@ -374,7 +376,12 @@ struct WeatherMapView: UIViewRepresentable {
             parent.cloudLayerState?.beginMapInteraction()
         }
 
+        func mapViewRegionIsChanging(_ mapView: MLNMapView) {
+            placePrecipFlag(at: precipRingCoordinate)
+        }
+
         func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
+            placePrecipFlag(at: precipRingCoordinate)
             windLoader.onMapRegionChanged()
             interactionEndWorkItem?.cancel()
             let workItem = DispatchWorkItem { [weak self] in
