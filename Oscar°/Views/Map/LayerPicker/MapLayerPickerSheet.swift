@@ -21,7 +21,6 @@ struct MapLayerPickerSheet: View {
     @State private var showsRadarInfo = false
     @State private var showsSatelliteInfo = false
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .caption) private var radarTileWidth: CGFloat = 76
 
     private var tileColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 2 : 4)
@@ -115,7 +114,7 @@ struct MapLayerPickerSheet: View {
                   imageName: imageName,
                   isSelected: isRadarSelected(region),
                   action: { select { onSelectRadar(region) } })
-            .frame(width: radarTileWidth)
+            .containerRelativeFrame(.horizontal, count: typeSize.isAccessibilitySize ? 2 : 4, spacing: 12)
             .id(region)
     }
 

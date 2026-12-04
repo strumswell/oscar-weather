@@ -25,7 +25,7 @@ enum WidgetBasemapRenderer {
     private static var isRefreshing = false
 
     static func refreshIfNeeded() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing, UIApplication.shared.applicationState == .active else { return }
         isRefreshing = true
         defer { isRefreshing = false }
 
@@ -36,7 +36,8 @@ enum WidgetBasemapRenderer {
         for styleRaw in WidgetBasemapStore.requestedStyles() where CLLocationCoordinate2DIsValid(center) {
             guard let style = MapBasemapStyle(rawValue: styleRaw) else { continue }
             for size in sizes {
-                if let (record, _) = WidgetBasemapStore.load(size: size, style: styleRaw),
+                if let (record, image) = WidgetBasemapStore.load(size: size, style: styleRaw),
+                   !isBlank(image),
                    Date().timeIntervalSince(record.renderedAt) < maxAge,
                    CLLocation(latitude: record.latitude, longitude: record.longitude).distance(
                        from: CLLocation(latitude: center.latitude, longitude: center.longitude)
@@ -44,7 +45,9 @@ enum WidgetBasemapRenderer {
                     continue
                 }
                 guard let result = try? await snapshot(
-                    center: center, size: size, style: style) else { continue }
+                    center: center, size: size, style: style),
+                      UIApplication.shared.applicationState == .active,
+                      !isBlank(result.image) else { continue }
                 WidgetBasemapStore.save(result.record, image: result.image)
                 rendered = true
             }
@@ -54,12 +57,15 @@ enum WidgetBasemapRenderer {
             guard let (styleRaw, coordinate) = WidgetBasemapStore.parseFixedKey(fixedKey),
                   let style = MapBasemapStyle(rawValue: styleRaw) else { continue }
             for size in sizes {
-                if let (record, _) = WidgetBasemapStore.load(size: size, style: styleRaw, fixed: coordinate),
+                if let (record, image) = WidgetBasemapStore.load(size: size, style: styleRaw, fixed: coordinate),
+                   !isBlank(image),
                    Date().timeIntervalSince(record.renderedAt) < maxAge {
                     continue
                 }
                 guard let result = try? await snapshot(
-                    center: coordinate, size: size, style: style) else { continue }
+                    center: coordinate, size: size, style: style),
+                      UIApplication.shared.applicationState == .active,
+                      !isBlank(result.image) else { continue }
                 WidgetBasemapStore.save(result.record, image: result.image, fixed: coordinate)
                 rendered = true
             }
@@ -121,6 +127,25 @@ enum WidgetBasemapRenderer {
                     continuation.resume(returning: (record, rendered.image))
                 }
             }
+        }
+    }
+
+    private static func isBlank(_ image: UIImage) -> Bool {
+        guard let cgImage = image.cgImage else { return true }
+        var pixels = [UInt8](repeating: 0, count: 8 * 8 * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 32,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 8, height: 8))
+            return true
+        }
+        guard drawn else { return true }
+        let first = pixels[0..<4]
+        return stride(from: 0, to: pixels.count, by: 4).allSatisfy { offset in
+            zip(pixels[offset..<offset + 4], first).allSatisfy { abs(Int($0) - Int($1)) <= 2 }
         }
     }
 
