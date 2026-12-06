@@ -46,15 +46,13 @@ extension RadarSnapshotRenderer {
         static let gateZoom = 8
 
         static func load(
-            around center: CLLocationCoordinate2D, spanMeters: Double,
-            region: RadarRegion, frameKey: String
+            bounds box: OscarRadarBounds, region: RadarRegion, frameKey: String
         ) async -> PrecipGate? {
-            let box = boundingBox(around: center, spanMeters: spanMeters)
             let x0 = WebMercator.tileX(longitude: box.west, zoom: gateZoom)
             let x1 = WebMercator.tileX(longitude: box.east, zoom: gateZoom)
             let y0 = WebMercator.tileY(latitude: box.north, zoom: gateZoom)
             let y1 = WebMercator.tileY(latitude: box.south, zoom: gateZoom)
-            guard (x1 - x0 + 1) * (y1 - y0 + 1) <= 6 else { return nil }
+            guard (x1 - x0 + 1) * (y1 - y0 + 1) <= 9 else { return nil }
 
             let path = region.pathComponent
             let zoom = gateZoom

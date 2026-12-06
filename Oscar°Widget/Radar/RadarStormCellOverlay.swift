@@ -13,14 +13,11 @@ extension RadarSnapshotRenderer {
         let footprint: [CLLocationCoordinate2D]
     }
 
-    static func stormCells(
-        region: RadarRegion, around center: CLLocationCoordinate2D
-    ) async -> [WidgetStormCell] {
+    static func stormCells(region: RadarRegion, cull: OscarRadarBounds) async -> [WidgetStormCell] {
         guard let collection = try? await APIClient.shared.stormCells(
             region: region.pathComponent, profile: .snapshot)
         else { return [] }
 
-        let cull = boundingBox(around: center, spanMeters: mapSpanMeters * 1.6)
         func coordinate(_ pair: [Double]) -> CLLocationCoordinate2D? {
             pair.count == 2
                 ? CLLocationCoordinate2D(latitude: pair[1], longitude: pair[0]) : nil

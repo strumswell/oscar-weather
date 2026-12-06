@@ -1316,6 +1316,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WindFieldTile"
+  /basemap/{version}/{style}/{z}/{x}/{y}.webp:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: getBasemapTile
+      tags:
+        - Oscar Server
+      summary: Pre-rendered basemap tile (widget compositing)
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: style
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: z
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: x
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: y
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 512×512 tile image
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
   /colormaps/{id}:
     servers:
       - url: https://server.oscars.love

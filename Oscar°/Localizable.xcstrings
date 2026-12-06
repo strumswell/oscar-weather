@@ -13891,24 +13891,24 @@
         }
       }
     },
-    "Kartendaten © OpenStreetMap" : {
+    "Kartendaten © OpenMapTiles © OpenStreetMap, auch im Regenradar-Widget" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kartendaten © OpenStreetMap"
+            "value" : "Kartendaten © OpenMapTiles © OpenStreetMap, auch im Regenradar-Widget"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Map data © OpenStreetMap"
+            "value" : "Map data © OpenMapTiles © OpenStreetMap, also in the rain radar widget"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harita verileri © OpenStreetMap"
+            "value" : "Harita verileri © OpenMapTiles © OpenStreetMap, yağmur radarı widget'ında da"
           }
         }
       }

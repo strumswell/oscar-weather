@@ -18,7 +18,7 @@ struct DataSourcesView: View {
         }
 
         SettingsExternalLink(destination: URL(string: "https://www.openstreetmap.org/copyright")!) {
-          Label("Kartendaten © OpenStreetMap", systemImage: "map.fill")
+          Label("Kartendaten © OpenMapTiles © OpenStreetMap, auch im Regenradar-Widget", systemImage: "map.fill")
             .labelStyle(.settingsIcon(.teal))
         }
 

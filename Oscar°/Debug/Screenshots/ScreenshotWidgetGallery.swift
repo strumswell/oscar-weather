@@ -31,14 +31,6 @@ struct ScreenshotWidgetGallery: View {
         homeReady && radar != nil && rainReady && stationReady && windReady && dailyReady
     }
 
-    private static var hasBasemap: Bool {
-        guard let record = WidgetBasemapStore.load(
-            size: WidgetBasemapStore.smallCompositeSize, style: MapBasemapStyle.fiord.rawValue
-        )?.record else { return false }
-        return (record.south...record.north).contains(center.latitude)
-            && (record.west...record.east).contains(center.longitude)
-    }
-
     var body: some View {
         ZStack {
             LinearGradient(
@@ -134,15 +126,11 @@ struct ScreenshotWidgetGallery: View {
         if let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) {
             try? FileManager.default.removeItem(at: group.appending(path: "WidgetCache"))
         }
-        WidgetBasemapStore.registerRequestedStyle(MapBasemapStyle.fiord.rawValue)
         let name = ScreenshotFixtures.leipzig.name
         let place = WidgetPlace(coordinates: Self.center, name: name)
         for _ in 0..<6 {
             if radar == nil {
-                await WidgetBasemapRenderer.refreshIfNeeded()
-                if Self.hasBasemap {
-                    radar = await RadarSnapshotRenderer.render(center: Self.center, size: WidgetBasemapStore.smallCompositeSize)
-                }
+                radar = await RadarSnapshotRenderer.render(center: Self.center, size: Self.small)
             }
             if !homeReady {
                 home = try? await HomeProvider().entries(for: place, family: .systemSmall).first

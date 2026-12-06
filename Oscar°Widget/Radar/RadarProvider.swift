@@ -50,22 +50,15 @@ struct RadarProvider: AppIntentTimelineProvider {
     private func buildEntries(
         configuration: RadarWidgetConfigIntent, family: WidgetFamily
     ) async -> [RadarEntry] {
-        let style = configuration.style.rawValue
         let place = await widgetPlace(for: configuration.city?.id)
-        if place.isFixed {
-            WidgetBasemapStore.registerFixedBasemap(style: style, at: place.coordinates)
-        } else {
-            WidgetBasemapStore.registerRequestedStyle(style)
-        }
-
         let options = RadarWidgetRenderOptions(
-            style: style,
+            style: configuration.style.rawValue,
             smoothing: configuration.smoothing,
             motionArrows: configuration.motionArrows,
-            stormCells: configuration.stormCells,
-            fixedPlace: place.isFixed
+            stormCells: configuration.stormCells
         )
-        let size = family == .systemLarge ? WidgetBasemapStore.largeCompositeSize : WidgetBasemapStore.smallCompositeSize
+        let size = family == .systemLarge
+            ? RadarSnapshotRenderer.largeCompositeSize : RadarSnapshotRenderer.smallCompositeSize
 
         async let mapRequest = mapSnapshot(place: place, size: size, options: options)
         let now = Date()

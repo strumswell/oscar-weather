@@ -168,6 +168,18 @@ extension APIClient {
     }
   }
 
+  func basemapTile(
+    version: String, style: String, z: Int, x: Int, y: Int, profile: ServerProfile = .standard
+  ) async throws -> Data {
+    let output = try await client(for: profile).getBasemapTile(
+      .init(path: .init(version: version, style: style, z: z, x: x, y: y)))
+    switch output {
+    case .ok(let ok):
+      return try await Data(collecting: ok.body.image_webp, upTo: 2 * 1024 * 1024)
+    case .undocumented(let status, _): throw URLError(status == 404 ? .fileDoesNotExist : .badServerResponse)
+    }
+  }
+
   func colormap(id: String, profile: ServerProfile = .standard) async throws -> Data {
     switch try await client(for: profile).getColormap(.init(path: .init(id: id))) {
     case .ok(let ok):

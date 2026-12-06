@@ -2,22 +2,8 @@
 //  RadarSnapshotRenderer.swift
 //  Oscar°WidgetExtension
 //
-//  CPU compositor for the radar widget. iOS denies GPU work to widget extensions
-//  on device ("Insufficient Permission to submit GPU work from background"), so
-//  MapLibre cannot render here — the APP prerenders the fiord basemap with
-//  MLNMapSnapshotter (WidgetBasemapRenderer) into the app group, and this type
-//  overlays live data with CoreGraphics only:
-//
-//    cached basemap PNG (+ its exact rendered coordinate rectangle)
-//      + oscar-server raster tiles of the frame closest to now
-//      + the app's motion arrows (from /motion JSON, precip-gated)
-//      + location marker
-//
-//  Layer pick per location: DWD → EUMETNET OPERA → NOAA MRMS radar by coverage,
-//  else the global ECMWF precip forecast. Everything is fetched before compositing,
-//  so the widget image is never half-loaded. Memory stays tiny (a handful of
-//  256 px tiles; the big value grids never enter this process — ImageIO peaks
-//  >100 MB on the OPERA lossless WebP, measured, vs the ~30 MB widget budget).
+//  CPU compositor for the radar widget: oscar-server basemap and radar tiles,
+//  motion arrows and the location marker, all fetched before drawing.
 //
 
 import CoreLocation
@@ -25,11 +11,10 @@ import Foundation
 import UIKit
 
 struct RadarWidgetRenderOptions {
-    var style: String = WidgetBasemapStore.defaultStyle
+    var style: String = RadarWidgetStyle.fiord.rawValue
     var smoothing = true
     var motionArrows = true
     var stormCells = false
-    var fixedPlace = false
 }
 
 @MainActor
@@ -39,8 +24,11 @@ enum RadarSnapshotRenderer {
         let frameDate: Date?
     }
 
-    static let mapSpanMeters = 65_000.0
     nonisolated static let compositeScale: CGFloat = 2
+    nonisolated static let smallCompositeSize = CGSize(width: 170, height: 170)
+    nonisolated static let largeCompositeSize = CGSize(width: 344, height: 360)
+    nonisolated private static let basemapVersion = "v1"
+    nonisolated private static let basemapCacheLimit = 25_000_000
     private static let radarOverlayAlpha: CGFloat = 0.7
 
     private static func fallbackBackground(style: String) -> UIColor {
@@ -57,10 +45,14 @@ enum RadarSnapshotRenderer {
         center: CLLocationCoordinate2D, size: CGSize,
         options: RadarWidgetRenderOptions = RadarWidgetRenderOptions()
     ) async -> Rendered? {
+        let zoom = size == largeCompositeSize ? 9 : 8
+        let frame = MercatorFrame(center: center, zoom: zoom, size: size)
+        async let basemapRequest = fetchBasemap(style: options.style, zoom: zoom, frame: frame)
+
         let region = RadarRegion.bestSource(latitude: center.latitude, longitude: center.longitude)
         let plan: RadarOverlayPlan
         if let region {
-            plan = await radarPlan(region: region, around: center, includeArrows: options.motionArrows)
+            plan = await radarPlan(region: region, frame: frame, includeArrows: options.motionArrows)
         } else {
             plan = await ecmwfPlan()
         }
@@ -68,14 +60,11 @@ enum RadarSnapshotRenderer {
 
         var cells: [WidgetStormCell] = []
         if options.stormCells, let region {
-            cells = await stormCells(region: region, around: center)
+            cells = await stormCells(region: region, cull: frame.bounds(scaledBy: 1.6))
         }
 
-        let basemap = loadBasemap(center: center, size: size, style: options.style, fixed: options.fixedPlace)
-
-        let bounds = basemap?.bounds ?? fittedBounds(around: center, spanMeters: mapSpanMeters, size: size)
-        let frame = MercatorFrame(bounds: bounds, size: size)
         let tiles = await fetchOverlayTiles(plan: plan, frame: frame)
+        let basemap = await basemapRequest
 
         var smoothed: UIImage?
         if options.smoothing, let colormapId = plan.colormapId,
@@ -86,9 +75,14 @@ enum RadarSnapshotRenderer {
         let format = UIGraphicsImageRendererFormat()
         format.scale = compositeScale
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
-            if let basemap {
-                basemap.image.draw(in: CGRect(origin: .zero, size: size))
-            } else {
+            let drewBasemap = basemap?.allSatisfy { tile in
+                autoreleasepool {
+                    guard let image = UIImage(data: tile.data) else { return false }
+                    image.draw(in: tile.rect)
+                    return true
+                }
+            } ?? false
+            if !drewBasemap {
                 fallbackBackground(style: options.style).setFill()
                 context.fill(CGRect(origin: .zero, size: size))
             }
@@ -111,20 +105,106 @@ enum RadarSnapshotRenderer {
 
     // MARK: - Basemap
 
-    private static func loadBasemap(
-        center: CLLocationCoordinate2D, size: CGSize, style: String, fixed: Bool
-    ) -> (image: UIImage, bounds: OscarRadarBounds)? {
-        guard let (record, image) = WidgetBasemapStore.load(
-            size: size, style: style, fixed: fixed ? center : nil) else { return nil }
-        let bounds = OscarRadarBounds(north: record.north, south: record.south, west: record.west, east: record.east)
-        guard bounds.contains(center) else { return nil }
-        return (image, bounds)
+    private struct BasemapTile {
+        let rect: CGRect
+        let data: Data
+        let downloaded: Bool
+    }
+
+    nonisolated private static func fetchBasemap(
+        style: String, zoom: Int, frame: MercatorFrame
+    ) async -> [BasemapTile]? {
+        guard frame.x1 > frame.x0, frame.y1 > frame.y0 else { return nil }
+        let n = pow(2, Double(zoom))
+        let x0 = Int(floor(frame.x0 * n)), x1 = Int(ceil(frame.x1 * n)) - 1
+        let y0 = Int(floor(frame.y0 * n)), y1 = Int(ceil(frame.y1 * n)) - 1
+        guard y0 >= 0, y1 < Int(n) else { return nil }
+        removeLegacyBasemaps()
+
+        let tiles = await withTaskGroup(of: BasemapTile?.self) { group in
+            for tx in x0...x1 {
+                for ty in y0...y1 {
+                    group.addTask {
+                        guard let (data, downloaded) = await basemapTile(style: style, z: zoom, x: (tx % Int(n) + Int(n)) % Int(n), y: ty) else { return nil }
+                        let origin = frame.point(forWorldX: Double(tx) / n, worldY: Double(ty) / n)
+                        let x = (origin.x * compositeScale).rounded() / compositeScale
+                        let y = (origin.y * compositeScale).rounded() / compositeScale
+                        return BasemapTile(rect: CGRect(x: x, y: y, width: 256, height: 256), data: data, downloaded: downloaded)
+                    }
+                }
+            }
+            var tiles: [BasemapTile?] = []
+            for await tile in group { tiles.append(tile) }
+            return tiles
+        }
+        if tiles.contains(where: { $0?.downloaded == true }) { trimBasemapCache() }
+        let loaded = tiles.compactMap { $0 }
+        return loaded.count == tiles.count ? loaded : nil
+    }
+
+    nonisolated private static var basemapDirectory: URL {
+        let caches = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier)?
+            .appending(path: "Library/Caches", directoryHint: .isDirectory) ?? .cachesDirectory
+        return caches.appending(path: "BasemapTiles", directoryHint: .isDirectory)
+    }
+
+    nonisolated private static func basemapTile(
+        style: String, z: Int, x: Int, y: Int
+    ) async -> (data: Data, downloaded: Bool)? {
+        let file = basemapDirectory.appending(path: "\(basemapVersion)/\(style)/\(z)/\(x)/\(y).webp")
+        let manager = FileManager.default
+        if let data = try? Data(contentsOf: file), UIImage(data: data) != nil {
+            try? manager.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path(percentEncoded: false))
+            return (data, false)
+        }
+        for _ in 0..<2 {
+            let data: Data
+            do {
+                data = try await APIClient.shared.basemapTile(
+                    version: basemapVersion, style: style, z: z, x: x, y: y, profile: .snapshot)
+            } catch let error as URLError where error.code == .fileDoesNotExist {
+                return nil
+            } catch {
+                continue
+            }
+            guard UIImage(data: data) != nil else { continue }
+            try? manager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+            return (data, true)
+        }
+        return nil
+    }
+
+    nonisolated private static func trimBasemapCache() {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
+        guard let enumerator = FileManager.default.enumerator(
+            at: basemapDirectory, includingPropertiesForKeys: Array(keys)) else { return }
+        var files: [(url: URL, date: Date, size: Int)] = []
+        for case let url as URL in enumerator {
+            guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            files.append((url, values.contentModificationDate ?? .distantPast, values.fileSize ?? 0))
+        }
+        var total = files.reduce(0) { $0 + $1.size }
+        for file in files.sorted(by: { $0.date < $1.date }) where total > basemapCacheLimit {
+            try? FileManager.default.removeItem(at: file.url)
+            total -= file.size
+        }
+    }
+
+    nonisolated private static func removeLegacyBasemaps() {
+        guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier)
+        else { return }
+        let legacy = group.appending(path: "WidgetBasemaps")
+        guard FileManager.default.fileExists(atPath: legacy.path(percentEncoded: false)) else { return }
+        try? FileManager.default.removeItem(at: legacy)
+        AppGroup.defaults.removeObject(forKey: "radarWidgetRequestedStyles")
+        AppGroup.defaults.removeObject(forKey: "radarWidgetFixedBasemaps")
     }
 
     // MARK: - Overlay plans
 
     private static func radarPlan(
-        region: RadarRegion, around center: CLLocationCoordinate2D, includeArrows: Bool = true
+        region: RadarRegion, frame mapFrame: MercatorFrame, includeArrows: Bool = true
     ) async -> RadarOverlayPlan {
         guard let response = try? await APIClient.shared.radarFrames(
                 region: region.pathComponent, profile: .snapshot),
@@ -144,14 +224,10 @@ enum RadarSnapshotRenderer {
                 region: region.pathComponent, profile: .snapshot),
            let motion = RadarMotionData(payload: motionResponse),
            let pair = motion.pairsByFrom[frame.key] {
-            let gate = await PrecipGate.load(
-                around: center, spanMeters: mapSpanMeters * 1.8,
-                region: region, frameKey: frame.key
-            )
+            let area = mapFrame.bounds(scaledBy: 1.8)
+            let gate = await PrecipGate.load(bounds: area, region: region, frameKey: frame.key)
             plan.arrows = arrowFeatures(
-                motion: motion, fieldIndex: pair.fieldIndex, bounds: bounds,
-                cull: boundingBox(around: center, spanMeters: mapSpanMeters * 1.8),
-                gate: gate
+                motion: motion, fieldIndex: pair.fieldIndex, bounds: bounds, cull: area, gate: gate
             )
         }
         return plan
@@ -199,7 +275,7 @@ enum RadarSnapshotRenderer {
 
         let x0 = Int(floor(frame.x0 * n)), x1 = Int(floor(frame.x1 * n))
         let y0 = Int(floor(frame.y0 * n)), y1 = Int(floor(frame.y1 * n))
-        guard x0 >= 0, y0 >= 0, (x1 - x0 + 1) * (y1 - y0 + 1) <= 16 else { return [] }
+        guard y0 >= 0, (x1 - x0 + 1) * (y1 - y0 + 1) <= 16 else { return [] }
 
         var requests: [(tx: Int, ty: Int)] = []
         for tx in x0...x1 {
@@ -211,16 +287,17 @@ enum RadarSnapshotRenderer {
         return await withTaskGroup(of: OverlayTile?.self) { group in
             for request in requests {
                 group.addTask {
+                    let wrappedX = (request.tx % Int(n) + Int(n)) % Int(n)
                     let data: Data?
                     switch source {
                     case .radar(let region, let key):
                         data = try? await APIClient.shared.radarTile(
-                            region: region.pathComponent, key: key, z: zoom, x: request.tx, y: request.ty,
+                            region: region.pathComponent, key: key, z: zoom, x: wrappedX, y: request.ty,
                             profile: .snapshot)
                     case .ecmwfModel(let key):
                         data = try? await APIClient.shared.modelTile(
                             model: "ecmwf", key: key, variable: "precipitation",
-                            z: zoom, x: request.tx, y: request.ty, profile: .snapshot)
+                            z: zoom, x: wrappedX, y: request.ty, profile: .snapshot)
                     }
                     guard let data, let image = UIImage(data: data) else { return nil }
                     let tx = request.tx

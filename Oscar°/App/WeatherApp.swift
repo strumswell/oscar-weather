@@ -208,7 +208,6 @@ struct WeatherApp: App {
                 hydrateFromCache()
                 await weather.refresh(location: location)
                 await NotificationSettingsManager.shared.configureOnLaunch()
-                await WidgetBasemapRenderer.refreshIfNeeded()
             }
             .task {
                 await TestFlightMembership.stampIfNeeded()

@@ -68,20 +68,17 @@ struct WidgetCityTests {
     }
 
     @Test
-    func fixedBasemapKeyRoundTripsAndRegistryKeepsTwelveNewest() throws {
-        let key = WidgetBasemapStore.fixedKey(style: "dark", at: CLLocationCoordinate2D(latitude: -33.86882, longitude: 151.20929))
-        #expect(key == "dark@-33.869,151.209")
-        let parsed = try #require(WidgetBasemapStore.parseFixedKey(key))
-        #expect(parsed.style == "dark")
-        #expect(WidgetBasemapStore.fixedKey(style: parsed.style, at: parsed.coordinate) == key)
-
-        let keys = (0..<12).map { "fiord@\($0).000,0.000" }
-        let moved = WidgetBasemapStore.movedToEnd(keys[3], in: keys)
-        #expect(moved.count == 12)
-        #expect(moved.last == keys[3])
-        let capped = WidgetBasemapStore.movedToEnd(key, in: keys)
-        #expect(capped.count == 12)
-        #expect(capped.first == keys[1])
-        #expect(capped.last == key)
+    func basemapFrameSnapsToDevicePixelsAroundPlace() {
+        let center = CLLocationCoordinate2D(latitude: 51.3397, longitude: 12.3731)
+        let size = RadarSnapshotRenderer.largeCompositeSize
+        let frame = RadarSnapshotRenderer.MercatorFrame(center: center, zoom: 9, size: size)
+        let world = 512 * pow(2, 9.0)
+        #expect(frame.x0 * world == (frame.x0 * world).rounded())
+        #expect(frame.y0 * world == (frame.y0 * world).rounded())
+        #expect((frame.x1 - frame.x0) * world == 688)
+        #expect((frame.y1 - frame.y0) * world == 720)
+        let point = frame.point(for: center)
+        #expect(abs(point.x - size.width / 2) <= 0.5)
+        #expect(abs(point.y - size.height / 2) <= 0.5)
     }
 }
