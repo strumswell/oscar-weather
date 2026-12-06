@@ -6,21 +6,15 @@ if [ ! -d "${CI_ARCHIVE_PATH:-}" ]; then
     exit 0
 fi
 
-# sentry-cli installs into the current directory (ci_scripts) on Xcode Cloud
-export INSTALL_DIR="$PWD"
-CLI="${CI_PRIMARY_REPOSITORY_PATH:?CI_PRIMARY_REPOSITORY_PATH is not set}/ci_scripts/sentry-cli"
+: "${SENTRY_AUTH_TOKEN:?SENTRY_AUTH_TOKEN is not set}"
+SENTRY_CLI_VERSION=3.8.3
+CLI="$PWD/sentry-cli"
 
 if [ ! -x "$CLI" ]; then
-    if command -v sentry-cli >/dev/null 2>&1; then
-        CLI="$(command -v sentry-cli)"
-    else
-        echo "Installing Sentry CLI"
-        curl -sL https://sentry.io/get-cli/ | bash
-    fi
+    echo "Installing Sentry CLI $SENTRY_CLI_VERSION"
+    curl -sfL "https://github.com/getsentry/sentry-cli/releases/download/$SENTRY_CLI_VERSION/sentry-cli-Darwin-universal" -o "$CLI"
+    chmod +x "$CLI"
 fi
-
-echo "Authenticate to Sentry"
-"$CLI" login --auth-token "${SENTRY_AUTH_TOKEN:?SENTRY_AUTH_TOKEN is not set}"
 
 echo "Uploading dSYM to Sentry"
 "$CLI" debug-files upload --include-sources -o 'philipp-bolte' -p 'oscar' "$CI_ARCHIVE_PATH"

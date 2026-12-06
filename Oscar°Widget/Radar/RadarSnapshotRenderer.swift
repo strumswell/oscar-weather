@@ -11,7 +11,7 @@ import Foundation
 import UIKit
 
 struct RadarWidgetRenderOptions {
-    var style: String = RadarWidgetStyle.fiord.rawValue
+    var style = "fiord"
     var smoothing = true
     var motionArrows = true
     var stormCells = false
