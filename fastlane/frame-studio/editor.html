@@ -544,7 +544,7 @@ async function styleTextBlock(el, selKey, caption) {
   // single-style fonts stay unsynthesized, exactly like CoreText in compose.
   const weight = resolveFor(selKey, "fontWeight", 0);
   el.style.fontVariationSettings = weight ? `"wght" ${weight}` : "";
-  el.style.fontFamily = await fontFamily(resolveFor(selKey, "font", "fonts/SeriouslyNostalgicFn-Regular.otf"));
+  el.style.fontFamily = await fontFamily(resolveFor(selKey, "font", "/System/Library/Fonts/SFNSRounded.ttf"));
 }
 
 /// Lays out one device instance (wrapper + rotor with shot/frame imgs).
@@ -1549,7 +1549,7 @@ function wireInspector(key, block, isExtra, isImage, isExtraDevice) {
     renderStage();
   });
   on("i_fontLocale", "onchange", (e) => {
-    if (e.target.checked) writeLocale("title", "font", resolveFor("title", "font", "fonts/SeriouslyNostalgicFn-Regular.otf"));
+    if (e.target.checked) writeLocale("title", "font", resolveFor("title", "font", "/System/Library/Fonts/SFNSRounded.ttf"));
     else if (state.layout.locales?.[cur.locale]?.title) {
       delete state.layout.locales[cur.locale].title.font;
       markDirty();

@@ -1,10 +1,4 @@
-//
-//  LocationsView.swift
-//  Oscar°
-//
-//  Location management 2.0: saved places as live-conditions cards, text
-//  search, a map point picker, and a forecast preview before adding.
-//
+// Saved places as live-conditions cards, search, map picker and preview before adding.
 
 import CoreLocation
 import SwiftUI
@@ -136,8 +130,6 @@ struct LocationsView: View {
         }
     }
 
-    // MARK: - List
-
     private var locationList: some View {
         List {
             if isSearching {
@@ -228,8 +220,6 @@ struct LocationsView: View {
         }
     }
 
-    // MARK: - Search
-
     private var searchResultRows: some View {
         ForEach(searchResult.results ?? [], id: \.id) { result in
             LocationSearchResultRow(result: result) {
@@ -256,8 +246,6 @@ struct LocationsView: View {
             }
         }
     }
-
-    // MARK: - Actions
 
     private var conditionCoordinates: [CLLocationCoordinate2D] {
         var coordinates: [CLLocationCoordinate2D] = []

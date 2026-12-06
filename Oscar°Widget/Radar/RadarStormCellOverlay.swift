@@ -3,8 +3,6 @@ import Foundation
 import UIKit
 
 extension RadarSnapshotRenderer {
-    // MARK: - Storm cells (server /radar/{region}/cells, SCIT tracks)
-
     struct WidgetStormCell {
         let center: CLLocationCoordinate2D
         let peakMmh: Double

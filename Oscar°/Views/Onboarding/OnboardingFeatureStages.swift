@@ -1,8 +1,3 @@
-//
-//  OnboardingFeatureStages.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingFeatureStage: View {
@@ -157,7 +152,7 @@ private struct EnsembleStage: View {
         ForEach(OnboardingTourPage.allCases, id: \.self) { page in
             OnboardingFeatureStage(page: page)
                 .frame(height: 420)
-                .background(OnboardingSceneView())
+                .background { OnboardingSceneView() }
                 .clipShape(.rect(cornerRadius: 28))
                 .padding()
         }

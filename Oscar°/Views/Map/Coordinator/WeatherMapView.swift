@@ -1,28 +1,4 @@
-//
-//  WeatherMapView.swift
-//  Oscar°
-//
-//  THE weather map (MapLibre Native). Replaces the former MapKit map entirely.
-//
-//  Radar renders INSIDE MapLibre's render loop as an `MLNCustomStyleLayer`: zero
-//  basemap skew by construction, below the place labels, r8 value-grid textures +
-//  palette LUT in the fragment shader. No RGBA frame images anywhere (an earlier
-//  MLNImageSource attempt re-uploaded a full RGBA frame per scrub step and got the
-//  app jetsam-killed while scrubbing OPERA).
-//
-//  Playback morphs between frames along the server's per-pair motion fields
-//  (`/radar/{region}/motion`, two-sided backward warp — the Dark Sky technique), so
-//  rain slides in its real direction instead of cross-dissolving. The layer picker's
-//  "Flüssige Bewegungen" toggle and the system Reduce Motion setting fall back to
-//  exact frames.
-//
-//  Other layers: radar motion arrows (client-side symbol layer), ICON-D2/ECMWF
-//  model grids, satellite clouds and wind particles (custom layers), city chips,
-//  storm cells, isobars, warning polygons, user location.
-//
-//  Basemap: OpenFreeMap (no API key). MapLibre's own attribution control is hidden;
-//  MapAttributionLabel carries the OpenFreeMap/OSM (ODbL) credit.
-//
+// The weather map on MapLibre Native, with radar and model grids as in-loop custom style layers.
 
 import CoreLocation
 import MapLibre
@@ -34,8 +10,6 @@ import UIKit
 
 let weatherMapLogger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "Oscar", category: "WeatherMap")
-
-// MARK: - Map view (representable)
 
 struct MapLayerOverride: Equatable {
     var radar: Bool
@@ -99,22 +73,13 @@ struct WeatherMapView: UIViewRepresentable {
         return override > 0 ? override : 7
     }
 
-    private static var initialCenterOverride: CLLocationCoordinate2D? {
-        guard let raw = UserDefaults.standard.string(forKey: "mapInitialCenter") else { return nil }
-        let parts = raw.trimmingCharacters(in: CharacterSet(charactersIn: "@ "))
-            .split(separator: ",")
-            .compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
-        guard parts.count == 2 else { return nil }
-        return CLLocationCoordinate2D(latitude: parts[0], longitude: parts[1])
-    }
-
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> MLNMapView {
         let mapView = MLNMapView(frame: .zero, styleURL: settingsService.mapBasemapStyle.styleURL)
         weatherMapLogger.info("map view created")
         mapView.delegate = context.coordinator
-        mapView.setCenter(Self.initialCenterOverride ?? coordinates,
+        mapView.setCenter(coordinates,
                           zoomLevel: startZoom ?? Self.initialZoom, animated: false)
         mapView.allowsTilting = false
         mapView.showsUserLocation = Self.locationAuthorized
@@ -164,8 +129,6 @@ struct WeatherMapView: UIViewRepresentable {
     static func dismantleUIView(_ mapView: MLNMapView, coordinator: Coordinator) {
         coordinator.tearDown()
     }
-
-    // MARK: Coordinator
 
     @MainActor
     final class Coordinator: NSObject, @preconcurrency MLNMapViewDelegate {
@@ -290,7 +253,7 @@ struct WeatherMapView: UIViewRepresentable {
             let target = parent.coordinates
             let moved = CLLocation(latitude: target.latitude, longitude: target.longitude)
                 .distance(from: CLLocation(latitude: centeredCoordinates.latitude, longitude: centeredCoordinates.longitude))
-            guard moved > 2_000, WeatherMapView.initialCenterOverride == nil, let mapView else { return }
+            guard moved > 2_000, let mapView else { return }
             centeredCoordinates = target
             mapView.setCenter(target, animated: false)
         }
@@ -344,7 +307,6 @@ struct WeatherMapView: UIViewRepresentable {
             modelPalette = nil
             lastModelFrameKey = nil
             lastModelBounds = nil
-            // Palette cache survives (id never changes); the layer handle must not.
             cloudsLayer?.purgeTextures()
             cloudsLayer = nil
             lastCloudsPairKey = nil
@@ -363,8 +325,6 @@ struct WeatherMapView: UIViewRepresentable {
             selectedCityMarkerIdentity = nil
             syncAll()
         }
-
-        // MARK: Interaction plumbing (pauses prefetch during gestures, like MapKit did)
 
         func mapView(_ mapView: MLNMapView, regionWillChangeAnimated animated: Bool) {
             interactionEndWorkItem?.cancel()
@@ -397,8 +357,6 @@ struct WeatherMapView: UIViewRepresentable {
             interactionEndWorkItem = workItem
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: workItem)
         }
-
-        // MARK: Sync (single entry point; reads register observation dependencies)
 
         func syncAll() {
             guard !isTornDown else { return }
@@ -529,8 +487,6 @@ struct WeatherMapView: UIViewRepresentable {
                 self.syncAll()
             }
         }
-
-        // MARK: Helpers
 
         func insertOverlayLayer(_ layer: MLNStyleLayer, in style: MLNStyle) {
             let dotLayerIDs = [UserLocationDot.haloLayerID, UserLocationDot.pulseLayerID, UserLocationDot.dotLayerID]

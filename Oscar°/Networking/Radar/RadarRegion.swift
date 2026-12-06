@@ -1,10 +1,4 @@
-//
-//  RadarRegion.swift
-//  Oscar°
-//
-//  Radar coverages the user can choose between (DWD / EUMETNET OPERA / NOAA MRMS /
-//  CWA / REDEMET / AEMET) and the geographic bounds an overlay spans.
-//
+// Selectable radar coverages and the bounds each overlay spans.
 
 import Foundation
 

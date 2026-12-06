@@ -1,12 +1,4 @@
-//
-//  AlertListView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 01.12.21.
-//
-//  The Wetter tab's warning sheet — same card UI as the map's polygon
-//  tap sheet (AlertInfoSheet).
-//
+// The Wetter tab's warning sheet, same card UI as the map's AlertInfoSheet.
 
 import SwiftUI
 

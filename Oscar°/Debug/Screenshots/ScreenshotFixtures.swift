@@ -56,8 +56,6 @@ enum ScreenshotFixtures {
         }
     }
 
-    // MARK: - Forecast (api.open-meteo.com)
-
     static func forecastJSON() -> [String: Any] {
         let calendar = Calendar.current
         let now = storyNow
@@ -264,14 +262,12 @@ enum ScreenshotFixtures {
                 "temperature": temperatureNow + temperatureShift,
                 "windspeed": byStory(rain: 32, sunny: 11, showers: 15),
                 "wind_direction_10m": 245,
-                "weathercode": weathercodeNow ?? byStory(rain: weathercode(0), sunny: weathercode(0), showers: 2),
+                "weathercode": (weathercodeNow ?? byStory(rain: weathercode(0), sunny: weathercode(0), showers: 2)) as Double,
                 "precipitation": precipitation(0),
                 "is_day": isDayNow,
             ],
         ]
     }
-
-    // MARK: - Air quality (air-quality-api.open-meteo.com)
 
     static func airQualityJSON() -> [String: Any] {
         let dayStart = storyDayStart
@@ -332,8 +328,6 @@ enum ScreenshotFixtures {
         ]
     }
 
-    // MARK: - Alerts (oscar-server /weather-alerts/point)
-
     static func alertsJSON() -> [String: Any] {
         if sunnyStory || showersStory { return ["alertCount": 0, "alerts": [] as [Any]] }
         let formatter = ISO8601DateFormatter()
@@ -369,8 +363,6 @@ enum ScreenshotFixtures {
         return ["alertCount": 1, "alerts": [alert]]
     }
 
-    // MARK: - Radar series (oscar-server /radar/series)
-
     static func precipSeriesJSON(for url: URL? = nil) -> [String: Any] {
         let formatter = ISO8601DateFormatter()
         #if os(watchOS)
@@ -381,7 +373,6 @@ enum ScreenshotFixtures {
         let peak: Double = ScreenshotMode.scene == .places
             ? (url.map { isNear($0, place: essen) } == true ? 3.4 : 0)
             : byStory(rain: 7.4, sunny: 0, showers: 0)
-        // -fixtureSeriesKind snow | sleet | rain previews the server's call for the echo.
         let kind = UserDefaults.standard.string(forKey: "fixtureSeriesKind")
         let series = stride(from: -30, through: 105, by: 5).map { minutes -> [String: Any] in
             let t = Double(minutes)
@@ -405,8 +396,6 @@ enum ScreenshotFixtures {
             "series": series,
         ]
     }
-
-    // MARK: - Stations (oscar-server /stations/nearby)
 
     static func stationsJSON() -> [String: Any] {
         let formatter = ISO8601DateFormatter()
@@ -457,8 +446,6 @@ enum ScreenshotFixtures {
         ]
     }
 
-    // MARK: - Climate archive (archive-api.open-meteo.com)
-
     static func archiveJSON(for url: URL) -> [String: Any] {
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func date(_ name: String, fallback: Date) -> Date {
@@ -497,8 +484,6 @@ enum ScreenshotFixtures {
             "daily_units": ["time": "iso8601", "temperature_2m_max": "°C"],
         ]
     }
-
-    // MARK: - Ensemble (ensemble-api.open-meteo.com)
 
     static func ensembleJSON() -> [String: Any] {
         let dayStart = storyDayStart
@@ -558,8 +543,6 @@ enum ScreenshotFixtures {
             "daily": daily,
         ]
     }
-
-    // MARK: - Places (Orte list, geocoder)
 
     struct Place {
         let name: String
@@ -671,8 +654,6 @@ enum ScreenshotFixtures {
             CLLocationCoordinate2D(latitude: $0, longitude: $1)
         }
     }
-
-    // MARK: - Member card
 
     #if !os(watchOS)
     static var stickerPlacements: [MemberCardStickerPlacement] {

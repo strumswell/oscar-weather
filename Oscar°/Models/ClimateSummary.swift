@@ -1,12 +1,4 @@
-//
-//  ClimateSummary.swift
-//  Oscar°
-//
-//  Glanceable climate context for "this calendar day" at a location, derived entirely from
-//  the historical daily-high series. The science (normal, anomaly, records) is computed and
-//  stored in °C so the warming-stripes color mapping stays perceptually consistent regardless
-//  of the user's unit; the views convert to the display unit only for the numbers they show.
-//
+// Climate context for this calendar day from the daily-high history, computed in °C.
 
 import Foundation
 
@@ -55,8 +47,6 @@ struct ClimateSummary: Sendable {
 
     var allStripes: [ClimateStripe] { pastStripes + [todayStripe] }
 }
-
-// MARK: - Reduction
 
 extension ClimateSummary {
     static func make(
@@ -201,8 +191,6 @@ extension ClimateSummary {
         )
     }
 }
-
-// MARK: - Display formatting
 
 extension ClimateSummary {
     func headlinePercent() -> Int {

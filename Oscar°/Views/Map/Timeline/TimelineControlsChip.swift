@@ -1,8 +1,6 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Unified timeline chip
-
 struct TimelineControlsChip: View {
     let state: any TimelinePlayerState
     let sourceLabel: String
@@ -72,8 +70,6 @@ struct TimelineControlsChip: View {
     private var loadingIsIdle: Bool {
         !state.isLoading && state.loadingFrameIndices.isEmpty && state.hasAnyLoadedFrame
     }
-
-    // MARK: Header
 
     private var header: some View {
         HStack(spacing: 12) {
@@ -151,8 +147,6 @@ struct TimelineControlsChip: View {
         !prefetchSettled && bufferFraction < 1
     }
 
-    // MARK: Status pill
-
     @ViewBuilder
     private var statusPill: some View {
         if isLive {
@@ -213,8 +207,6 @@ struct TimelineControlsChip: View {
         state.currentFrameIndex = index
     }
 
-    // MARK: Source badge
-
     @ViewBuilder
     private func sourceBadge(_ title: String) -> some View {
         if !title.isEmpty {
@@ -238,8 +230,6 @@ struct TimelineControlsChip: View {
         }
     }
 
-    // MARK: Error footer
-
     private func errorFooter(_ message: String) -> some View {
         HStack(spacing: 5) {
             Image(systemName: "exclamationmark.triangle.fill")
@@ -251,8 +241,6 @@ struct TimelineControlsChip: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // MARK: Selected frame
 
     private var selectedTimestamp: String? {
         let stamps = state.frameTimestamps

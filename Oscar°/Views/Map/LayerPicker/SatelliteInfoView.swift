@@ -1,10 +1,4 @@
-//
-//  SatelliteInfoView.swift
-//  Oscar°
-//
-//  Satellite-source explainer pushed from the layer picker's satellite section
-//  header — the sibling of RadarInfoView.
-//
+// Satellite-source explainer pushed from the layer picker.
 
 import SwiftUI
 

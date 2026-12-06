@@ -25,14 +25,14 @@ struct ForecastDisplayModeOption: View {
       }
       .padding(10)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .background(
+      .background {
         RoundedRectangle(cornerRadius: 8)
           .fill(Color(uiColor: .secondarySystemGroupedBackground))
-      )
-      .overlay(
+      }
+      .overlay {
         RoundedRectangle(cornerRadius: 8)
           .stroke(isSelected ? Color.accentColor : Color.secondary.opacity(0.18), lineWidth: isSelected ? 1.5 : 1)
-      )
+      }
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(isSelected ? .isSelected : [])

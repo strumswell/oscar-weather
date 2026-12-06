@@ -1,8 +1,3 @@
-//
-//  SettingsIconLabelStyle.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct SettingsIconLabelStyle: LabelStyle {

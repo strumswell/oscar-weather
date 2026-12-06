@@ -1,10 +1,3 @@
-//
-//  AppIconCatalog.swift
-//  Oscar°
-//
-//  Created by Codex on 09.05.26.
-//
-
 import Foundation
 
 struct AppIconOption: Identifiable, Equatable {

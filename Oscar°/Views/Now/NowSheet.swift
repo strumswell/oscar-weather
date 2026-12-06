@@ -20,9 +20,9 @@ enum NowSheet: Identifiable {
         case .environment(let section):
             "environment-\(section.rawValue)"
         case .climate:
-            "climate"  // single instance; the summary payload doesn't affect identity
+            "climate"
         case .stations:
-            "stations"  // the chips switch stations inside one sheet
+            "stations"
         case .alerts:
             "alerts"
         case .settings:

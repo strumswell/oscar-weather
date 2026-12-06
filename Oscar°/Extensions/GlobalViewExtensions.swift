@@ -1,10 +1,3 @@
-//
-//  GlobalViewExtensions.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 04.01.24.
-//
-
 import CoreLocation
 import Foundation
 import SwiftUI

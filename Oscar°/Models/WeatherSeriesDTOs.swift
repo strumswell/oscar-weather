@@ -1,8 +1,6 @@
 import CoreLocation
 import Foundation
 
-// MARK: - Radar precipitation series (oscar-server `/radar/series`)
-
 struct PrecipSeriesResponse: Codable, Equatable {
     let source: String
     let unit: String
@@ -23,9 +21,8 @@ struct PrecipSeriesResponse: Codable, Equatable {
 
 struct PrecipPoint: Codable, Equatable {
     let timestamp: Date
-    let precipitation: Double  // mm/h
+    let precipitation: Double
     let isForecast: Bool
-    /// "rain" | "sleet" | "snow": what would fall here at this time, dry samples included.
     let kind: String?
 
     enum CodingKeys: String, CodingKey {
@@ -86,8 +83,6 @@ enum PrecipSeriesDate {
         fractional.string(from: date)
     }
 }
-
-// MARK: - Satellite cloud series (oscar-server `/clouds/meteosat/series`)
 
 struct CloudSeriesResponse: Codable, Equatable {
     let source: String

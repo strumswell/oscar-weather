@@ -1,11 +1,4 @@
-//
-//  AtmosphereDebugPanel.swift
-//  Oscar°
-//
-//  Floating control panel shown in debug mode (10 taps on the head view).
-//  Drives AtmosphereDebugState so the weather simulation can be scrubbed
-//  through times of day, conditions, and intensities while tweaking visuals.
-//
+// Floating debug panel (10 taps on the head view) that drives AtmosphereDebugState.
 
 import SwiftUI
 
@@ -103,8 +96,6 @@ struct AtmosphereDebugPanel: View {
         .onChange(of: cat.mood) { cat.revision += 1 }
     }
 
-    /// Current (real, not overridden) moon phase plus the next moonrise/moonset for the
-    /// active location — handy for sanity-checking the rendered moon against an almanac.
     private var moonInfoSection: some View {
         let phase = MoonPhase.phaseFraction(for: moonReferenceDate)
         return VStack(alignment: .leading, spacing: 2) {

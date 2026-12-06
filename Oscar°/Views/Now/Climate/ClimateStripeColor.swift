@@ -1,9 +1,3 @@
-//
-//  ClimateStripeColor.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 04.07.26.
-//
 import SwiftUI
 
 enum ClimateStripeColor {

@@ -43,8 +43,6 @@ extension APIClient {
   }
 }
 
-// MARK: - Wire payload → domain mapping
-
 extension PrecipSeriesResponse {
   init(payload: Components.Schemas.PrecipSeriesResponse) throws {
     self.init(

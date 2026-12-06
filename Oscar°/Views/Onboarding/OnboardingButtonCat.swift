@@ -1,8 +1,3 @@
-//
-//  OnboardingButtonCat.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct ButtonCatModifier: ViewModifier {

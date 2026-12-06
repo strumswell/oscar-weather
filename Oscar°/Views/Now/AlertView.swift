@@ -1,10 +1,3 @@
-//
-//  AlertView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 21.02.22.
-//
-
 import SwiftUI
 
 struct AlertView: View {

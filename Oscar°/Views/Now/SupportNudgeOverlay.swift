@@ -1,10 +1,6 @@
 import CoreMotion
 import SwiftUI
 
-/// Oscar drops in on a rope, peeks in from the trailing edge or surfaces
-/// from below the screen and asks for support; a tap opens the support
-/// sheet. Leaving without a purchase, by "Nicht jetzt", by ignoring it or by
-/// switching away, counts as a dismissal and pushes the next ask back.
 struct SupportNudgeOverlay: View {
     let isEnabled: Bool
 
@@ -18,29 +14,19 @@ struct SupportNudgeOverlay: View {
     @State private var isTalking = false
     @State private var isAsking = false
     @State private var isTrial = false
-    /// Bumped after every exit so the rules run again; with `-supportNudge`
-    /// that brings the next cat.
     @State private var round = 0
 
     private static let delay = Duration.seconds(7)
     private static let patience = Duration.seconds(15)
 
-    /// The rappelling cat's head: beside the place name, or below the top
-    /// bars where they reach further down. The rope swings from the screen top.
     private static let rappelMinTop = 90.0
     private static let rappelGap = 28.0
-    /// The rope's leading edge inside `nudge_rappel`, in points.
     private static let ropeX = 83.2
     private static let ropeWidth = 5.0
     private static let rappelSize = CGSize(width: 111.7, height: 142)
-    /// The peek image ends in a straight cut at 989 of its 1055 px width;
-    /// that cut sits far enough past the screen edge that the entrance
-    /// spring's overshoot never pulls it on screen.
     private static let peekHeight = 180.0
     private static let peekOverhang = peekHeight * 1055 / 1432 * (1055 - 989) / 1055 + 16
     private static let diverHeight = 160.0
-    /// Behind a bottom tab bar the glass covers the diver's fade; without
-    /// one (iPad, Mac) it rises from the screen edge.
     private static let diverBarLift = 40.0
     private static let diverSink = 8.0
     private static let bottomBarMinInset = 50.0
@@ -82,7 +68,6 @@ struct SupportNudgeOverlay: View {
     private func run() async {
         guard canShow else { return }
         if isAsking {
-            // Back from the sheet: bought something or said not now.
             isAsking = false
             leave(dismissed: !SupporterStore.shared.isSupporter)
             return
@@ -94,7 +79,6 @@ struct SupportNudgeOverlay: View {
         }
         presentation.requestedNudge = nil
         isTrial = requested != nil
-        // Forced runs record no dismissals, so they cycle by round.
         pose = requested ?? (isForced ? SupportNudge.Pose.allCases[round % 3] : SupportNudge.pose)
         guard (try? await Task.sleep(for: Self.patience)) != nil else { return }
         leave(dismissed: true)
@@ -115,7 +99,6 @@ struct SupportNudgeOverlay: View {
 
     private func leave(dismissed: Bool) {
         guard pose != nil else { return }
-        // Already on its way out, or not in yet.
         guard isOut else {
             pose = nil
             return
@@ -140,7 +123,6 @@ struct SupportNudgeOverlay: View {
         Button(action: ask) {
             HStack(alignment: .top, spacing: 2) {
                 SupportNudgeBubble()
-                    // Lines the bubble up with the cat's face.
                     .padding(.top, pose == .rappel ? 50 : 40)
                     .scaleEffect(isTalking ? 1 : 0.4, anchor: .trailing)
                     .opacity(isTalking ? 1 : 0)
@@ -164,7 +146,6 @@ struct SupportNudgeOverlay: View {
         let phases = reduceMotion ? [0.0] : [-1.0, 1.0]
         switch pose {
         case .rappel:
-            // Swings from the rope's top end at the screen edge.
             let pivot = UnitPoint(
                 x: (Self.ropeX + Self.ropeWidth / 2) / Self.rappelSize.width,
                 y: -rappelTop / Self.rappelSize.height
@@ -185,7 +166,6 @@ struct SupportNudgeOverlay: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: Self.peekHeight)
-                // Leans back towards the edge only, so the cut never shows.
                 .phaseAnimator(phases) { content, phase in
                     content.offset(x: (phase + 1) * 4)
                 } animation: { _ in .easeInOut(duration: 1.4) }
@@ -221,7 +201,6 @@ struct SupportNudgeOverlay: View {
         switch pose {
         case .rappel: 8
         case .peek: -Self.peekOverhang
-        // Inside the floating tab bar's width, so the glass covers the fade.
         case .diver: 72
         }
     }
@@ -235,7 +214,6 @@ struct SupportNudgeOverlay: View {
     }
 }
 
-/// Leans the rope a little towards real down when the device tilts.
 private struct GravityTilt: ViewModifier {
     let anchor: UnitPoint
     let isActive: Bool
@@ -314,7 +292,6 @@ extension CMAcceleration {
     }
 }
 
-/// Solid plate over the animated sky, inked like the cat's outlines.
 private struct SupportNudgeBubble: View {
     private static let ink = Color(red: 0.11, green: 0.13, blue: 0.2)
 
@@ -336,7 +313,6 @@ private struct SupportNudgeBubble: View {
     }
 }
 
-/// Rounded plate with a tail on the trailing side, pointing at the cat.
 private struct BubbleShape: Shape {
     static let tail = 10.0
 

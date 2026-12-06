@@ -1,8 +1,3 @@
-//
-//  RainRadarActivityAttributes.swift
-//  Oscar°
-//
-
 import ActivityKit
 import Foundation
 
@@ -32,7 +27,6 @@ struct RainRadarActivityAttributes: ActivityAttributes {
         let observedAt: Int
         let timeline: [Bucket]
         let dismissAt: Int?
-        /// "sleet" or "snow"; absent for rain and from older servers.
         var precipKind: String? = nil
     }
 

@@ -1,12 +1,4 @@
-//
-//  MapChip.swift
-//  Oscar°
-//
-//  Capsule chip artwork shared by the map screens: the saved-city conditions
-//  chips (picker map annotations + weather map symbol layer) and the value
-//  chips of the model temperature/wind layers. One chrome, drawn once here,
-//  so every chip family stays visually identical.
-//
+// Capsule chip artwork shared by the city chips and the model value chips.
 
 import UIKit
 

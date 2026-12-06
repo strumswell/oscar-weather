@@ -1,11 +1,4 @@
-//
-//  SupporterStore.swift
-//  Oscar°
-//
-//  "Paid and not refunded" flag that unlocks cosmetics. StoreKit's transaction history
-//  is the cross-device source of truth (per Apple ID); the flag is cached
-//  locally so cosmetics unlock offline and before the first history fetch.
-//
+// Paid-and-not-refunded flag from StoreKit history, cached locally for offline unlocks.
 
 import Foundation
 import Observation

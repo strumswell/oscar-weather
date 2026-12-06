@@ -1,8 +1,3 @@
-//
-//  ForecastSettingsView.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct ForecastSettingsView: View {

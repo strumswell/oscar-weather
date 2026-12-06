@@ -1,8 +1,3 @@
-//
-//  CrashReporting.swift
-//  Oscar°
-//
-
 import Foundation
 import Sentry
 
@@ -37,13 +32,11 @@ enum CrashReporting {
             options.attachScreenshot = true
             options.attachViewHierarchy = true
             options.enableMetricKit = true
-            options.enableTimeToFullDisplayTracing = true
             options.swiftAsyncStacktraces = true
 
             options.beforeBreadcrumb = { crumb in
-                crumb.data = crumb.data?.mapValues { value -> Any in
-                    guard let text = value as? String else { return value }
-                    return scrubbed(text)
+                for case let (key, text as String) in crumb.data ?? [:] {
+                    crumb.setData(value: scrubbed(text), key: key)
                 }
                 return crumb
             }

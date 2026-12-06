@@ -1,10 +1,3 @@
-//
-//  HomeProvider.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 03.06.23.
-//
-
 import Foundation
 import CoreLocation
 import SwiftUI

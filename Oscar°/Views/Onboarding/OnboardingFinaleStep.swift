@@ -1,8 +1,3 @@
-//
-//  OnboardingFinaleStep.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingFinaleStep: View {

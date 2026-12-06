@@ -1,10 +1,4 @@
-//
-//  MapPreview.swift
-//  Oscar°
-//
-//  The forecast stage's map on wide windows: the layer Karten last showed,
-//  at the current frame, without controls. A tap opens Karten.
-//
+// The forecast stage's control-free map on wide windows; a tap opens Karten.
 
 import SwiftUI
 

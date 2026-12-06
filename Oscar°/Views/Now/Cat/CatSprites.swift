@@ -1,8 +1,3 @@
-//
-//  CatSprites.swift
-//  Oscar°
-//
-
 import CoreMotion
 import SwiftUI
 

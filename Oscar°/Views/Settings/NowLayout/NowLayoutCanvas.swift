@@ -28,8 +28,6 @@ struct NowLayoutCanvas: View {
         .overlay { ghost }
     }
 
-    // MARK: Frames
-
     private var frameStack: some View {
         GeometryReader { geometry in
             let fit = fittingScale(in: geometry.size)
@@ -196,8 +194,6 @@ struct NowLayoutCanvas: View {
             .shadow(radius: 6)
     }
 
-    // MARK: Dock
-
     private var dockedSections: [NowSection] {
         NowSection.allCases.filter { section in
             frames.contains { section.renders(wide: $0.isWide) && arrangement(for: $0).hidden.contains(section) }
@@ -247,8 +243,6 @@ struct NowLayoutCanvas: View {
                 .allowsHitTesting(false)
         }
     }
-
-    // MARK: Dragging
 
     private func dragGesture(for section: NowSection, from frameIndex: Int?) -> some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .named(Self.space))
@@ -326,8 +320,6 @@ struct NowLayoutCanvas: View {
         arrangement.hidden.insert(section)
         settingsService.setArrangement(arrangement, for: frame.form)
     }
-
-    // MARK: VoiceOver
 
     @ViewBuilder
     private func blockActions(_ section: NowSection, in column: ColumnID) -> some View {

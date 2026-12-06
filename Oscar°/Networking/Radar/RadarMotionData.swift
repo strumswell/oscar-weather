@@ -1,14 +1,6 @@
-//
-//  RadarMotionData.swift
-//  Oscar°
-//
-//  Decoded /radar/{region}/motion payload: per-pair flow fields for the
-//  morph rendering and the motion arrows.
-//
+// Decoded /radar/{region}/motion flow fields for morphing and motion arrows.
 
 import Foundation
-
-// MARK: - Motion fields (/radar/{region}/motion)
 
 struct RadarMotionData: Sendable {
     struct Pair: Sendable {

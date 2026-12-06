@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct StormView: View {
-    let type: Storm.Contents
     let direction: Angle
     let strength: Int
     let pacing: SimulationPacing
@@ -46,7 +45,6 @@ struct StormView: View {
         pacing: SimulationPacing = .active,
         speedMultiplier: Double = 1
     ) {
-        self.type = type
         self.direction = direction
         self.strength = strength
         self.pacing = pacing

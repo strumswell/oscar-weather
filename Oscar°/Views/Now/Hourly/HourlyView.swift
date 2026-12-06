@@ -1,10 +1,3 @@
-//
-//  HourlyView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 24.10.20.
-//
-
 import SwiftUI
 
 struct HourlyView: View {

@@ -1,8 +1,3 @@
-//
-//  WatchRainView.swift
-//  Oscar°Watch Watch App
-//
-
 import SwiftUI
 
 struct WatchRainView: View {

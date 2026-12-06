@@ -1,9 +1,4 @@
-//
-//  RadarInfoView.swift
-//  Oscar°
-//
-//  Radar-source explainer pushed from the layer picker's radar section header.
-//
+// Radar-source explainer pushed from the layer picker.
 
 import SwiftUI
 

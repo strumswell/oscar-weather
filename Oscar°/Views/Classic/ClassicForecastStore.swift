@@ -1,13 +1,4 @@
-//
-//  ClassicForecastStore.swift
-//  Oscar°
-//
-//  Forecasts for every place the classic (iOS 6) theme pages through. The
-//  modern app keeps one live `Weather` for the selected place; the classic
-//  deck shows all places at once, so it fetches one forecast per place
-//  through the same generated client (units, model preference and URL cache
-//  come along for free).
-//
+// One forecast per place for the classic (iOS 6) theme's card deck.
 
 import CoreLocation
 import Foundation

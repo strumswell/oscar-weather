@@ -53,7 +53,7 @@ build_for_testing() {
     -scheme "Oscar°Screenshots" \
     -derivedDataPath ./fastlane/derived_data \
     -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=$IOS_VERSION" \
-    -quiet
+    -skipPackagePluginValidation -skipMacroValidation -quiet
 }
 
 # The Live Activity consent ("Live-Aktivitäten von Oscar° erlauben?") is

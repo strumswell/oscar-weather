@@ -8,8 +8,7 @@
 //   fastlane/frame-studio/.build/compose [--scene 01_now_rain] [--locale de-DE] [--out preview.png]
 //
 // Style cascade per key: block > locales[loc] > scenes[scene] > defaults. The
-// locale level beats the scene level so tr's Georgia Bold override survives
-// per-scene styling (SeriouslyNostalgic has no Turkish glyphs).
+// locale level beats the scene level.
 //
 // iPad captures use layout.ipad instead: same shape, own canvas and scenes,
 // device frame "none" draws the bare screenshot with rounded corners.
@@ -254,7 +253,7 @@ func drawText(_ text: String, style: Style) {
     default: paragraph.alignment = .center
     }
     var attributes: [NSAttributedString.Key: Any] = [
-        .font: font(path: style.string("font", "fonts/SeriouslyNostalgicFn-Regular.otf"),
+        .font: font(path: style.string("font", "/System/Library/Fonts/SFNSRounded.ttf"),
                     size: style.number("size", 110),
                     weight: style.number("fontWeight", 0)),
         .foregroundColor: color(hex: style.string("color", "#FFFFFF")),

@@ -1,9 +1,4 @@
-//
-//  AttributionViews.swift
-//  Oscar°
-//
-//  Shared building blocks for the source credits shown across the app.
-//
+// Shared building blocks for the source credits shown across the app.
 
 import SwiftUI
 

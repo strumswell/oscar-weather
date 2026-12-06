@@ -1,11 +1,4 @@
-//
-//  ClassicSearchView.swift
-//  Oscar°
-//
-//  The iOS 6 "add city" screen: a dark gradient bar with a white search
-//  field next to "Abbrechen", and bold result rows on white. Picking a row
-//  saves the city and closes the screen.
-//
+// The iOS 6 "add city" screen.
 
 import SwiftUI
 
@@ -50,12 +43,12 @@ struct ClassicSearchView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 34)
-                        .background(classicBarButton(top: Color(white: 0.4), bottom: Color(white: 0.15)))
+                        .background { classicBarButton(top: Color(white: 0.4), bottom: Color(white: 0.15)) }
                 }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 12)
-            .background(classicBarGradient().ignoresSafeArea(edges: .top))
+            .background { classicBarGradient().ignoresSafeArea(edges: .top) }
 
             List(results, id: \.id) { result in
                 Button {

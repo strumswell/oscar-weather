@@ -32,7 +32,8 @@ if [ ! -d "$APP" ]; then
   echo "Watch app not built yet — building the screenshot scheme…"
   xcodebuild build-for-testing -scheme "Oscar°Screenshots" -project "./Oscar°.xcodeproj" \
     -derivedDataPath ./fastlane/derived_data \
-    -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.5" -quiet
+    -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=27.0" \
+    -skipPackagePluginValidation -skipMacroValidation -quiet
 fi
 
 # Newest installed watchOS runtime (simctl lists its sections in ascending

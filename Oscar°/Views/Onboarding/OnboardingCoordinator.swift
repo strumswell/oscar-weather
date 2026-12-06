@@ -1,8 +1,3 @@
-//
-//  OnboardingCoordinator.swift
-//  Oscar°
-//
-
 import Foundation
 import Observation
 

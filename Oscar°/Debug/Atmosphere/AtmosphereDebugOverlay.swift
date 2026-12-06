@@ -1,10 +1,4 @@
-//
-//  AtmosphereDebugOverlay.swift
-//  Oscar°
-//
-//  Read-only stats overlay shown in debug mode, reflecting whichever
-//  snapshot (live or overridden) the simulation is currently rendering.
-//
+// Read-only stats overlay for the snapshot the simulation is rendering.
 
 import SwiftUI
 

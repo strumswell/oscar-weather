@@ -1,10 +1,3 @@
-//
-//  PersistenceController.swift
-//  PersistenceController
-//
-//  Created by Philipp Bolte on 16.08.21.
-//
-
 import CoreData
 import OSLog
 
@@ -95,7 +88,7 @@ struct PersistenceController {
             return true
         case NSSQLiteError:
             let sqliteCode = (error.userInfo[NSSQLiteErrorDomain] as? Int) ?? 0
-            return sqliteCode == 11 || sqliteCode == 26 // SQLITE_CORRUPT, SQLITE_NOTADB
+            return sqliteCode == 11 || sqliteCode == 26
         default:
             return false
         }

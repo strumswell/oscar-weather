@@ -1,9 +1,4 @@
-//
-//  MapLayers.swift
-//  Oscar°
-//
-//  The weather layers one map shows and how they load.
-//
+// The weather layers one map shows and how they load.
 
 import CoreLocation
 import Foundation
@@ -36,13 +31,6 @@ final class MapLayers {
     }
 
     func pickRadarSource(for coordinates: CLLocationCoordinate2D) {
-        if let raw = UserDefaults.standard.string(forKey: "radarRegionLock"),
-           let region = RadarRegion(rawValue: raw) {
-            settings.activeTileLayer = nil
-            settings.oscarRadarRegion = region
-            settings.oscarRadarLayer = true
-            return
-        }
         settings.autoSelectRadarSource(latitude: coordinates.latitude, longitude: coordinates.longitude)
     }
 

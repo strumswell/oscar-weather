@@ -1,10 +1,4 @@
-//
-//  MapValueBubbles.swift
-//  Oscar°
-//
-//  City value bubbles for the model temperature/wind layers: curated city list,
-//  grid sampling, and unit formatting. The chip artwork lives in MapChip.
-//
+// City value bubbles for the model temperature/wind layers.
 
 import UIKit
 

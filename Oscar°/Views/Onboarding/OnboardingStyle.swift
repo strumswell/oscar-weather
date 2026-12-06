@@ -1,8 +1,3 @@
-//
-//  OnboardingStyle.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 enum OnboardingMetrics {

@@ -25,7 +25,7 @@ struct SupportProductTiles: View {
                 }
             }
             if shuffle != nil {
-                Text("Dreh so oft du willst, bis dir der Inhalt deines Care-Pakets an mich gefällt.")
+                Text("Dreh, so oft du willst, bis dir der Inhalt deines Care-Pakets an mich gefällt.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

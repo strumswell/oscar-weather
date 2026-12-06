@@ -1,8 +1,3 @@
-//
-//  OnboardingExtrasStage.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingExtrasStage: View {

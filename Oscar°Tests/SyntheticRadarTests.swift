@@ -27,8 +27,6 @@ struct SyntheticRadarTests {
 
     @Test
     func snowGateUsesColdestGroundInView() {
-        // 4×2 cells over 0…40°E: sea-level byte 100 (= 6 °C with scale 0.1, offset −4) everywhere,
-        // one 1000 m cell (byte 50 × 20 m) at the north-east corner cools to 6 − 6.5 = −0.5 °C.
         let field = RadarGridPayload(indices: [UInt8](repeating: 100, count: 8), width: 4, height: 2)
         var ground = [UInt8](repeating: 0, count: 8)
         ground[3] = 50

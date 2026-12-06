@@ -1,15 +1,8 @@
-//
-//  RainView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 24.10.20.
-//
 import SwiftUI
 import Charts
 
 struct RainView: View {
     @Environment(Weather.self) private var weather: Weather
-    @Environment(Location.self) private var location: Location
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var openRadarMap: () -> Void = {}
 
@@ -69,12 +62,10 @@ struct RainView: View {
     }
 }
 
-// MARK: - Reusable precipitation chart
-
 struct PrecipChartPoint: Identifiable {
     var id: Date { date }
     let date: Date
-    let value: Double  // mm/h
+    let value: Double
 }
 
 struct PrecipitationSeriesChart: View {

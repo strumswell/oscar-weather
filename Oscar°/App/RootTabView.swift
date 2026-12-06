@@ -1,15 +1,4 @@
-//
-//  RootTabView.swift
-//  Oscar°
-//
-//  App root: Orte / Wetter / Karten tabs. Orte is a plain tab, not the
-//  system search role — the separated search pill is a button affordance
-//  (instant keyboard + round trip), wrong for a dwell space like the
-//  locations list; its search field lives inside the list instead.
-//  Einstellungen is no tab — it opens as a sheet from the bottom of the
-//  forecast scroll. Also owns the app-wide refresh triggers and the sheet
-//  presentation shared by all tabs.
-//
+// App root: Orte / Wetter / Karten tabs, app-wide refresh triggers and the shared sheets.
 
 import SwiftUI
 import WidgetKit

@@ -1,8 +1,3 @@
-//
-//  DebugPermissionControls.swift
-//  Oscar°
-//
-
 import CoreLocation
 import SwiftUI
 import UIKit

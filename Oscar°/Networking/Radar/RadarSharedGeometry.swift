@@ -1,21 +1,11 @@
-//
-//  RadarSharedGeometry.swift
-//  Oscar°
-//
-//  Web-Mercator math and motion-arrow geometry shared by the app's map layers
-//  and the widget's CPU compositor (compiled into both targets).
-//
+// Web-Mercator and motion-arrow geometry shared by the map layers and the widget compositor.
 
 import CoreLocation
 import Foundation
 import UIKit
 
-// MARK: - Web Mercator
-
 enum WebMercator {
     static let maxLatitude = 85.05112878
-
-    // MARK: Unit square [0,1]² (+y = south)
 
     static func unitX(longitude: Double) -> Double {
         (longitude + 180) / 360
@@ -33,8 +23,6 @@ enum WebMercator {
         latitude(fromProjectedY: .pi * (1 - 2 * y))
     }
 
-    // MARK: Raw projected y in radians (+y = north)
-
     static func projectedY(latitude: Double) -> Double {
         log(tan(.pi / 4 + latitude * .pi / 360))
     }
@@ -42,8 +30,6 @@ enum WebMercator {
     static func latitude(fromProjectedY y: Double) -> Double {
         (2 * atan(exp(y)) - .pi / 2) * 180 / .pi
     }
-
-    // MARK: Tile indices
 
     static func tileX(longitude: Double, zoom: Int) -> Int {
         Int(floor(unitX(longitude: longitude) * pow(2, Double(zoom))))
@@ -53,8 +39,6 @@ enum WebMercator {
         Int(floor(unitY(latitude: latitude) * pow(2, Double(zoom))))
     }
 }
-
-// MARK: - Motion-arrow geometry
 
 enum RadarArrowGeometry {
     struct Cell {

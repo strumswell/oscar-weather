@@ -1,10 +1,4 @@
-//
-//  UserLocationDot.swift
-//  Oscar°
-//
-//  iOS-style user-location dot, rendered as STYLE layers instead of the stock
-//  annotation view.
-//
+// iOS-style user-location dot drawn as style layers.
 
 import CoreLocation
 import MapLibre

@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: City value bubbles (model temperature + wind layers)
-
 extension WeatherMapView.Coordinator {
     private static let bubbleSourceID = "oscar-value-bubbles"
     private static let bubbleRankMinZooms: [Float] = [2.5, 4.5, 6.0]

@@ -21,7 +21,8 @@
       "y": 731
     },
     "title": {
-      "font": "fonts/SeriouslyNostalgicFn-Regular.otf",
+      "font": "/System/Library/Fonts/SFNSRounded.ttf",
+      "fontWeight": 500,
       "size": 150,
       "color": "#E8E7FF",
       "align": "center",
@@ -32,13 +33,7 @@
       "letterSpacing": 0
     }
   },
-  "locales": {
-    "tr": {
-      "title": {
-        "font": "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
-      }
-    }
-  },
+  "locales": {},
   "scenes": {
     "01_now_rain": {
       "extraTexts": [
@@ -522,7 +517,8 @@
         "shadowY": 24
       },
       "title": {
-        "font": "fonts/SeriouslyNostalgicFn-Regular.otf",
+        "font": "/System/Library/Fonts/SFNSRounded.ttf",
+        "fontWeight": 500,
         "size": 130,
         "color": "#E8E7FF",
         "align": "center",
@@ -533,13 +529,7 @@
         "letterSpacing": 0
       }
     },
-    "locales": {
-      "tr": {
-        "title": {
-          "font": "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
-        }
-      }
-    },
+    "locales": {},
     "scenes": {
       "08_now_clear": {
         "hidden": true

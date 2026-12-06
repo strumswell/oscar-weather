@@ -1,9 +1,3 @@
-//
-//  NowView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 22.09.20.
-
 import SwiftUI
 
 #Preview {

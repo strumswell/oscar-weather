@@ -1,8 +1,3 @@
-//
-//  OnboardingQuestionStep.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingQuestionStep<Footer: View>: View {

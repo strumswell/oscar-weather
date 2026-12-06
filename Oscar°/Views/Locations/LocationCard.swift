@@ -1,10 +1,4 @@
-//
-//  LocationCard.swift
-//  Oscar°
-//
-//  A saved location as a card: a static miniature of the weather simulation
-//  showing the place's current sky, with name, label emoji, and temperature.
-//
+// A saved place as a card over a static miniature of its current sky.
 
 import SwiftUI
 
@@ -97,13 +91,13 @@ struct LocationCard: View {
                 .frame(minHeight: cardHeight)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
+        .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .strokeBorder(
                     .white.opacity(isSelected ? 0.75 : 0.12),
                     lineWidth: isSelected ? 1.75 : 1
                 )
-        )
+        }
         .overlay(alignment: .topTrailing) {
             if isSelected {
                 Image(systemName: "checkmark.circle.fill")
@@ -156,7 +150,7 @@ struct LocationCard: View {
         if let detail { parts.append(detail) }
         if let temperature { parts.append(SettingService.shared.units.temperature.string(temperature)) }
         if isDefault { parts.append(String(localized: "Standardort")) }
-        if isNotificationPlace { parts.append(String(localized: "Benachrichtigungen")) }
+        if isNotificationPlace { parts.append(String(localized: "Mitteilungen")) }
         return Text(parts.joined(separator: ", "))
     }
 }

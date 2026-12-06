@@ -7,13 +7,11 @@ enum AlertResponse {
 }
 
 struct OscarPointAlertsResponse {
-  let alertCount: Int
   let alerts: [OscarPointAlert]
 
-  static let empty = OscarPointAlertsResponse(alertCount: 0, alerts: [])
+  static let empty = OscarPointAlertsResponse(alerts: [])
 
   init(payload: Components.Schemas.OscarPointAlertsResponse) {
-    alertCount = payload.alertCount
     alerts = payload.alerts.map { alert in
       OscarPointAlert(
         alertId: alert.alertId,
@@ -32,8 +30,7 @@ struct OscarPointAlertsResponse {
     }
   }
 
-  private init(alertCount: Int, alerts: [OscarPointAlert]) {
-    self.alertCount = alertCount
+  private init(alerts: [OscarPointAlert]) {
     self.alerts = alerts
   }
 }

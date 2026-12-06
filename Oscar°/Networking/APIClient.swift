@@ -1,10 +1,3 @@
-//
-//  APIClient.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 04.01.24.
-//
-
 import CoreLocation
 import Foundation
 import OpenAPIRuntime
@@ -33,15 +26,15 @@ final class APIClient: Sendable {
 
   init() {
     openMeteo = APIClient.get(
-      url: Self.serverURL(Servers.server1),
+      url: Self.serverURL(Servers.Server1.url),
       prepending: [ForecastSanitizingMiddleware()]
     )
-    openMeteoAqi = APIClient.get(url: Self.serverURL(Servers.server2))
-    openMeteoGeo = APIClient.get(url: Self.serverURL(Servers.server3))
-    openMeteoArchive = APIClient.get(url: Self.serverURL(Servers.server5))
-    canadaWeather = APIClient.get(url: Self.serverURL(Servers.server4))
+    openMeteoAqi = APIClient.get(url: Self.serverURL(Servers.Server2.url))
+    openMeteoGeo = APIClient.get(url: Self.serverURL(Servers.Server3.url))
+    openMeteoArchive = APIClient.get(url: Self.serverURL(Servers.Server5.url))
+    canadaWeather = APIClient.get(url: Self.serverURL(Servers.Server4.url))
     oscarServer = Client(
-      serverURL: URL(string: radarBaseURL) ?? Self.serverURL(Servers.server6),
+      serverURL: URL(string: radarBaseURL) ?? Self.serverURL(Servers.Server6.url),
       configuration: Self.oscarServerConfiguration,
       transport: URLSessionTransport(),
       middlewares: Self.stagingMiddlewares + [
@@ -57,7 +50,7 @@ final class APIClient: Sendable {
     let snapshotConfiguration = URLSessionConfiguration.default
     snapshotConfiguration.timeoutIntervalForRequest = 20
     oscarServerSnapshot = Client(
-      serverURL: URL(string: radarBaseURL) ?? Self.serverURL(Servers.server6),
+      serverURL: URL(string: radarBaseURL) ?? Self.serverURL(Servers.Server6.url),
       configuration: Self.oscarServerConfiguration,
       transport: URLSessionTransport(
         configuration: .init(session: URLSession(configuration: snapshotConfiguration))),

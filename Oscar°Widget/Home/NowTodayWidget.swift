@@ -1,9 +1,3 @@
-//
-//  NowTodayWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 03.06.23.
-//
 import SwiftUI
 import WidgetKit
 

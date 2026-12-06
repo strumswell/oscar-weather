@@ -3,8 +3,6 @@ import Foundation
 import ImageIO
 import UIKit
 
-// MARK: - Synthetic radar (oscar-server frames/grid/tiles/motion/cells)
-
 enum SyntheticRadar {
     static let north = 55.6, south = 46.0, west = 3.6, east = 17.8
     static let offsets = Array(stride(from: 0, through: 120, by: 5))
@@ -14,8 +12,6 @@ enum SyntheticRadar {
     static func offsetMinutes(fromKey key: String) -> Double? {
         key.hasPrefix("fx") ? Double(key.dropFirst(2)) : nil
     }
-
-    // MARK: JSON endpoints
 
     #if DEBUG
     static func framesJSON() -> [String: Any] {
@@ -39,8 +35,6 @@ enum SyntheticRadar {
         ].merging(snowEnabled ? ["snow": snowJSON()] : [:]) { a, _ in a }
     }
 
-    // MARK: Snow overlay (opt-in: launch with -fixtureSnow YES)
-
     static var snowEnabled: Bool { UserDefaults.standard.bool(forKey: "fixtureSnow") }
     private static let snowHours = Array(-1...3)
 
@@ -56,8 +50,6 @@ enum SyntheticRadar {
         ]
     }
 
-    /// Sea-level wet-bulb: mild in the west, cold in the east, cooling by 0.8 °C per hour.
-    /// `-fixtureSnowWarm YES` adds 30 °C so no cell qualifies for the overlay.
     static func snowField(key: String) -> Data {
         let hour = Double(key.dropFirst(2)) ?? 0
         let warm = UserDefaults.standard.bool(forKey: "fixtureSnowWarm") ? 30.0 : 0
@@ -74,7 +66,6 @@ enum SyntheticRadar {
 
     private static let snowFieldWidth = 142, snowFieldHeight = 100
 
-    /// Highest terrain byte per field cell.
     static func snowRelief() -> Data {
         let terrain = snowTerrainPixels()
         let w = snowFieldWidth, h = snowFieldHeight
@@ -90,7 +81,6 @@ enum SyntheticRadar {
 
     static func snowTerrain() -> Data { rawValueGrid(snowTerrainPixels(), width: gridWidth, height: gridHeight) }
 
-    /// Two radar footprints (central Germany, Bavaria); the north-east and the corners stay uncovered.
     static func coverage() -> Data {
         let w = 284, h = 200
         let sites: [(lat: Double, lon: Double, km: Double)] = [(51.8, 9.6, 260), (48.6, 12.2, 230)]
@@ -110,7 +100,6 @@ enum SyntheticRadar {
         return rawValueGrid(pixels, width: w, height: h)
     }
 
-    /// Lowlands in the north, ridges rising to ~2500 m towards the southern edge.
     private static func snowTerrainPixels() -> [UInt8] {
         let w = gridWidth, h = gridHeight
         var pixels = [UInt8](repeating: 0, count: w * h)
@@ -148,8 +137,6 @@ enum SyntheticRadar {
             "pairs": pairs,
         ]
     }
-
-    // MARK: Field
 
     private static let fieldMarginLon = 1.9, fieldMarginLat = 1.2
 
@@ -262,16 +249,12 @@ enum SyntheticRadar {
         return min(1, max(0, (index - 1) / 219))
     }
 
-    // MARK: Mercator helpers
-
     private static func mercY(_ lat: Double) -> Double {
         log(tan(.pi / 4 + lat * .pi / 360))
     }
     private static func latFromMercY(_ y: Double) -> Double {
         (2 * atan(exp(y)) - .pi / 2) * 180 / .pi
     }
-
-    // MARK: Value grid (fullscreen map's Metal layer)
 
     private static let cacheLock = NSLock()
     nonisolated(unsafe) private static var renderCache: [String: Data] = [:]
@@ -382,8 +365,6 @@ enum SyntheticRadar {
         data.append(contentsOf: compressed.prefix(size))
         return data
     }
-
-    // MARK: Raster tiles (widget composite + precip gate)
 
     nonisolated(unsafe) private static var cachedPalette: [UInt8]?
     private static func plasmaPalette() -> [UInt8] {

@@ -10,8 +10,6 @@ extension OscarRadarBounds {
 }
 
 extension RadarSnapshotRenderer {
-    // MARK: - Geo helpers
-
     struct MercatorFrame {
         let x0, x1: Double
         let y0, y1: Double

@@ -1,8 +1,3 @@
-//
-//  StationFavoriteStar.swift
-//  Oscar°
-//
-
 import Charts
 import SwiftUI
 

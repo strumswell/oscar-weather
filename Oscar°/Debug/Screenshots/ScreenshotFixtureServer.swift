@@ -27,8 +27,6 @@ final class ScreenshotFixtureServer: URLProtocol {
 
     override func stopLoading() {}
 
-    // MARK: - Staged responses (non-URLProtocol paths)
-
     static func stagedResponse(for url: URL) -> (body: Data, contentType: String)? {
         guard ScreenshotMode.active, let route = route(for: url) else { return nil }
         return try? route(url)
@@ -42,8 +40,6 @@ final class ScreenshotFixtureServer: URLProtocol {
         )!
         return (staged.body, response)
     }
-
-    // MARK: - Routing
 
     private typealias Route = (URL) throws -> (Data, String)
 
@@ -102,7 +98,6 @@ final class ScreenshotFixtureServer: URLProtocol {
         if path.hasPrefix("/weather-alerts/point") {
             return json { _ in ScreenshotFixtures.alertsJSON() }
         }
-        // The notifications scene must never register against the real backend.
         if path.hasPrefix("/notifications") {
             return json { _ in
                 ["subscriptionId": "screenshot-subscription", "apiKey": "screenshot-key"]

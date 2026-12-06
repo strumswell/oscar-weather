@@ -1,8 +1,3 @@
-//
-//  StationCharts.swift
-//  Oscar°
-//
-
 import Charts
 import SwiftUI
 
@@ -130,7 +125,7 @@ struct StationPrecipitationChart: View {
         let unit = units.precipitation
         let bars = hourlyBars(unit)
         let peak = max(bars.map(\.value).max() ?? 0, unit.value(fromMillimeters: 1))
-        StationChartCard(title: "Niederschlag", summary: String(localized: "\(units.precipitationString(total)) in 24h")) {
+        StationChartCard(title: "Niederschlag", summary: String(localized: "\(units.precipitationString(total)) in 24 h")) {
             StationChart(
                 frame: frame, lines: [], bars: bars, yDomain: 0...(peak * 1.08),
                 valueFormat: { "\($0.formatted(.number.precision(.fractionLength(unit.fractionDigits)))) \(unit.symbol)" })
@@ -185,7 +180,7 @@ struct StationPressureChart: View {
               abs(earlier.time.timeIntervalSince(target)) <= 1800 else { return nil }
         let delta = (last.value - earlier.value).formatted(
             .number.precision(.fractionLength(unit.fractionDigits + 1)).sign(strategy: .always(includingZero: false)))
-        return String(localized: "\(delta) \(unit.symbol) in 3h")
+        return String(localized: "\(delta) \(unit.symbol) in 3 h")
     }
 }
 
@@ -386,7 +381,7 @@ struct StationChart: View {
 
     private var accessibilitySummary: String {
         if lines.isEmpty, !bars.isEmpty {
-            return String(localized: "\(valueFormat(bars.map(\.value).reduce(0, +))) in 24h")
+            return String(localized: "\(valueFormat(bars.map(\.value).reduce(0, +))) in 24 h")
         }
         return lines.reversed().compactMap { line in
             line.points.last.map { "\(line.label) \(valueFormat($0.value))" }

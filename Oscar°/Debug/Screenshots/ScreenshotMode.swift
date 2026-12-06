@@ -1,13 +1,4 @@
-//
-//  ScreenshotMode.swift
-//  Oscar°
-//
-//  App Store screenshot staging (fastlane snapshot). The UI tests launch the
-//  app with `-screenshotScene <rawValue>`; the bootstrap swaps the network
-//  layer for ScreenshotFixtureServer so every prod code path runs unmodified
-//  against deterministic data. Navigation happens through the real UI (the
-//  tests tap), not through injected presentation state.
-//
+// App Store screenshot staging: `-screenshotScene` launches run against ScreenshotFixtureServer.
 
 import CoreLocation
 import SwiftUI
@@ -121,7 +112,6 @@ enum ScreenshotMode {
         case .lockLiveActivity:
             let phase = UserDefaults.standard.string(forKey: "screenshotLiveActivityPhase")
                 .flatMap(RainRadarActivityAttributes.ContentState.Phase.init) ?? .raining
-            // -screenshotLiveActivityKind snow | sleet previews the winter wording.
             try? RainRadarLiveActivityManager.shared.startPreview(
                 phase: phase, precipKind: UserDefaults.standard.string(forKey: "screenshotLiveActivityKind"))
         case .lockNotifications:

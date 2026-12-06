@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Timestamp badge
-
 struct RadarTimestampBadge: View {
     let timestamp: String
     var isLive: Bool = false
@@ -29,8 +27,6 @@ struct RadarTimestampBadge: View {
         return SettingService.formattedTime(date)
     }
 }
-
-// MARK: - Pulsing dot
 
 struct PulsingDot: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

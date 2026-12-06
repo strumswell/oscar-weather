@@ -76,8 +76,6 @@ struct HourlyTimelineStrip: View {
         readoutOnLeft ? max(width / 2 - 10 - readoutSize.width, 2) : width / 2 + 10
     }
 
-    // MARK: - Drawing
-
     private struct ChartFrame {
         let width: CGFloat
         let height: CGFloat

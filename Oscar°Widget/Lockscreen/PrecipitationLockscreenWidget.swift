@@ -1,10 +1,3 @@
-//
-//  PrecipitationLockscreenWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 11.04.23.
-//
-
 import WidgetKit
 import SwiftUI
 

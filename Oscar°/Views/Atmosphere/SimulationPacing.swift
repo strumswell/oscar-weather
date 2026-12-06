@@ -1,10 +1,4 @@
-//
-//  SimulationPacing.swift
-//  Oscar°
-//
-//  Frame pacing for the animated weather layers. Shared by the iOS simulation
-//  and the watch app, which runs everything at the reduced background rate.
-//
+// Frame pacing for the animated weather layers, shared with the watch.
 
 import Foundation
 

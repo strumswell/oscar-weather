@@ -1,8 +1,6 @@
 import SwiftUI
 import Observation
 
-// MARK: - Shared player-state surface
-
 @MainActor
 protocol TimelinePlayerState: AnyObject, Observable {
     var frameTimestamps: [String] { get }
@@ -24,8 +22,6 @@ protocol TimelinePlayerState: AnyObject, Observable {
 extension OscarRadarState: TimelinePlayerState {}
 extension ModelGridLayerState: TimelinePlayerState {}
 extension CloudLayerState: TimelinePlayerState {}
-
-// MARK: - Radar continued by the model
 
 @MainActor
 @Observable
@@ -119,8 +115,6 @@ final class CombinedTimelineState: TimelinePlayerState {
         model.cancelInternalTimer()
     }
 }
-
-// MARK: - Shared timeline helpers
 
 func closestIndexToNow(_ timestamps: [String]) -> Int? {
     guard !timestamps.isEmpty else { return nil }

@@ -1,16 +1,8 @@
-//
-//  WeatherApp.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 22.09.20.
-//
-
 import CoreLocation
 import SwiftUI
 import OSLog
 import UserNotifications
 import Sentry
-import SentrySwiftUI
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
@@ -96,7 +88,7 @@ enum AppLaunch {
         let loaded = persistence.load()
         if !loaded, !notedLoadError, let note = PersistenceController.loadErrorNote {
             notedLoadError = true
-            let text = "\(note)\n\(Date.now) uptime \(ProcessInfo.processInfo.systemUptime)"
+            let text = "\(note)\n\(Date.now)"
             try? Data(text.utf8).write(to: loadErrorURL, options: .noFileProtection)
         }
         if loaded || persistence.isFileReadable {

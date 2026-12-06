@@ -1,16 +1,8 @@
-//
-//  WeatherMapDetailView.swift
-//  Oscar°
-//
-//  Fullscreen weather map: legend, layer picker entry point, and the shared
-//  timeline chip.
-//
+// Fullscreen weather map: legend, layer picker entry point and the shared timeline chip.
 
 import CoreLocation
 import SwiftUI
 import UIKit
-
-// MARK: - Fullscreen detail view
 
 struct WeatherMapDetailView: View {
     let settingsService: SettingService
@@ -149,9 +141,6 @@ struct WeatherMapDetailView: View {
         }
         .task {
             await layers.loadActiveLayer()
-            if settingsService.oscarRadarLayer, UserDefaults.standard.bool(forKey: "radarAutoPlay") {
-                radarState.play()
-            }
         }
         .task(id: continuation) {
             await layers.loadContinuation(continuation)
@@ -231,8 +220,6 @@ struct WeatherMapDetailView: View {
     private func showPrecip(_ tap: PrecipTap?) {
         withAnimation(PrecipFlag.animation) { tappedPrecip = tap }
     }
-
-    // MARK: - Map controls
 
     private var mapControlStack: some View {
         GlassEffectContainer(spacing: 12) {
@@ -326,8 +313,6 @@ struct WeatherMapDetailView: View {
         layers.syncCloudActivation()
     }
 }
-
-// MARK: - Radar control toggles
 
 private struct MapControlToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {

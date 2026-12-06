@@ -1,15 +1,4 @@
-//
-//  ClassicHeroArt.swift
-//  Oscar°
-//
-//  The picture over the top edge of the iOS 6 card: the sim's sun (halo +
-//  flare, screen-blended like SunView; the halo only at header size), its
-//  phased moon and stars, and one of its cloud wisps drawn once,
-//  arranged like the originals. Sized by `width`, so the same composition
-//  also serves as the small icon in the hourly strip and the day rows. The
-//  sun keeps SunView's blur and screen blend; rain and snow are the sim's
-//  StormView boxed under the cloud's belly.
-//
+// The sim's sun, moon, stars and clouds arranged as iOS 6 card art, sized by `width`.
 
 import SwiftUI
 
@@ -68,8 +57,6 @@ struct ClassicHeroArt: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: - Precipitation
-
     @ViewBuilder
     private var precipitation: some View {
         switch family {
@@ -110,14 +97,12 @@ struct ClassicHeroArt: View {
             speedMultiplier: 3
         )
         .frame(width: box.width * shrink, height: box.height * shrink)
-        .mask(LinearGradient(colors: [.clear, .white, .white, .clear], startPoint: .top, endPoint: .bottom))
-        .mask(LinearGradient(colors: [.clear, .white, .white, .clear], startPoint: .leading, endPoint: .trailing))
+        .mask { LinearGradient(colors: [.clear, .white, .white, .clear], startPoint: .top, endPoint: .bottom) }
+        .mask { LinearGradient(colors: [.clear, .white, .white, .clear], startPoint: .leading, endPoint: .trailing) }
         .scaleEffect(scale / shrink)
         .frame(width: box.width * scale, height: box.height * scale)
         .offset(x: -14 * scale * cloudScale, y: (box.top + box.height / 2) * scale)
     }
-
-    // MARK: - Sun
 
     private var sun: some View {
         ZStack {
@@ -136,8 +121,6 @@ struct ClassicHeroArt: View {
         }
         .blendMode(.screen)
     }
-
-    // MARK: - Moon and stars
 
     private var moonPhase: Double { MoonPhase.phaseFraction() }
 
@@ -158,12 +141,10 @@ struct ClassicHeroArt: View {
     private var stars: some View {
         StarsView(pacing: .still, opacityOverride: 0.9)
             .frame(width: width * 0.8, height: 96 * scale)
-            .mask(
+            .mask {
                 RadialGradient(colors: [.white, .clear], center: .center, startRadius: 20 * scale, endRadius: 100 * scale)
-            )
+            }
     }
-
-    // MARK: - Clouds
 
     private static let cloudAsset = "cloud5"
 

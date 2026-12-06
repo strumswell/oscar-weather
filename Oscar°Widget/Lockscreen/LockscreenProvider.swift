@@ -1,10 +1,3 @@
-//
-//  LockscreenProvider.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 10.04.23.
-//
-
 import Foundation
 import CoreLocation
 import SwiftUI

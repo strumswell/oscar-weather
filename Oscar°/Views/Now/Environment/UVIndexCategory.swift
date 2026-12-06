@@ -52,7 +52,7 @@ enum UVIndexCategory: CaseIterable {
         case .moderate: "Mittlere gesundheitliche Gefährdung, Schutzmaßnahmen sind erforderlich."
         case .high: "Hohe gesundheitliche Gefährdung, Schutzmaßnahmen sind erforderlich."
         case .veryHigh: "Sehr hohe gesundheitliche Gefährdung, Schutzmaßnahmen sind unbedingt erforderlich."
-        case .extreme: "Extreme gesundheitliche Gefährdung, Besondere Schutzmaßnahmen sind ein Muss."
+        case .extreme: "Extreme gesundheitliche Gefährdung, besondere Schutzmaßnahmen sind ein Muss."
         }
     }
 

@@ -61,7 +61,7 @@ enum HeadMetric: String, CaseIterable, Identifiable {
         let time = hourly?.time ?? []
         switch self {
         case .cloudCover:
-            return current.map { "\(Int($0.cloudcover.rounded())) %" }
+            return current.map { Int($0.cloudcover.rounded()).formatted(.percent) }
         case .wind:
             return current.map { units.windString($0.windspeed) }
         case .windDirection:
@@ -71,7 +71,7 @@ enum HeadMetric: String, CaseIterable, Identifiable {
                 .map { units.temperatureString($0) }
         case .humidity:
             return environmentValue(from: hourly?.relativehumidity_2m, time: time)
-                .map { "\(Int($0.rounded())) %" }
+                .map { Int($0.rounded()).formatted(.percent) }
         case .uvIndex:
             return environmentValue(from: weather.air.hourly?.uv_index, time: weather.air.hourly?.time ?? [])
                 .map { "UV \(Int($0.rounded()))" }
@@ -80,7 +80,7 @@ enum HeadMetric: String, CaseIterable, Identifiable {
                 .map { units.pressureString($0) }
         case .precipitationChance:
             return (environmentValue(from: hourly?.precipitation_probability, time: time) ?? nil)
-                .map { "\(Int($0.rounded())) %" }
+                .map { Int($0.rounded()).formatted(.percent) }
         case .gusts:
             return (environmentValue(from: hourly?.windgusts_10m, time: time) ?? nil)
                 .map { units.windString($0) }

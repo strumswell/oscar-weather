@@ -1,8 +1,3 @@
-//
-//  AQIGaugeCard.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct AQIGaugeCard: View {

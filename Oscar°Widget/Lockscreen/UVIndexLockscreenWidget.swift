@@ -1,10 +1,3 @@
-//
-//  UVIndexLockscreenWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 05.07.26.
-//
-
 import Foundation
 import CoreLocation
 import SwiftUI

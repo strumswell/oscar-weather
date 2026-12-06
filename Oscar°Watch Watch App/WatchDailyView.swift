@@ -1,8 +1,3 @@
-//
-//  WatchDailyView.swift
-//  Oscar°Watch Watch App
-//
-
 import SwiftUI
 
 struct WatchDailyView: View {

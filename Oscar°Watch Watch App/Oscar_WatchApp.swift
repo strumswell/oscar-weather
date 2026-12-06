@@ -1,10 +1,3 @@
-//
-//  Oscar_WatchApp.swift
-//  Oscar°Watch Watch App
-//
-//  Created by Philipp Bolte on 11.04.23.
-//
-
 import CoreLocation
 import SwiftUI
 import WidgetKit

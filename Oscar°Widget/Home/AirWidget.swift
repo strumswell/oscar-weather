@@ -28,7 +28,7 @@ struct AirProvider: PlaceTimelineSource {
         AirEntry(date: Date(), location: "Berlin", rows: [
             Self.aqiRow(label: String(localized: "Luft"), value: 32),
             Self.uvRow(1),
-            Self.aqiRow(label: String(localized: "PM2,5"), value: 14),
+            Self.aqiRow(label: String(localized: "PM2.5"), value: 14),
         ].compactMap { $0 })
     }
 
@@ -63,7 +63,7 @@ struct AirProvider: PlaceTimelineSource {
             (.ragweed, String(localized: "Ambrosia"), pollen(hourly?.ragweed_pollen)),
         ])
         let worstPollutant = worstPollutantRow([
-            (String(localized: "PM2,5"), value(hourly?.european_aqi_pm2_5)),
+            (String(localized: "PM2.5"), value(hourly?.european_aqi_pm2_5)),
             ("PM10", value(hourly?.european_aqi_pm10)),
             ("NO₂", value(hourly?.european_aqi_no2)),
             ("O₃", value(hourly?.european_aqi_o3)),
@@ -117,7 +117,7 @@ struct AirProvider: PlaceTimelineSource {
         case .low: String(localized: "Gering")
         case .moderate: String(localized: "Mäßig")
         case .high: String(localized: "Hoch")
-        case .veryHigh: String(localized: "Sehr Hoch")
+        case .veryHigh: String(localized: "Sehr hoch")
         }
     }
 }
@@ -213,7 +213,7 @@ struct AirWidget: Widget {
     AirEntry(date: .now, location: "Leipzig", rows: [
         AirProvider.aqiRow(label: "Luft", value: 32),
         AirProvider.uvRow(1),
-        AirProvider.aqiRow(label: "PM2,5", value: 14),
+        AirProvider.aqiRow(label: "PM2.5", value: 14),
     ].compactMap { $0 })
     AirEntry(date: .now, location: "München", rows: [
         AirProvider.aqiRow(label: "Luft", value: 58),

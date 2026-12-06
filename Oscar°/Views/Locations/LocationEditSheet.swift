@@ -1,11 +1,4 @@
-//
-//  LocationEditSheet.swift
-//  Oscar°
-//
-//  Personalizes a place: an emoji, an own name ("Zuhause", "Oma"), and the
-//  launch-default toggle. Works for saved cities and for the GPS
-//  "current location" pseudo-entry, which is no City entity.
-//
+// Emoji, own name and launch-default toggle for a saved city or the current location.
 
 import SwiftUI
 
@@ -159,7 +152,7 @@ struct LocationEditSheet: View {
 
                 if notifications.enabled {
                     Section {
-                        Toggle("Benachrichtigungen", isOn: $notifies)
+                        Toggle("Mitteilungen", isOn: $notifies)
                             .tint(.green)
                             .disabled(wasNotificationPlace)
                     } footer: {
@@ -207,14 +200,14 @@ struct LocationEditSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(
+            .background {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(cellFill(isSelected: isSelected, isSymbol: symbol != nil))
-            )
-            .overlay(
+            }
+            .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(.blue, lineWidth: isSelected ? 2 : 0)
-            )
+            }
             .scaleEffect(isSelected && symbol == nil ? 1.08 : 1)
         }
         .buttonStyle(.plain)
@@ -254,17 +247,17 @@ struct LocationEditSheet: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 44)
-        .background(
+        .background {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(customEmojiSelected ? AnyShapeStyle(.fill.secondary) : AnyShapeStyle(.fill.tertiary))
-        )
-        .overlay(
+        }
+        .overlay {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .strokeBorder(
                     emojiFieldFocused || customEmojiSelected ? .blue : .clear,
                     lineWidth: 2
                 )
-        )
+        }
         .contentShape(.rect)
         .onTapGesture {
             emojiFieldFocused = true

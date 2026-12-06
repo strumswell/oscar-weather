@@ -1,11 +1,4 @@
-//
-//  ClimateDetailView.swift
-//  Oscar°
-//
-//  Tap-through detail for the "Klima" section. Renders the summary that the section already
-//  computed (passed in via the sheet), so it appears instantly — no spinner, no refetch — the
-//  same way the environment detail reads already-loaded data.
-//
+// Detail for the Klima section, rendered from the summary the section already computed.
 
 import SwiftUI
 

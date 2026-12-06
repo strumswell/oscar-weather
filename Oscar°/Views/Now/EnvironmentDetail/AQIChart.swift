@@ -1,8 +1,3 @@
-//
-//  AQIChart.swift
-//  Oscar°
-//
-
 import Charts
 import SwiftUI
 

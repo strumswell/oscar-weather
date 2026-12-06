@@ -1,8 +1,3 @@
-//
-//  RainRadarLiveActivityWidget.swift
-//  Oscar°Widget
-//
-
 import ActivityKit
 import SwiftUI
 import WidgetKit
@@ -65,8 +60,6 @@ struct RainRadarLiveActivityWidget: Widget {
         .supplementalActivityFamilies([.small])
     }
 }
-
-// MARK: - Presentation model
 
 private struct RainActivityModel {
     typealias ContentState = RainRadarActivityAttributes.ContentState
@@ -262,8 +255,6 @@ private enum RainActivityStyle {
     static let openURL = URL.oscarRadar(nil)
 }
 
-// MARK: - Lock Screen and watch
-
 private struct RainActivityCard: View {
     let model: RainActivityModel
     @Environment(\.activityFamily) private var family
@@ -406,8 +397,6 @@ private struct RainInlineValue: View {
     }
 }
 
-// MARK: - Timeline
-
 private struct RainTimelineChart: View {
     let model: RainActivityModel
     let plotHeight: CGFloat
@@ -540,8 +529,6 @@ private struct RainTimelineChart: View {
     }
 }
 
-// MARK: - Dynamic Island pieces
-
 private struct RainActivityCompactTrailing: View {
     let model: RainActivityModel
 
@@ -599,8 +586,6 @@ private struct RainActivityIcon: View {
         }
     }
 }
-
-// MARK: - Previews
 
 private func previewModel(_ phase: RainRadarActivityAttributes.ContentState.Phase, stale: Bool = false) -> RainActivityModel {
     RainActivityModel(state: .sample(phase: phase), locationName: "Leipzig", isStale: stale)

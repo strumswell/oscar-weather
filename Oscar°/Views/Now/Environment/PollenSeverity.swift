@@ -1,8 +1,3 @@
-//
-//  PollenSeverity.swift
-//  Oscar°
-//
-
 import Foundation
 
 enum PollenTier: Int, Comparable {
@@ -22,7 +17,7 @@ enum PollenTier: Int, Comparable {
         case .low: "Gering"
         case .moderate: "Mäßig"
         case .high: "Hoch"
-        case .veryHigh: "Sehr Hoch"
+        case .veryHigh: "Sehr hoch"
         }
     }
 }

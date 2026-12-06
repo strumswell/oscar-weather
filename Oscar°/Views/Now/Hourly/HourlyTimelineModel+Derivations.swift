@@ -1,8 +1,6 @@
 import Foundation
 
 extension HourlyTimelineModel {
-    // MARK: - Derived timeline features
-
     static func nightRanges(times: [Double], isDay: [Double]) -> [ClosedRange<Double>] {
         guard times.count == isDay.count, !times.isEmpty else { return [] }
         var ranges: [ClosedRange<Double>] = []

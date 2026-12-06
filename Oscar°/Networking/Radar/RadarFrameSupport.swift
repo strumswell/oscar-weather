@@ -1,11 +1,4 @@
-//
-//  RadarFrameSupport.swift
-//  Oscar°
-//
-//  Shared building blocks of the radar and model grid states: frame/grid
-//  payload types, the serial decode lane, cache budgeting, and the
-//  timeline-index helpers.
-//
+// Shared frame types, decode lane, cache budgeting and timeline helpers of the radar and model states.
 
 import Compression
 import Foundation

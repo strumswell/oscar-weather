@@ -1,9 +1,3 @@
-//
-//  ClimateCopy.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 04.07.26.
-//
 import Foundation
 
 enum ClimateCopy {
@@ -100,7 +94,7 @@ enum ClimateCopy {
         if Locale.current.language.languageCode?.identifier == "tr" {
             return "%\(percent)\(turkishAblativePossessiveSuffix(for: percent))"
         }
-        return "\(percent) %"
+        return percent.formatted(.percent)
     }
 
     private static func turkishAblativePossessiveSuffix(for value: Int) -> String {
@@ -110,8 +104,8 @@ enum ClimateCopy {
     }
 
     private static func turkishPossessiveSuffix(for value: Int) -> String {
-        let units = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"]   // bir…dokuz
-        let tens  = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"]    // on…doksan
+        let units = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"]
+        let tens  = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"]
 
         let n = abs(value)
         let body: String
@@ -120,15 +114,15 @@ enum ClimateCopy {
         } else if (n / 10) % 10 != 0 {
             body = tens[(n / 10) % 10]
         } else if n == 0 {
-            body = "ı"                       // sıfır
+            body = "ı"
         } else if n % 1_000 != 0 {
-            body = "ü"                       // …yüz
+            body = "ü"
         } else if n % 1_000_000 != 0 {
-            body = "i"                       // …bin
+            body = "i"
         } else if n % 1_000_000_000 != 0 {
-            body = "u"                       // …milyon
+            body = "u"
         } else {
-            body = "ı"                       // …milyar
+            body = "ı"
         }
         return "'\(body)"
     }

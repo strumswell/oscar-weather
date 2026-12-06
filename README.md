@@ -21,9 +21,7 @@
 
 ## Overview
 
-Oscar provides current conditions, an hourly and daily forecast, rain radar, satellite imagery, air quality, and severe weather alerts, on iPhone and Apple Watch. Forecasts work globally through Open-Meteo's `best_match` feature, which automatically picks a national weather service for the location, and 17 individual models can be selected by hand. Radar, satellite, and alerts have their own regional coverage, listed below.
-
-> **Note:** Oscar° is in active development and not yet intended for production use.
+Oscar provides current conditions, an hourly and daily forecast, rain radar, satellite imagery, air quality, weather station measurements, and severe weather alerts, on iPhone, iPad, and Apple Watch. Forecasts work globally through Open-Meteo's `best_match` feature, which automatically picks a national weather service for the location, and 17 individual models can be selected by hand. Radar, satellite, and alerts have their own regional coverage, listed below.
 
 ---
 
@@ -39,7 +37,7 @@ Oscar provides current conditions, an hourly and daily forecast, rain radar, sat
 - Sunrise and sunset times
 
 ### Radar & Satellite: Regional
-- Live rain radar with short-term nowcast and a playable timeline: DWD (Germany / Central Europe), EUMETNET OPERA (Europe), NOAA MRMS (USA), CWA QPESUMS (Taiwan), REDEMET (Brazil), and AEMET (Canary Islands)
+- Live rain radar with short-term nowcast and a playable timeline: DWD (Germany / Central Europe), EUMETNET OPERA (Europe), NOAA MRMS (USA), CWA QPESUMS (Taiwan), REDEMET (Brazil), AEMET (Canary Islands), and DPC (Italy)
 - Storm cell tracking with footprints and projected paths, where radar coverage exists
 - Live satellite cloud imagery from EUMETSAT's Meteosat, covering Europe, Africa, and the Atlantic, updated every 15 minutes
 - Adjustable motion arrows, smoothing, and opacity, plus three basemap styles (Fiord, Dark, Light)
@@ -52,6 +50,9 @@ Forecast tiles for precipitation, temperature, wind, and pressure (with isobars)
 | Central Europe | DWD ICON-D2 |
 | Global | ECMWF IFS |
 
+### Weather Stations: Europe
+- Measurements from nearby weather stations (EUMETNET E-SOH), with a detail view per station
+
 ### Air Quality & Environment
 - Global: real-time AQI (PM2.5, PM10, NO2, O3, SO2) with an hourly trend chart
 - Global: UV index, soil temperature and moisture at multiple depths, and evapotranspiration (ET0)
@@ -63,8 +64,9 @@ Forecast tiles for precipitation, temperature, wind, and pressure (with isobars)
 - A Live Activity shows an approaching rain status on the Lock Screen and in the Dynamic Island
 
 ### Widgets
-- Home Screen: rain radar for the current location (configurable style, smoothing, motion arrows, storm cells), a global-reach rain radar, a current-conditions widget, and a multi-day forecast widget with a selectable city (small, medium, large)
-- Lock Screen and Apple Watch complications: temperature, precipitation, a rain-history graph, UV index, and wind
+- Home Screen: rain radar for the current location or a chosen place (configurable map style, smoothing, motion arrows, storm cells), forecast, daily forecast, places, nearby stations, single station, air quality, sun, climate, wind, and rain timeline
+- Lock Screen and Apple Watch complications: temperature, precipitation, rain timeline, next hours, UV index, wind, and weather station
+- Control Center: a rain radar shortcut and a current-weather control
 - Live Activity: live rain status on the Lock Screen and in the Dynamic Island
 
 ### Apple Watch App
@@ -81,13 +83,14 @@ A four-page vertical stack: an animated current-conditions scene, a rain nowcast
 
 | Source | Used For | Coverage |
 |---|---|---|
-| [Open-Meteo](https://open-meteo.com/) | Forecasts, ensemble models, air quality, climate archive | Global (pollen: Europe) |
-| [DWD](https://www.dwd.de/) | Radar composite, weather warnings | Germany / Central Europe |
-| [EUMETNET](https://www.eumetnet.eu/) (OPERA) | Radar composite | Europe |
+| [Open-Meteo](https://open-meteo.com/) | Forecasts and ensembles from national weather service models (including DWD, NOAA, Météo-France, ECMWF, JMA, UK Met Office), air quality (CAMS), climate archive (ERA5), place search (GeoNames) | Global (pollen: Europe) |
+| [DWD](https://www.dwd.de/) | Radar composite, weather warnings, ICON-D2 map layers | Germany / Central Europe |
+| [EUMETNET](https://www.eumetnet.eu/) (OPERA, Meteoalarm, E-SOH) | Radar composite, weather warnings, station measurements | Europe |
 | [NOAA](https://www.noaa.gov/) | Radar composite (MRMS), weather alerts (NWS) | USA |
 | [CWA](https://www.cwa.gov.tw/) | Radar composite (QPESUMS), weather alerts | Taiwan |
 | [REDEMET](https://redemet.decea.mil.br/) (DECEA) | Radar composite | Brazil |
 | [AEMET](https://www.aemet.es/) | Radar composite | Canary Islands |
+| [DPC](https://mappe.protezionecivile.gov.it/en/risks-maps-and-dashboards/radar-map/) (Protezione Civile) | Radar composite (Radar-DPC) | Italy |
 | [ECMWF](https://www.ecmwf.int/) | Global forecast model, map layers | Global |
 | [EUMETSAT](https://www.eumetsat.int/) | Satellite cloud imagery (Meteosat) | Europe / Africa / Atlantic |
 | [Environment Canada](https://weather.gc.ca/) | Weather alerts | Canada |
@@ -123,7 +126,7 @@ Contributions are welcome, whether bug fixes, new features, or improvements to e
 ## Acknowledgements
 
 - Forecast, air quality, and climate data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
-- Radar and weather warnings: [DWD](https://www.dwd.de/), [EUMETNET](https://www.eumetnet.eu/) (OPERA), [NOAA](https://www.noaa.gov/), [CWA](https://www.cwa.gov.tw/), [REDEMET](https://redemet.decea.mil.br/) / DECEA, [AEMET](https://www.aemet.es/)
+- Radar, weather warnings, and station measurements: [DWD](https://www.dwd.de/), [EUMETNET](https://www.eumetnet.eu/) (OPERA, Meteoalarm, E-SOH), [NOAA](https://www.noaa.gov/), [CWA](https://www.cwa.gov.tw/), [REDEMET](https://redemet.decea.mil.br/) / DECEA, [AEMET](https://www.aemet.es/), [Protezione Civile](https://mappe.protezionecivile.gov.it/en/risks-maps-and-dashboards/radar-map/) (Radar-DPC, CC BY-SA 4.0)
 - Weather alerts: [Environment and Climate Change Canada](https://weather.gc.ca/)
 - Satellite cloud imagery: [EUMETSAT](https://www.eumetsat.int/)
 - Forecast models: [ECMWF](https://www.ecmwf.int/)

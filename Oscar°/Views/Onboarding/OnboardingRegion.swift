@@ -1,8 +1,3 @@
-//
-//  OnboardingRegion.swift
-//  Oscar°
-//
-
 import CoreLocation
 
 enum OnboardingRegion {

@@ -1,9 +1,3 @@
-//
-//  HeadView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 24.10.20.
-
 import CoreLocation
 import SwiftUI
 

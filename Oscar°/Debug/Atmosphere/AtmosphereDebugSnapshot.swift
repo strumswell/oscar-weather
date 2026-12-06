@@ -1,9 +1,4 @@
-//
-//  AtmosphereDebugSnapshot.swift
-//  Oscar°
-//
-//  Synthetic snapshot builder for the hidden debug panel.
-//
+// Synthetic snapshot builder for the hidden debug panel.
 
 import Foundation
 

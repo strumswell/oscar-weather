@@ -2,8 +2,6 @@ import Foundation
 import UIKit
 
 extension RadarSnapshotRenderer {
-    // MARK: - Smoothing (data-space, mirrors the fullscreen layer)
-
     private static var cachedPalettes: [String: [PixelRGBA]] = [:]
 
     static func palette(id: String) async -> [PixelRGBA]? {

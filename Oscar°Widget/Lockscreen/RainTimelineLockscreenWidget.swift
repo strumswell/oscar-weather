@@ -1,10 +1,3 @@
-//
-//  RainTimelineLockscreenWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 05.07.26.
-//
-
 import Foundation
 import CoreLocation
 import SwiftUI
@@ -27,7 +20,6 @@ struct RainTimelineEntry: TimelineEntry {
         guard let rate = points.first?.precipitation, rate > 0 else { return nil }
         return rate
     }
-    var peak: PrecipPoint? { RainNowcastSummary.peak(in: points) }
 }
 
 struct RainTimelineProvider: PlaceTimelineSource {
@@ -51,11 +43,12 @@ struct RainTimelineProvider: PlaceTimelineSource {
         }
         #if os(iOS)
         let isHome = family == .systemSmall || family == .systemMedium
-        #else
-        let isHome = false
-        #endif
         let location = isHome ? await place.locationName() : ""
         let weather = isHome ? (try? await WidgetForecast.forecast(coordinates))?.value : nil
+        #else
+        let location = ""
+        let weather: WidgetForecast.Payload? = nil
+        #endif
         let timeZone = weather?.locationTimeZone ?? WidgetForecast.cachedTimeZone(coordinates)
         let sky = await skyGradient(weather, series: series, coordinates: coordinates)
         let dates = radarFailed ? [WidgetClock.now()] : nowcastEntryDates(refreshMinutes: refreshMinutes)

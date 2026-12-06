@@ -47,7 +47,6 @@ struct UsageStats: Codable {
         }
     }
 
-    // New fields must be optional so an older install's blob still decodes.
     var firstLaunch = Date.now
     var opens = 0
     var activeSeconds = 0.0

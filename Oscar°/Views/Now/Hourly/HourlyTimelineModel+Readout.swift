@@ -8,8 +8,6 @@ extension HourlyTimelineModel {
         return values[index]
     }
 
-    // MARK: - Readout
-
     var dateLabel: String {
         guard hasData else { return "" }
         return dayLabel + " " + SettingService.formattedDayMonth(Date(timeIntervalSince1970: scrubTime), timeZone: timeZone)

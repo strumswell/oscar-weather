@@ -1,13 +1,6 @@
-//
-//  AlertInfoSheet.swift
-//  Oscar°
-//
-//  Warning sheet for tapped alert polygons (models: WeatherAlertInfo).
-//
+// Warning sheet for tapped alert polygons.
 
 import SwiftUI
-
-// MARK: - Warning sheet
 
 struct AlertInfoSheet: View {
     let alerts: [WeatherAlertInfo]

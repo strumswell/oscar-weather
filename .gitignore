@@ -1,9 +1,6 @@
 .DS_Store
-api/node_modules
-api/.DS_Store
-api/.env
-api/dist
 xcuserdata/
+__pycache__/
 
 .sentryclirc
 
@@ -23,7 +20,6 @@ fastlane/test_output/
 fastlane/README.md
 fastlane/derived_data/
 fastlane/frame-studio/.build/
-fastlane/frame-studio/__pycache__/
 fastlane/metadata/
 fastlane/Preview.html
 

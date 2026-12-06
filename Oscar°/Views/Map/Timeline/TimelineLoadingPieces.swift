@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Loading choreography pieces
-
 struct ShimmerBand: View {
     let trackWidth: CGFloat
     let height: CGFloat

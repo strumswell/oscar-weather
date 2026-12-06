@@ -1,8 +1,3 @@
-//
-//  CloudBandProfile.swift
-//  Oscar°
-//
-
 import Foundation
 
 struct CloudBandProfile {

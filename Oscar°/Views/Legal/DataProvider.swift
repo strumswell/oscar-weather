@@ -101,7 +101,7 @@ extension DataProvider {
             about: "Oscar verwendet Daten der US-Wetterbehörde NOAA: Prognosedaten aus den Modellen GFS und HRRR, das MRMS-Radarkomposit für das Regenradar über den USA sowie amtliche Warnungen des National Weather Service (NWS). NOAA/NWS-Daten sind in der Regel gemeinfrei, sofern nicht anders gekennzeichnet. Die Nutzung stellt keine Unterstützung, Empfehlung oder offizielle Verbindung zu NOAA oder NWS dar.",
             links: [
                 DataProviderLink(title: "noaa.gov", url: URL(string: "https://www.noaa.gov/")!),
-                DataProviderLink(title: "GFS bei NOAA/NCEI", url: URL(string: "https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast")!),
+                DataProviderLink(title: "GFS (NOAA/NCEI)", url: URL(string: "https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast")!),
                 DataProviderLink(title: "NWS Disclaimer", url: URL(string: "https://www.weather.gov/disclaimer/")!),
             ]
         ),

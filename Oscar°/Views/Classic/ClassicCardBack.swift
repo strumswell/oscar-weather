@@ -1,13 +1,4 @@
-//
-//  ClassicCardBack.swift
-//  Oscar°
-//
-//  The flip side of the iOS 6 weather app: dark stage, a bar with "+",
-//  "Wetter" and a blue "Fertig", a white list card in permanent edit mode
-//  (red delete circles, drag grips), the big °F/°C switch, and the lockup
-//  at the bottom. The "Einstellungen" button sits where Yahoo's logo used
-//  to be and opens the modern settings.
-//
+// Flip side of the iOS 6 weather card: place list in edit mode, °F/°C switch and settings button.
 
 import SwiftUI
 
@@ -48,7 +39,7 @@ struct ClassicCardBack: View {
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 46, height: 36)
-                    .background(classicDarkBarButton())
+                    .background { classicDarkBarButton() }
             }
             .accessibilityLabel(Text("Ort hinzufügen"))
             Spacer()
@@ -63,7 +54,7 @@ struct ClassicCardBack: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .frame(height: 36)
-                    .background(classicDoneButton())
+                    .background { classicDoneButton() }
             }
         }
         .frame(height: 48)
@@ -102,7 +93,7 @@ struct ClassicCardBack: View {
         }
         .frame(height: 50)
         .clipShape(.rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.black.opacity(0.4), lineWidth: 1))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.black.opacity(0.4), lineWidth: 1) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Temperatur"))
     }
@@ -142,7 +133,7 @@ struct ClassicCardBack: View {
 func classicBarButton(top: Color, bottom: Color) -> some View {
     RoundedRectangle(cornerRadius: 7)
         .fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
-        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.25), lineWidth: 1))
+        .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.25), lineWidth: 1) }
 }
 
 func classicDoneButton() -> some View {

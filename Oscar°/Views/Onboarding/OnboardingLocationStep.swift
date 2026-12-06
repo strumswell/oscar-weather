@@ -1,8 +1,3 @@
-//
-//  OnboardingLocationStep.swift
-//  Oscar°
-//
-
 import CoreLocation
 import SwiftUI
 

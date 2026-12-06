@@ -1,12 +1,4 @@
-//
-//  ClimateArchiveService.swift
-//  Oscar°
-//
-//  Persisted, unlimited cache of a location's raw daily-high history plus the in-process rate
-//  limiter that protects the (very expensive) cold archive fetch. A cold location pulls ~85 years
-//  of daily data in one request; thereafter we only ever fetch the missing recent days and merge
-//  them in. The home-screen widget only reads the cache, it never fetches.
-//
+// Persisted daily-high history cache and rate limiter for the expensive archive fetch.
 
 import Foundation
 import OSLog
@@ -163,8 +155,6 @@ actor ClimateArchiveStore {
             time: entry.time, tmax: tmax, referenceDate: today, todayOverride: todayHigh)
     }
 
-    // MARK: - Networking
-
     private func fetch(
         latitude: Double, longitude: Double, cell: CellRef?, start: String, end: String
     ) async throws -> (time: [String], tmax: [Double?], elevation: Double?) {
@@ -194,8 +184,6 @@ actor ClimateArchiveStore {
         return cell
     }
 
-    // MARK: - Rate limiting
-
     private func acquireFullCallSlot(onWaiting: @Sendable () -> Void) async throws {
         var notified = false
         while true {
@@ -214,8 +202,6 @@ actor ClimateArchiveStore {
             try await Task.sleep(for: .seconds(wait))
         }
     }
-
-    // MARK: - Merge helpers
 
     private func merge(into entry: inout CacheEntry, time: [String], tmax: [Double?]) {
         guard !time.isEmpty else { return }
@@ -242,8 +228,6 @@ actor ClimateArchiveStore {
             if !entry.time.isEmpty { entry.time.removeLast() }
         }
     }
-
-    // MARK: - Persistence (unlimited, no TTL)
 
     private func loadEntry(key: String) -> CacheEntry? {
         if let cached = memory[key] { return cached }

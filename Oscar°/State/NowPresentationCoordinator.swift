@@ -16,8 +16,6 @@ final class NowPresentationCoordinator {
             UsageStatsStore.shared.record { $0.sheets[sheet.id, default: 0] += 1 }
         }
     }
-    /// Testing hook (screenshot flows without tapping through the UI):
-    /// `-autoPresentMap YES` starts on the map tab.
     var selectedTab: AppTab = UserDefaults.standard.bool(forKey: "autoPresentMap") ? .maps : .forecast {
         didSet {
             guard selectedTab != oldValue else { return }
@@ -26,19 +24,14 @@ final class NowPresentationCoordinator {
         }
     }
 
-    /// Bumped when the Orte tab is tapped while already selected —
-    /// LocationsView observes it and presents the search field.
     var placesSearchRequests = 0
 
-    /// The diver sits behind the full-size tab bar, so the bar stays full while a cat is out.
     var isNudgeOut = false
     var requestedNudge: SupportNudge.Pose?
 
     var isLayerPickerPresented = false
-    /// Latched by NowView.
     var forecastSize: CGSize?
     var forecastIsWide: Bool { (forecastSize?.width ?? 0) >= WideForecast.minWidth }
-    /// Set by the map when it opens the picker: radar region, model layer, or neither (clouds).
     var selectLayer: (RadarRegion?, WeatherTileLayer?) -> Void = { _, _ in }
 
     func present(_ sheet: NowSheet) {

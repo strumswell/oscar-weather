@@ -1,8 +1,3 @@
-//
-//  CatTypes.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 enum CatAnim {

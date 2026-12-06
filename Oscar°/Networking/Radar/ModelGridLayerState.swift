@@ -1,15 +1,7 @@
-//
-//  ModelGridLayerState.swift
-//  Oscar°
-//
-//  Timeline state for the ICON-D2 / ECMWF value-grid layers (world images,
-//  palettes, progressive frame loading).
-//
+// Timeline state for the ICON-D2 / ECMWF value-grid layers.
 
 import Foundation
 import Observation
-
-// MARK: - Model Full-World Image Layer State
 
 @MainActor
 @Observable
@@ -43,7 +35,6 @@ final class ModelGridLayerState {
     @ObservationIgnored private var loadsHeld = false
     @ObservationIgnored private let playback = PlaybackTicker()
     @ObservationIgnored private var frameInfos: [ModelFrameInfo] = []
-    @ObservationIgnored private var frameDates: [Date?] = []
     @ObservationIgnored private var loadSessionID = UUID()
     @ObservationIgnored private var suppressSelectionSideEffects = false
     @ObservationIgnored private var lastMetadataLoad: Date?
@@ -80,8 +71,6 @@ final class ModelGridLayerState {
     init() {
         Self.instances.add(self)
     }
-
-    // MARK: - Derived
 
     var currentFrame: RadarGridPayload? {
         frame(at: renderFrameIndex ?? currentFrameIndex)
@@ -121,8 +110,6 @@ final class ModelGridLayerState {
     var isSelectedFrameReady: Bool {
         frames.indices.contains(currentFrameIndex) && frames[currentFrameIndex] != nil
     }
-
-    // MARK: - Playback
 
     func play() {
         guard !frames.isEmpty else { return }
@@ -172,8 +159,6 @@ final class ModelGridLayerState {
         pumpLoads()
     }
 
-    // MARK: - Load
-
     func loadLayer(_ layer: WeatherTileLayer, after cutoff: Date? = nil) async {
         loadTask?.cancel()
         cancelFrameLoads()
@@ -187,7 +172,6 @@ final class ModelGridLayerState {
         error = nil
         frames = []
         frameTimestamps = []
-        frameDates = []
         frameKeys = []
         frameInfos = []
         bounds = OscarRadarBounds(north: 85.051, south: -85.051, west: -180, east: 180)
@@ -218,7 +202,6 @@ final class ModelGridLayerState {
                 self.frames = Array(repeating: nil, count: fetchedFrameInfos.count)
                 self.loadedFrameIndices = []
                 self.frameTimestamps = timestamps
-                self.frameDates = dates
                 self.frameKeys = keys
                 self.bounds = fetchedBounds
                 self.currentFrameIndex = closest
@@ -255,8 +238,6 @@ final class ModelGridLayerState {
         }
         await loadLayer(layer, after: startsAfter)
     }
-
-    // MARK: - Helpers
 
     private static func fetchMotionData(model: String) async -> RadarMotionData? {
         guard let payload = try? await APIClient.shared.modelMotion(model: model) else { return nil }
@@ -386,8 +367,6 @@ final class ModelGridLayerState {
         loadTasks.values.forEach { $0.cancel() }
     }
 }
-
-// MARK: - Motion morphing (per model)
 
 extension WeatherTileLayer {
     var morphsAlongMotion: Bool {

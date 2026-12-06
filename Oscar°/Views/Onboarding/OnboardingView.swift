@@ -1,8 +1,3 @@
-//
-//  OnboardingView.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingView: View {

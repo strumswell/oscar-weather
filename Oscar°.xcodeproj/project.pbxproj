@@ -43,7 +43,6 @@
 		15BFF10EF3C312CCE00B7417 /* StationShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F5901633D10371C2DDD37 /* StationShared.swift */; };
 		16BB70A71683597BF5FD8DF2 /* ClubCodesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233FEB9464644C51A5C6FC78 /* ClubCodesTests.swift */; };
 		17211F286BA17BF9DA55CD55 /* SupportProductTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664D08A7D00BDF6E4F8EB5C3 /* SupportProductTiles.swift */; };
-		17A75DA7F2647FCA8F51CC24 /* APIClient+Webcams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A35F6EF188964E8DBD7B5F0 /* APIClient+Webcams.swift */; };
 		17BA0EDB322798C65760531D /* CloudGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3435A8AE6E3B3DE7525C95 /* CloudGroup.swift */; };
 		185F03D4C47B6BA9F57CE795 /* HourlyTimelineModel+Layouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16070E043BCF851F000E5D32 /* HourlyTimelineModel+Layouts.swift */; };
 		187FC6FE7A2F3C1AAC3DCA8E /* SettingService+MapLayers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20247385C983033A04DB96C /* SettingService+MapLayers.swift */; };
@@ -70,7 +69,6 @@
 		2488D3B1E14C64D8E9B78458 /* IconWallColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0323A0AFCBA473F245FB8CF1 /* IconWallColumn.swift */; };
 		250163DA2B093C0B00EEF882 /* CityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E30B2A26CD9B31007F468D /* CityService.swift */; };
 		2502F6F72D2F3D2600636DC9 /* WeatherObservable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2502F6F62D2F3D2600636DC9 /* WeatherObservable.swift */; };
-		2502F6F82D2F3D2600636DC9 /* WeatherObservable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2502F6F62D2F3D2600636DC9 /* WeatherObservable.swift */; };
 		2502F6F92D2F3D2600636DC9 /* WeatherObservable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2502F6F62D2F3D2600636DC9 /* WeatherObservable.swift */; };
 		2505C94D29E5F0D200BDB0A8 /* PrecipitationLockscreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2505C94C29E5F0D200BDB0A8 /* PrecipitationLockscreenWidget.swift */; };
 		2512E9432C37E3EB004670E4 /* MemberCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2512E9422C37E3EB004670E4 /* MemberCard.swift */; };
@@ -116,7 +114,6 @@
 		2546516429E4905E00D8C13D /* TemperatureLockscreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2546516329E4905E00D8C13D /* TemperatureLockscreenWidget.swift */; };
 		2546516729E492E500D8C13D /* RadarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2546516629E492E500D8C13D /* RadarProvider.swift */; };
 		2546516A29E4935600D8C13D /* LockscreenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2546516929E4935600D8C13D /* LockscreenProvider.swift */; };
-		255BDD9E2BD9B2E40061E4EB /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
 		255BDD9F2BD9B2E40061E4EB /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 4EBF1FE0D46648989064EF72 /* Sentry */; };
 		2576B2032B586E6C004E288A /* GlobalViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25CB17E72B47043A001D973A /* GlobalViewExtensions.swift */; };
 		257EB34E2BD830F300E46468 /* openapi.yml in Resources */ = {isa = PBXBuildFile; fileRef = 257D07DC2AC355EC005EBD16 /* openapi.yml */; };
@@ -131,7 +128,6 @@
 		257EB3712BD8328A00E46468 /* HapticsExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 257EB3702BD8328A00E46468 /* HapticsExtension.swift */; };
 		257EB3752BD832BC00E46468 /* DataModels.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 25BEDCE226CACF7D00D90D6B /* DataModels.xcdatamodeld */; };
 		257EB3792BD832C000E46468 /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BEDCE526CACFC900D90D6B /* PersistenceController.swift */; };
-		2589E7CF2F4B55CD005BB633 /* OscarRadarState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2589E7CD2F4B55CD005BB633 /* OscarRadarState.swift */; };
 		2589E7D02F4B55CD005BB633 /* OscarRadarState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2589E7CD2F4B55CD005BB633 /* OscarRadarState.swift */; };
 		258EE2ED2B5EF4E900AE942B /* RetryClientMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258EE2EC2B5EF4E900AE942B /* RetryClientMiddleware.swift */; };
 		258EE2F62B5EF58100AE942B /* RetryClientMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258EE2EC2B5EF4E900AE942B /* RetryClientMiddleware.swift */; };
@@ -153,7 +149,6 @@
 		25A1D10D2F8E000100000001 /* MemberCardStickerArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A1D10C2F8E000100000001 /* MemberCardStickerArtworkView.swift */; };
 		25A1D10F2F8E000100000001 /* MemberCardStickerAlphaBounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A1D10E2F8E000100000001 /* MemberCardStickerAlphaBounds.swift */; };
 		25AD38E72BE716E100A8F305 /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25AD38E62BE716E100A8F305 /* MemoryView.swift */; };
-		25B734172BD9BB86003C6756 /* SentrySwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 25B734162BD9BB86003C6756 /* SentrySwiftUI */; };
 		25BEDCE426CACF7D00D90D6B /* DataModels.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 25BEDCE226CACF7D00D90D6B /* DataModels.xcdatamodeld */; };
 		25BEDCE626CACFC900D90D6B /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BEDCE526CACFC900D90D6B /* PersistenceController.swift */; };
 		25C42FFD2AC35EE2001DA5FC /* openapi.yml in Resources */ = {isa = PBXBuildFile; fileRef = 257D07DC2AC355EC005EBD16 /* openapi.yml */; };
@@ -188,7 +183,6 @@
 		31D2C15CC44C15FD52D75191 /* TimelineControlsChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E958C65373675E632761958 /* TimelineControlsChip.swift */; };
 		31D5207492CFA2DC67625E78 /* SupportThanks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488DE64AEE50FBBD34C23B39 /* SupportThanks.swift */; };
 		31E39BE045107720C3443FC1 /* MemberCardLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F02CD5774BE2DCCA066058 /* MemberCardLab.swift */; };
-		325AD5ADC691585F66D9DDDB /* NotificationSettingsManager+LegacyMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEFB87AE4B3000B4A770806 /* NotificationSettingsManager+LegacyMigration.swift */; };
 		33708CC9C9618151742D8F36 /* MemberCardSignaturePad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17575CBF8166BECD2A36FBA6 /* MemberCardSignaturePad.swift */; };
 		3451D17441764E881F10153C /* MemberCardGlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E49B2E07A60A1D8848670F /* MemberCardGlow.swift */; };
 		346B0F993698F425C7930732 /* PrecipFlag.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17815524AAB84D6FD466426 /* PrecipFlag.swift */; };
@@ -266,7 +260,6 @@
 		50536392F6C8FB3587305D91 /* DailyEnsembleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F0C15D4BA1355A646C9632 /* DailyEnsembleModel.swift */; };
 		5067492BECD7ABB696896187 /* ClimateSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EBCF4245EE60F2112296F8 /* ClimateSummary.swift */; };
 		509F6087EEFEA0D442453999 /* LayerPickerSectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A281E5875C1AD70CE4E387D /* LayerPickerSectionHeader.swift */; };
-		51369CF0A2FFD12F9BE443B8 /* Cloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AAD175962C4A2A801932797 /* Cloud.swift */; };
 		5140F0B1DC3EE055AFC2EE60 /* StormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CBA28B4D1D7C834037BB6F0 /* StormView.swift */; };
 		516DE8E0B00BF648E965D879 /* TimeFormatPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112C51735660563451F20167 /* TimeFormatPreference.swift */; };
 		52C830F33744873FAAFCABD8 /* RadarMotionArrows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3CD284F297FD76E41C368E /* RadarMotionArrows.swift */; };
@@ -374,7 +367,6 @@
 		73DC4C38755CA4E28C137B27 /* WindParticleLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B400B47CACA7FC7B38BB51E8 /* WindParticleLayer.swift */; };
 		73EF48DC0C4ABE90EF32ECA5 /* SupportFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CF7E5DC40B8B771D650A35 /* SupportFooter.swift */; };
 		74F1666EB3E01EE39DC2601B /* WeatherSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BD16CE412FB89D901FC976 /* WeatherSnapshotStore.swift */; };
-		75603F7BBADF437A7545AB09 /* APIClient+Webcams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A35F6EF188964E8DBD7B5F0 /* APIClient+Webcams.swift */; };
 		76D5ED76F57341D2C5DFA1E4 /* EUAirQualityBand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85290A27784F20F3E0949FF7 /* EUAirQualityBand.swift */; };
 		77A217D9BC603B95605335B4 /* DailyEnsembleForecastCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647A9C3CC5680107F7E1D8B6 /* DailyEnsembleForecastCache.swift */; };
 		77BB76C73EBA384790CE72F4 /* UVIndexCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8FE7C08958860478BCD838 /* UVIndexCategory.swift */; };
@@ -416,7 +408,6 @@
 		8EC1DA241B67BC51F35B9D9A /* RainNowcastSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D114760B8E04C6F19057AA7 /* RainNowcastSummary.swift */; };
 		8F941BBA8A6B213950FCDFC1 /* AtmosphereSkyShaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F17374D6B0EC7BD79E03EC /* AtmosphereSkyShaderView.swift */; };
 		8FC74296AFC5BA8CF8906839 /* ForecastDaytimeTemperatureDisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9953BF9546B89C8BE1C9CB /* ForecastDaytimeTemperatureDisplayMode.swift */; };
-		9024A284B79D3CB9E3BF2ED6 /* APIClient+Webcams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A35F6EF188964E8DBD7B5F0 /* APIClient+Webcams.swift */; };
 		90E519036397000C977D5914 /* Storm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AAFD4F5C48494170378468A /* Storm.swift */; };
 		919C009C8090A7347D9779DD /* ClimateSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EBCF4245EE60F2112296F8 /* ClimateSummary.swift */; };
 		91FE2FDA3C4F216C05A7DB70 /* NotificationSettingsManager+Subscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6DE9FA86983DE79F43055C /* NotificationSettingsManager+Subscription.swift */; };
@@ -478,7 +469,6 @@
 		AC1000042FAA200000000001 /* RainRadarActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1000012FAA200000000001 /* RainRadarActivityAttributes.swift */; };
 		AC1000052FAA200000000001 /* RainRadarLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1000022FAA200000000001 /* RainRadarLiveActivityManager.swift */; };
 		AC1000062FAA200000000001 /* RainRadarLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1000072FAA200000000001 /* RainRadarLiveActivityWidget.swift */; };
-		AC1000082FAA200000000001 /* RainRadarLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1000072FAA200000000001 /* RainRadarLiveActivityWidget.swift */; };
 		ACAF06EA42120039C9290E82 /* MemberCardStickerEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11553591D5C419F5232A66A3 /* MemberCardStickerEditor.swift */; };
 		ACEEF6EE2991EB0C40E52AAF /* EnvironmentMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2F9A00000000001A /* EnvironmentMetric.swift */; };
 		AD0000192FAA100000000001 /* HourlyChartUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0000182FAA100000000001 /* HourlyChartUtilities.swift */; };
@@ -504,7 +494,6 @@
 		AD80001F2FE6000000000001 /* WeatherTileLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD80001E2FE6000000000001 /* WeatherTileLayer.swift */; };
 		AD8000202FE6000000000001 /* WeatherTileLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD80001E2FE6000000000001 /* WeatherTileLayer.swift */; };
 		AD8000222FE6000000000001 /* ModelGridLayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8000212FE6000000000001 /* ModelGridLayerState.swift */; };
-		AD8000232FE6000000000001 /* ModelGridLayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8000212FE6000000000001 /* ModelGridLayerState.swift */; };
 		AD9100013008000000000002 /* LocationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9100013008000000000001 /* LocationsView.swift */; };
 		AD9100023008000000000002 /* LocationCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9100023008000000000001 /* LocationCard.swift */; };
 		AD9100033008000000000002 /* LocationMapPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9100033008000000000001 /* LocationMapPicker.swift */; };
@@ -650,7 +639,6 @@
 		DA238FB86DE39939D4C24C99 /* ClassicCardBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4EB81676AD61F09BD49A24 /* ClassicCardBack.swift */; };
 		DC97F740AA7FB132AA8ED031 /* StarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00933209D1ABC44CD26DB82 /* StarsView.swift */; };
 		DD95ECBEC90A5C45596EF8C9 /* ClimateCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1000B0E2FF0000000000003 /* ClimateCopy.swift */; };
-		DEA80F85FF065381CC89FC2D /* WeatherColormap.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A57F8E7CC8DE61DAFADFA0 /* WeatherColormap.swift */; };
 		DED42C67CA9E47C3E18DE06C /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FA0E293F3FCD2D01A9E546 /* Location.swift */; };
 		DFDA11042FEE000000000002 /* DailyForecastWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFDA11042FEE000000000001 /* DailyForecastWidget.swift */; };
 		DFDA11042FEE000000000003 /* TemperatureRangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2512E97B2F70B000004670E4 /* TemperatureRangeView.swift */; };
@@ -720,7 +708,6 @@
 		FCE1908E37C55582051AC045 /* ForecastDaytimeTemperatureDisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9953BF9546B89C8BE1C9CB /* ForecastDaytimeTemperatureDisplayMode.swift */; };
 		FD35F72D880E1C88F06C9553 /* StationShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F5901633D10371C2DDD37 /* StationShared.swift */; };
 		FF1FA4F4008DC87E6D76E903 /* HourlyTimelineModel+Derivations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22C46809BC6EC37EEF8E3932 /* HourlyTimelineModel+Derivations.swift */; };
-		FFB5360BE43A82B4B111783F /* SettingService+MapLayers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20247385C983033A04DB96C /* SettingService+MapLayers.swift */; };
 		FFED622FDB844E08FEE0C3DD /* RadarSnapshotSmoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5922E2B87A81241A6D0932F3 /* RadarSnapshotSmoothing.swift */; };
 /* End PBXBuildFile section */
 
@@ -1077,7 +1064,6 @@
 		90AFEC539EF5A457060B60E4 /* AlertSeverityStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlertSeverityStyle.swift; sourceTree = "<group>"; };
 		95C98437CAD4103D8FAB4EA1 /* ExtremeTile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExtremeTile.swift; sourceTree = "<group>"; };
 		99D77E3A3A649934A8877134 /* WindField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WindField.swift; sourceTree = "<group>"; };
-		9AEFB87AE4B3000B4A770806 /* NotificationSettingsManager+LegacyMigration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NotificationSettingsManager+LegacyMigration.swift"; sourceTree = "<group>"; };
 		9B5A57C17B0AF4F2CE227089 /* WindFieldCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WindFieldCache.swift; sourceTree = "<group>"; };
 		9BA568253CABB5193CFEA0A4 /* ClimatePlaceholder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClimatePlaceholder.swift; sourceTree = "<group>"; };
 		9C1498F7B4AD0D84555016A4 /* ForecastSanitizingMiddlewareTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ForecastSanitizingMiddlewareTests.swift; sourceTree = "<group>"; };
@@ -1306,11 +1292,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				255BDD9F2BD9B2E40061E4EB /* Sentry in Frameworks */,
-				25B734172BD9BB86003C6756 /* SentrySwiftUI in Frameworks */,
 				25C4300F2AC36165001DA5FC /* OpenAPIRuntime in Frameworks */,
 				25C430122AC36173001DA5FC /* OpenAPIURLSession in Frameworks */,
 				AD60000A2FE4000000000001 /* MapLibre in Frameworks */,
-				255BDD9E2BD9B2E40061E4EB /* BuildFile in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1599,7 +1583,6 @@
 				DB8E13CE76082B4E17FA53BE /* ScreenshotFixtures.swift */,
 				404E75F3EC4155C91693B717 /* ScreenshotFixtureServer.swift */,
 				DB048D8FFB0DEDFE08B92F79 /* ScreenshotWidgetGallery.swift */,
-				AE83E52DB7E61D760AC7C3E3 /* SyntheticRadar.swift */,
 			);
 			path = Screenshots;
 			sourceTree = "<group>";
@@ -1972,7 +1955,6 @@
 				AC0000012FAA000000000001 /* NotificationSettingsManager.swift */,
 				8D6DE9FA86983DE79F43055C /* NotificationSettingsManager+Subscription.swift */,
 				426219EE76C70B244258AB55 /* NotificationSettingsManager+LiveActivity.swift */,
-				9AEFB87AE4B3000B4A770806 /* NotificationSettingsManager+LegacyMigration.swift */,
 				404D707481C9FB88B08EB97E /* APNsEnvironment.swift */,
 				FCA358F8A955DCCA00B76E68 /* NotificationSettingsManager+UNDelegate.swift */,
 				8DF79A3FE894A170028ACC0E /* BearerAuthMiddleware.swift */,
@@ -2165,6 +2147,7 @@
 				B0AD000B3007000000000001 /* OnboardingWelcomeStep.swift */,
 				B0AD000C3007000000000001 /* OnboardingTourStep.swift */,
 				B0AD000A3101000000000001 /* OnboardingMapStage.swift */,
+				AE83E52DB7E61D760AC7C3E3 /* SyntheticRadar.swift */,
 				B0AD000D3007000000000001 /* OnboardingFeatureStages.swift */,
 				B0AD00153007000000000001 /* OnboardingExtrasStage.swift */,
 				B0AD000E3007000000000001 /* OnboardingSampleData.swift */,
@@ -2424,7 +2407,6 @@
 			);
 			dependencies = (
 				A1F0A0032E00000100ABCDEF /* PBXTargetDependency */,
-				257EB3572BD8314200E46468 /* PBXTargetDependency */,
 			);
 			name = "Oscar°WatchWidgetExtension";
 			packageProductDependencies = (
@@ -2444,13 +2426,11 @@
 				3EB8900F251A55700028FED0 /* Resources */,
 				3EB8903A251A55980028FED0 /* Embed Foundation Extensions */,
 				25429BDE29E5F94300D5979F /* Embed Watch Content */,
-				99EB13A1B51E4E3299FDEFFF /* Upload Debug Symbols to Sentry */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				A1F0A0012E00000100ABCDEF /* PBXTargetDependency */,
-				25CBB6352B44648400223B69 /* PBXTargetDependency */,
 				3EB89035251A55980028FED0 /* PBXTargetDependency */,
 				25429BDC29E5F94300D5979F /* PBXTargetDependency */,
 			);
@@ -2459,7 +2439,6 @@
 				25C4300E2AC36165001DA5FC /* OpenAPIRuntime */,
 				25C430112AC36173001DA5FC /* OpenAPIURLSession */,
 				4EBF1FE0D46648989064EF72 /* Sentry */,
-				25B734162BD9BB86003C6756 /* SentrySwiftUI */,
 				AD6000092FE4000000000001 /* MapLibre */,
 			);
 			productName = "Oscar°";
@@ -2478,7 +2457,6 @@
 			);
 			dependencies = (
 				A1F0A0022E00000100ABCDEF /* PBXTargetDependency */,
-				253F708A2B53167D0075D093 /* PBXTargetDependency */,
 			);
 			name = "Oscar°WidgetExtension";
 			packageProductDependencies = (
@@ -2661,24 +2639,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		99EB13A1B51E4E3299FDEFFF /* Upload Debug Symbols to Sentry */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
-			);
-			name = "Upload Debug Symbols to Sentry";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script is responsable to upload debug symbols and source context for Sentry.\nif which sentry-cli >/dev/null; then\nexport SENTRY_ORG=philipp-bolte\nexport SENTRY_PROJECT=oscar\nERROR=$(sentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" 2>&1 >/dev/null)\nif [ ! $? -eq 0 ]; then\necho \"warning: sentry-cli - $ERROR\"\nfi\nelse\necho \"warning: sentry-cli not installed, download from https://github.com/getsentry/sentry-cli/releases\"\nfi\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		25429BCC29E5F94100D5979F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -2757,7 +2717,6 @@
 				23B14CBDDB1964EF07082FB9 /* CloudImageCache.swift in Sources */,
 				B464799E9E93921AE31DDBF2 /* CloudDeck.swift in Sources */,
 				D55AF17CBE4ED2FB9CFAB7DA /* APIClient+Stations.swift in Sources */,
-				9024A284B79D3CB9E3BF2ED6 /* APIClient+Webcams.swift in Sources */,
 				F7B149C9255C7A274ED74FBC /* OpenMeteoCustomer.swift in Sources */,
 				C303BAF6161248CA0603C996 /* UnitSync.swift in Sources */,
 				BDA916BD2A37BB690A1A41B0 /* ServerColormapStops.swift in Sources */,
@@ -2780,7 +2739,6 @@
 				25429BFB29E5FAC600D5979F /* LockscreenProvider.swift in Sources */,
 				257EB3602BD831D200E46468 /* CityService.swift in Sources */,
 				25429C0129E5FAF200D5979F /* TemperatureLockscreenWidget.swift in Sources */,
-				2502F6F82D2F3D2600636DC9 /* WeatherObservable.swift in Sources */,
 				25429C0029E5FAEF00D5979F /* PrecipitationLockscreenWidget.swift in Sources */,
 				BB1000212FF1000000000001 /* RainTimelineLockscreenWidget.swift in Sources */,
 				BB1000222FF1000000000001 /* UVIndexLockscreenWidget.swift in Sources */,
@@ -2811,7 +2769,6 @@
 				60746B1983F7CB44E5AD742E /* WeatherSnapshotStore.swift in Sources */,
 				A09C4BACB9706AAE9D0EA551 /* Location.swift in Sources */,
 				C2EE6319BD6361E41E2FA13E /* APIClient+Stations.swift in Sources */,
-				17A75DA7F2647FCA8F51CC24 /* APIClient+Webcams.swift in Sources */,
 				0C106D7CD9DCB63A3CC21972 /* OpenMeteoCustomer.swift in Sources */,
 				4886E44CC30868C0BE8ECBD7 /* ServerColormapStops.swift in Sources */,
 				C24C523441EE7CC86CB6C24B /* WidgetCache.swift in Sources */,
@@ -2901,7 +2858,6 @@
 				AC0000022FAA000000000001 /* NotificationSettingsManager.swift in Sources */,
 				AC1000032FAA200000000001 /* RainRadarActivityAttributes.swift in Sources */,
 				AC1000052FAA200000000001 /* RainRadarLiveActivityManager.swift in Sources */,
-				AC1000082FAA200000000001 /* RainRadarLiveActivityWidget.swift in Sources */,
 				25A1C0062F8D000100000001 /* NotificationSettingsView.swift in Sources */,
 				AA0000132F9A00000000001A /* AQIChart.swift in Sources */,
 				AA0000152F9A00000000001A /* UVChart.swift in Sources */,
@@ -2992,7 +2948,6 @@
 				49FD3C7516C8FF9B1424E620 /* DetailSectionPicker.swift in Sources */,
 				91FE2FDA3C4F216C05A7DB70 /* NotificationSettingsManager+Subscription.swift in Sources */,
 				CFA692E578EB1B2EBAAC5288 /* NotificationSettingsManager+LiveActivity.swift in Sources */,
-				325AD5ADC691585F66D9DDDB /* NotificationSettingsManager+LegacyMigration.swift in Sources */,
 				237EBFB83FC8F7F0970F0DBF /* APNsEnvironment.swift in Sources */,
 				71617CBFF642553CF9134C24 /* NotificationSettingsManager+UNDelegate.swift in Sources */,
 				2E1E1C46B173384601EA1826 /* BearerAuthMiddleware.swift in Sources */,
@@ -3243,7 +3198,6 @@
 				ADA200062FF7000000000001 /* RadarSharedDTOs.swift in Sources */,
 				AD80001D2FE6000000000001 /* RadarMotionData.swift in Sources */,
 				AD8000202FE6000000000001 /* WeatherTileLayer.swift in Sources */,
-				AD8000232FE6000000000001 /* ModelGridLayerState.swift in Sources */,
 				ADC100032FF9000000000001 /* CloudLayerState.swift in Sources */,
 				AD4000042FE2000000000001 /* NotificationNames.swift in Sources */,
 				253F70972B5319EC0075D093 /* PersistenceController.swift in Sources */,
@@ -3275,7 +3229,6 @@
 				BB1000132FF1000000000001 /* WindLockscreenWidget.swift in Sources */,
 				253F709C2B5333BE0075D093 /* APIResultExtensions.swift in Sources */,
 				2546516A29E4935600D8C13D /* LockscreenProvider.swift in Sources */,
-				2589E7CF2F4B55CD005BB633 /* OscarRadarState.swift in Sources */,
 				F81E483A9A8D051674ED4615 /* APIClient+Alerts.swift in Sources */,
 				B883AADA80F0072F460C9DE1 /* APIClient+RadarData.swift in Sources */,
 				78A540B4C5D0121AEC5497C3 /* RadarPalettes.swift in Sources */,
@@ -3310,17 +3263,13 @@
 				7BF721B81146A616EBFDE500 /* AtmosphereSnapshot.swift in Sources */,
 				E43E586F966AC144FFDC3DBE /* AtmosphereWeatherMapper.swift in Sources */,
 				38259FEA20D791D089451C0E /* WeatherAtmosphericAdapter.swift in Sources */,
-				51369CF0A2FFD12F9BE443B8 /* Cloud.swift in Sources */,
 				9886FA831DB4B29E2534C274 /* Storm.swift in Sources */,
 				436D8F7CBC7A83C94E95D87D /* StormDrop.swift in Sources */,
 				19FC7A4E079FE61E119881FC /* Color-Custom.swift in Sources */,
-				DEA80F85FF065381CC89FC2D /* WeatherColormap.swift in Sources */,
-				FFB5360BE43A82B4B111783F /* SettingService+MapLayers.swift in Sources */,
 				C114B166E917DE0338250814 /* PlaybackTicker.swift in Sources */,
 				AE0D49BEDB9839F2A33A907C /* ServerPalettes.swift in Sources */,
 				6B081C6FE8E3E8AC9D2B49EA /* CloudDeck.swift in Sources */,
 				0C8D7D8198580AE477DA49A7 /* APIClient+Stations.swift in Sources */,
-				75603F7BBADF437A7545AB09 /* APIClient+Webcams.swift in Sources */,
 				87574B466FA863FAEF181274 /* OpenMeteoCustomer.swift in Sources */,
 				6146E0813BABC5C1B3EFB16D /* ServerColormapStops.swift in Sources */,
 				7092E25370032D391E182506 /* WidgetCache.swift in Sources */,
@@ -3394,9 +3343,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		253F708A2B53167D0075D093 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-		};
 		25429BDC29E5F94300D5979F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 25429BCF29E5F94100D5979F /* Oscar°Watch Watch App */;
@@ -3406,12 +3352,6 @@
 			isa = PBXTargetDependency;
 			target = 25429BE529E5F9B000D5979F /* Oscar°WatchWidgetExtension */;
 			targetProxy = 25429BF229E5F9B300D5979F /* PBXContainerItemProxy */;
-		};
-		257EB3572BD8314200E46468 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-		};
-		25CBB6352B44648400223B69 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
 		};
 		3EB89035251A55980028FED0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -3460,7 +3400,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Oscar°Watch Watch App/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist, auch in deinen Widgets, wenn die App geschlossen ist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cloud.bolte.Oscar;
@@ -3488,12 +3428,11 @@
 				CODE_SIGN_ENTITLEMENTS = "Oscar°Watch Watch App/Oscar°Watch.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"Oscar°Watch Watch App/Preview Content\"";
-				DEVELOPMENT_TEAM = N6J2M765XY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Oscar°Watch Watch App/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist, auch in deinen Widgets, wenn die App geschlossen ist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Oscar zeigt dir damit das Wetter da, wo du gerade bist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cloud.bolte.Oscar;
@@ -3523,7 +3462,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Oscar°WatchWidget/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3549,11 +3487,9 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = "Oscar°WatchWidget/Oscar°WatchWidgetExtension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = N6J2M765XY;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Oscar°WatchWidget/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3637,7 +3573,6 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_STRICT_CONCURRENCY = complete;
 			};
 			name = Debug;
 		};
@@ -3681,7 +3616,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = N6J2M765XY;
-				"DEVELOPMENT_TEAM[sdk=*]" = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -3701,7 +3635,6 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_STRICT_CONCURRENCY = complete;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -3715,12 +3648,9 @@
 				CODE_SIGN_ENTITLEMENTS = "Oscar°/Oscar°.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"Oscar°/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Oscar°/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -3728,7 +3658,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = cloud.bolte.Oscar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -3746,7 +3675,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"Oscar°/Preview Content\"";
-				DEVELOPMENT_TEAM = N6J2M765XY;
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = (
 					HomeProvider.swift,
@@ -3763,8 +3691,6 @@
 					RadarProvider.swift,
 				);
 				INFOPLIST_FILE = "Oscar°/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Oscar;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -3772,7 +3698,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = cloud.bolte.Oscar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -3811,7 +3736,6 @@
 				CODE_SIGN_ENTITLEMENTS = "Oscar°Widget/Oscar°WidgetExtension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "";
-				DEVELOPMENT_TEAM = N6J2M765XY;
 				INFOPLIST_FILE = "Oscar°Widget/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -3964,7 +3888,7 @@
 			repositoryURL = "https://github.com/apple/swift-openapi-generator";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.0;
+				minimumVersion = 1.14.4;
 			};
 		};
 		25C4300D2AC36165001DA5FC /* XCRemoteSwiftPackageReference "swift-openapi-runtime" */ = {
@@ -3972,7 +3896,7 @@
 			repositoryURL = "https://github.com/apple/swift-openapi-runtime";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.0;
+				minimumVersion = 1.13.4;
 			};
 		};
 		25C430102AC36173001DA5FC /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */ = {
@@ -3980,7 +3904,7 @@
 			repositoryURL = "https://github.com/apple/swift-openapi-urlsession.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				minimumVersion = 1.4.0;
 			};
 		};
 		61BF2619978C4D10BB7D4A9F /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
@@ -3988,7 +3912,7 @@
 			repositoryURL = "https://github.com/getsentry/sentry-cocoa/";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 9.0.0;
+				minimumVersion = 9.36.1;
 			};
 		};
 		AD6000062FE4000000000003 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
@@ -3996,7 +3920,7 @@
 			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 7.0.0;
+				minimumVersion = 7.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -4021,10 +3945,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 25C430102AC36173001DA5FC /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */;
 			productName = OpenAPIURLSession;
-		};
-		25B734162BD9BB86003C6756 /* SentrySwiftUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = SentrySwiftUI;
 		};
 		25C4300E2AC36165001DA5FC /* OpenAPIRuntime */ = {
 			isa = XCSwiftPackageProductDependency;

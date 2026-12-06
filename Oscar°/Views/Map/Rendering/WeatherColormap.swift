@@ -1,14 +1,6 @@
-//
-//  WeatherColormap.swift
-//  Oscar°
-//
-//  Client-side colormap definitions for the map legends (kept in sync with the
-//  server palettes), plus the gradient line and vertical legend views.
-//
+// Legend colormaps (kept in sync with the server palettes) and the legend views.
 
 import SwiftUI
-
-// MARK: - Colormap
 
 enum WeatherColormap {
     case radar, temperature, wind, pressure
@@ -89,8 +81,6 @@ extension WeatherTileLayer {
     }
 }
 
-// MARK: - Storm-cell legend (shown while the Regenzellen layer is on)
-
 struct StormCellLegend: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -115,8 +105,6 @@ struct StormCellLegend: View {
         .accessibilityElement(children: .combine)
     }
 }
-
-// MARK: - Vertical legend (beside map badge)
 
 struct ColormapVerticalLegend: View {
     let colormap: WeatherColormap

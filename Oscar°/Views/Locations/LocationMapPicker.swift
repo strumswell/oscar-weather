@@ -1,18 +1,9 @@
-//
-//  LocationMapPicker.swift
-//  Oscar°
-//
-//  Fullscreen map for picking a place, on the app's MapLibre basemap: saved
-//  cities as emoji pins, a tap anywhere drops the city marker, and the bottom
-//  card offers the tapped place for preview/adding.
-//
+// Fullscreen MapLibre map for picking a place to preview or add.
 
 import CoreLocation
 import MapLibre
 import SwiftUI
 import UIKit
-
-// MARK: - MapLibre map (representable)
 
 struct MapLibreLocationPicker: UIViewRepresentable {
     let chips: [CityMapChip]
@@ -27,7 +18,6 @@ struct MapLibreLocationPicker: UIViewRepresentable {
         mapView.delegate = context.coordinator
         mapView.setCenter(initialCenter, zoomLevel: 7, animated: false)
         mapView.allowsTilting = false
-        // Never triggers the system prompt: enabled only once access exists.
         mapView.showsUserLocation = WeatherMapView.locationAuthorized
         mapView.logoView.isHidden = true
         mapView.attributionButton.isHidden = true
@@ -51,8 +41,6 @@ struct MapLibreLocationPicker: UIViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.syncAnnotations()
     }
-
-    // MARK: Coordinator
 
     @MainActor
     final class Coordinator: NSObject, @preconcurrency MLNMapViewDelegate {
@@ -124,8 +112,6 @@ struct MapLibreLocationPicker: UIViewRepresentable {
                 pickedAnnotation = pin
             }
         }
-
-        // MARK: Delegate (main-actor methods behind a @preconcurrency
 
         func mapView(_ mapView: MLNMapView, imageFor annotation: MLNAnnotation) -> MLNAnnotationImage? {
             var result: MLNAnnotationImage?

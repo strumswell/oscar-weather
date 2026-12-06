@@ -1,8 +1,3 @@
-//
-//  RainRadarLiveActivityManager.swift
-//  Oscar°
-//
-
 import ActivityKit
 import Foundation
 import OSLog

@@ -157,7 +157,7 @@ struct ClubVoucherView: View {
                 }
                 .padding(.bottom, 4)
                 .overlay(alignment: .bottom) {
-                    ClubDottedLine()
+                    HorizontalLine()
                         .stroke(MemberCardInk.color.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [2, 3]))
                         .frame(height: 1.5)
                 }
@@ -307,15 +307,6 @@ struct ClubVoucherView: View {
         Haptics.stamp()
         try? await Task.sleep(for: .milliseconds(250))
         Haptics.success()
-    }
-}
-
-private struct ClubDottedLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        }
     }
 }
 

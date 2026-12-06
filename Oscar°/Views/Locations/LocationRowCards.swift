@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Row cards
-
 struct CityCard: View {
     let personalization: PlacePersonalization
     let isDefault: Bool
@@ -79,7 +77,7 @@ extension View {
                 defaultButton
                 if let onNotifyHere {
                     Button(action: onNotifyHere) {
-                        Label("Benachrichtigungen hier", systemImage: "bell")
+                        Label("Mitteilungen hier", systemImage: "bell")
                     }
                 }
                 if let onDelete {

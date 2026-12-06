@@ -1,18 +1,4 @@
-//
-//  ScreenshotTests.swift
-//  Oscar°UITests
-//
-//  App Store screenshot run for fastlane snapshot: every test launches the app
-//  into a `-screenshotScene`, navigates through the real UI, and captures one
-//  numbered screenshot per scene. Deterministic data comes from the in-app
-//  fixture server (ScreenshotFixtureServer); only the map scenes and the radar
-//  widget composite show live radar.
-//
-//  snapshot() is always called with `timeWaitingForIdle: 0`: SnapshotHelper's
-//  default idle wait polls for a status-bar network spinner that no longer
-//  exists on modern iOS, so it burns its full 20 s timeout on every capture.
-//  Each scene already waits explicitly for its content instead.
-//
+// App Store screenshot run for fastlane snapshot; snapshot() uses timeWaitingForIdle: 0 because the default idle wait always times out.
 
 import XCTest
 
@@ -115,8 +101,6 @@ final class ScreenshotTests: XCTestCase {
             "Now screen never showed content"
         )
     }
-
-    // MARK: - Scenes
 
     func test01NowRain() {
         let app = launch(scene: "nowRain")
@@ -274,8 +258,6 @@ final class ScreenshotTests: XCTestCase {
         )
         snapshot("09_widgets", timeWaitingForIdle: 0)
     }
-
-    // MARK: - Library scenes
 
     func test20HourlyDetail() {
         let app = launch(scene: "hourlyDetail")
@@ -444,8 +426,6 @@ final class ScreenshotTests: XCTestCase {
         snapshot("34_places", timeWaitingForIdle: 0)
     }
 
-    // MARK: - Lock screen
-
     func test80LockNotifications() throws {
         try skipOnPad()
         let app = launch(scene: "lockNotifications")
@@ -473,8 +453,6 @@ final class ScreenshotTests: XCTestCase {
         snapshot("38_lock_live_activity", timeWaitingForIdle: 0)
         unlock()
     }
-
-    // MARK: - Lock screen helpers
 
     private var springboard: XCUIApplication {
         XCUIApplication(bundleIdentifier: "com.apple.springboard")

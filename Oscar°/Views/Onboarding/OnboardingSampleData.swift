@@ -1,8 +1,3 @@
-//
-//  OnboardingSampleData.swift
-//  Oscar°
-//
-
 import Foundation
 
 @MainActor

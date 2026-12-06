@@ -1,15 +1,7 @@
-//
-//  MapLayerPickerSheet.swift
-//  Oscar°
-//
-//  Apple-Maps-style "Kartenebenen" sheet: layer tiles grouped by kind and
-//  region, plus display toggles.
-//
+// Kartenebenen sheet: layer tiles grouped by kind and region, plus display toggles.
 
 import SwiftUI
 import UIKit
-
-// MARK: - Layer picker sheet
 
 struct MapLayerPickerSheet: View {
     @Bindable var settingsService: SettingService
@@ -72,8 +64,6 @@ struct MapLayerPickerSheet: View {
             }
         }
     }
-
-    // MARK: Sections
 
     private var radarSection: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -263,8 +253,6 @@ struct MapLayerPickerSheet: View {
         }
         .labelsHidden()
     }
-
-    // MARK: Selection
 
     private func isRadarSelected(_ region: RadarRegion) -> Bool {
         settingsService.oscarRadarLayer

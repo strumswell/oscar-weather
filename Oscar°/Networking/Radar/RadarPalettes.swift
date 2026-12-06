@@ -1,7 +1,5 @@
 import Foundation
 
-// MARK: - Value grid palette
-
 enum RadarPlasma {
     static let colormapId = "plasma"
     private struct Stop { let value: Double; let color: PixelRGBA }

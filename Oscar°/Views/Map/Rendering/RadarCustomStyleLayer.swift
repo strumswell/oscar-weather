@@ -1,10 +1,4 @@
-//
-//  RadarCustomStyleLayer.swift
-//  Oscar°
-//
-//  The radar/model value-grid layer, rendered inside MapLibre's Metal render
-//  loop (MLNCustomStyleLayer). See WeatherMapView.swift for the map architecture.
-//
+// The radar/model value-grid layer, rendered inside MapLibre's Metal render loop.
 
 import MapLibre
 import Metal
@@ -13,8 +7,6 @@ import UIKit
 
 private let mapLibreLogger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "Oscar", category: "WeatherMap")
-
-// MARK: - Custom style layer (radar rendered inside MapLibre's Metal render loop)
 
 final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     private static let shaderSource = """
@@ -194,12 +186,10 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     nonisolated(unsafe) private var veil = SIMD4<Float>.zero
     private var coverageSource: GridPayloadBox?
     private var snowTerrain: (id: String, texture: MTLTexture)?
-    /// Terrain id being inflated off the main actor, and the latest `setSnow` call waiting for it.
     private var snowInflatingID: String?
     private var snowPending: (overlay: RadarSnowOverlay, frameDate: Date, nextDate: Date?)?
     private var snowStepTextures: [String: MTLTexture] = [:]
     private var flakeTile: MTLTexture?
-    /// On-screen size of one flake tile (two flakes) in points; the zoom octaves keep it within ×0.7…1.4.
     private static let flakeTilePoints = 24.0
 
     nonisolated(unsafe) private var device: MTLDevice?
@@ -240,7 +230,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
             self.opacity = opacity
             return changed
         }
-        // Showing/hiding (radar ↔ model handover) must repaint even when no new frame is displayed.
         if opacityChanged { setNeedsDisplay() }
     }
 
@@ -259,8 +248,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         }
         setNeedsDisplay()
     }
-
-    // MARK: Lifecycle
 
     override func didMove(to mapView: MLNMapView) {
         MainActor.assumeIsolated {
@@ -352,8 +339,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         }
     }
 
-    // MARK: Content (main thread; the render thread only reads via the lock)
-
     @MainActor
     func setPalette(_ palette: [PixelRGBA]) {
         let device = stateLock.withLock { self.device }
@@ -376,8 +361,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         stateLock.withLock { paletteTexture = texture }
     }
 
-    /// Snow overlay for the frame pair about to be displayed; nil switches it off.
-    /// Returns false only when an overlay could not be applied because Metal is not set up yet.
     @MainActor @discardableResult
     func setSnow(_ overlay: RadarSnowOverlay?, frameDate: Date?, nextDate: Date?) -> Bool {
         let device = stateLock.withLock { self.device }
@@ -411,7 +394,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         snowStepTextures = snowStepTextures.filter { liveKeys.contains($0.key) }
         if flakeTile == nil { flakeTile = Self.makeFlakeTile(device: device) }
         guard let terrain = snowTerrain?.texture, let tile = flakeTile else { return true }
-        // Steps bracketing frame A; frame B reuses the pair.
         let after = overlay.steps.firstIndex { $0.date > frameDate } ?? overlay.steps.count - 1
         let stepA = overlay.steps[max(0, after - 1)], stepB = overlay.steps[after]
         func texture(_ step: RadarSnowOverlay.Step) -> MTLTexture? {
@@ -437,7 +419,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         return true
     }
 
-    /// Coverage mask of the radar region (nil: no veil). Returns false while Metal is not set up yet.
     @MainActor @discardableResult
     func setCoverage(_ mask: GridPayloadBox?, basemap: MapBasemapStyle) -> Bool {
         if mask !== coverageSource {
@@ -448,7 +429,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
             stateLock.withLock { coverageTexture = texture }
             setNeedsDisplay()
         }
-        // Premultiplied. Darkening is invisible on the near-black dark style, so it gets a light haze.
         let color: SIMD4<Float> = switch basemap {
         case .positron: SIMD4(64 / 255, 72 / 255, 92 / 255, 1) * 0.26
         case .fiord: SIMD4(0, 0, 0, 0.5)
@@ -462,7 +442,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         return true
     }
 
-    /// Box-shrinks the mask to ~15 km texels; the veil's B-spline then fades the edge over ~30 km.
     private static func softened(_ mask: RadarGridPayload, bounds: OscarRadarBounds?) -> RadarGridPayload {
         guard let bounds else { return mask }
         let kmPerPixel = (bounds.east - bounds.west) * 111
@@ -521,8 +500,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         return texture
     }
 
-    /// Flake tile, red = flake, green = the dark edge around it; one flake on the corners and
-    /// one (turned) in the centre, drawn at every mip level so small flakes stay crisp.
     private static func makeFlakeTile(device: MTLDevice) -> MTLTexture? {
         let side = 128
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
@@ -725,8 +702,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         stateLock.withLock { paletteTexture = nil }
     }
 
-    // MARK: Playback (display link owns phase + frame advancement)
-
     @MainActor
     func startPlayback(interval: TimeInterval = 0.5, interpolate: Bool,
                        advance: @escaping () -> Void) {
@@ -773,8 +748,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         }
         setNeedsDisplay()
     }
-
-    // MARK: Draw (called by MapLibre every rendered frame)
 
     private var didLogFirstDraw = false
 
@@ -833,10 +806,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         let uvs: [SIMD2<Float>] = [
             SIMD2(0, 0), SIMD2(1, 0), SIMD2(0, 1), SIMD2(1, 1),
         ]
-        // Flake lattice in map space: tile size is fixed per power-of-two zoom level and the
-        // shader cross-fades to the next level over the upper half of each octave.
         let zoom = context.zoomLevel + 0.5
-        // Capped: past z14 the lattice coordinate outgrows float precision; flakes then scale with the map.
         let octave = min(14, zoom.rounded(.down))
         let fraction = zoom - octave
         let tiles = 512.0 * pow(2.0, octave) / Self.flakeTilePoints
@@ -852,7 +822,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
 
         renderEncoder.setDepthStencilState(depthStencilState)
         if let veilPipeline = snapshot.veilPipeline, let coverage = snapshot.coverage, snapshot.veil.w > 0 {
-            // Image uv → clip as a 3×3 homography (same plane mapping as `clip`), inverted for the shader.
             let west = WebMercator.unitX(longitude: bounds.west) * worldSize
             let north = WebMercator.unitY(latitude: bounds.north) * worldSize
             let planeToClip = simd_double3x3(columns: (
@@ -879,7 +848,6 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
         renderEncoder.setFragmentTexture(textureB ?? textureA, index: 1)
         renderEncoder.setFragmentTexture(paletteTexture, index: 2)
         renderEncoder.setFragmentTexture(flowTexture, index: 3)
-        // Unused slots still need a texture; the shader skips them while snow.z is 0.
         renderEncoder.setFragmentTexture(snapshot.snow?.a ?? textureA, index: 4)
         renderEncoder.setFragmentTexture(snapshot.snow?.b ?? textureA, index: 5)
         renderEncoder.setFragmentTexture(snapshot.snow?.terrain ?? textureA, index: 6)

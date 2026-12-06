@@ -1,8 +1,3 @@
-//
-//  MemberCardGlow.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 extension MemberTier {

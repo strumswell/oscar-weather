@@ -1,8 +1,3 @@
-//
-//  MapLegendStack.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct MapLegendStack: View {

@@ -1,9 +1,3 @@
-//
-//  CityService.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 18.08.21.
-//
 import CoreData
 import CoreLocation
 import SwiftUI

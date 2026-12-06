@@ -40,10 +40,10 @@ struct LayerTile: View {
                     .scaledToFill()
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
+            .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(.primary.opacity(0.1), lineWidth: 1)
-            )
+            }
             .padding(3)
             .overlay {
                 if isSelected {

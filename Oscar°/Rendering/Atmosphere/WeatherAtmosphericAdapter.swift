@@ -1,9 +1,4 @@
-//
-//  WeatherAtmosphericAdapter.swift
-//  Oscar°
-//
-//  Compatibility facade for widget and legacy background callers.
-//
+// Compatibility facade for widget and legacy background callers.
 
 import CoreLocation
 import OSLog

@@ -1,4 +1,5 @@
 import CoreLocation
+import MapKit
 import SwiftUI
 
 struct CityMapChip: Equatable {
@@ -167,10 +168,10 @@ struct LocationMapSheet: View {
         }
         .padding(14)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
+        .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .strokeBorder(.white.opacity(0.08), lineWidth: 1)
-        )
+        }
         .padding(.horizontal, 16)
         .padding(.bottom, 16)
     }
@@ -196,9 +197,8 @@ struct LocationMapSheet: View {
     }
 
     private func resolveName(for coordinate: CLLocationCoordinate2D) async {
-        let geocoder = CLGeocoder()
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        let placemark = try? await geocoder.reverseGeocodeLocation(location).first
+        let item = try? await MKReverseGeocodingRequest(location: location)?.mapItems.first
 
         guard !Task.isCancelled, var current = picked,
               current.latitude == coordinate.latitude,
@@ -206,13 +206,11 @@ struct LocationMapSheet: View {
             return
         }
         current.isResolving = false
-        if let placemark {
-            current.name = placemark.locality ?? placemark.name
-            current.detail = [placemark.administrativeArea, placemark.country]
-                .compactMap { $0 }
-                .joined(separator: ", ")
-            if current.detail?.isEmpty == true {
-                current.detail = nil
+        if let item {
+            let city = item.townName
+            current.name = city.isEmpty ? item.name : city
+            if let region = item.addressRepresentations?.regionName, !region.isEmpty {
+                current.detail = region
             }
         }
         withAnimation(.snappy) {

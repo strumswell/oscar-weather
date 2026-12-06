@@ -1,14 +1,4 @@
-//
-//  ClassicWeatherCard.swift
-//  Oscar°
-//
-//  The front of the iOS 6 weather card: sun, moon and clouds over the top
-//  edge, city and temperature, a horizontal hourly strip for the tapped day,
-//  the day rows (scrolling inside the card), and the footer with the map
-//  button, update time and the ⓘ button.
-//  All sizes are the 320pt-screen originals times `scale`. Dynamic Type is
-//  deliberately not applied: the card is a fixed, pixel-driven layout.
-//
+// Front of the iOS 6 weather card, a fixed pixel layout scaled from the 320pt originals.
 
 import SwiftUI
 
@@ -44,16 +34,14 @@ struct ClassicWeatherCard: View {
         }
         .frame(maxHeight: .infinity)
         .foregroundStyle(.white)
-        .background(cardFill)
+        .background { cardFill }
         .clipShape(.rect(cornerRadius: 10 * scale))
-        .overlay(cardShine)
+        .overlay { cardShine }
         .overlay(alignment: .top) { heroArt }
         .padding(.top, Self.heroOverhang * scale)
     }
 
     static let heroOverhang: CGFloat = 36
-
-    // MARK: - Header
 
     private var header: some View {
         let current = forecast?.payload.current
@@ -102,8 +90,6 @@ struct ClassicWeatherCard: View {
             .offset(y: -Self.heroOverhang * scale)
         }
     }
-
-    // MARK: - Hourly strip
 
     private var hourlyStrip: some View {
         ScrollView(.horizontal) {
@@ -155,8 +141,6 @@ struct ClassicWeatherCard: View {
         }
         return result
     }
-
-    // MARK: - Day rows
 
     private var dayRows: some View {
         let daily = forecast?.payload.daily
@@ -213,8 +197,6 @@ struct ClassicWeatherCard: View {
         .clipped()
     }
 
-    // MARK: - Footer
-
     private var footer: some View {
         HStack {
             Button(action: onMap) {
@@ -228,7 +210,7 @@ struct ClassicWeatherCard: View {
             .accessibilityLabel(Text("Karte"))
             Spacer()
             if let updatedAt {
-                Text("Aktualisiert").bold() + Text(verbatim: " \(updatedAt.formatted(date: .numeric, time: .shortened))")
+                Text("\(Text("Aktualisiert").bold()) \(updatedAt.formatted(date: .numeric, time: .shortened))")
             }
             Spacer()
             Button(action: onInfo) {
@@ -246,8 +228,6 @@ struct ClassicWeatherCard: View {
         .frame(height: 26 * scale)
         .background(Color.black.opacity(0.25))
     }
-
-    // MARK: - Style
 
     private static let lowTemperatureColor = Color(red: 0.58, green: 0.68, blue: 0.86)
 
@@ -278,8 +258,9 @@ struct ClassicWeatherCard: View {
 
     private func degrees(_ value: Double?, size: CGFloat, weight: String) -> Text {
         guard let value else { return Text(verbatim: "–").font(.custom(weight, fixedSize: size)) }
-        return Text(verbatim: "\(SettingService.shared.temperatureUnit.rounded(value))").font(.custom(weight, fixedSize: size))
-            + Text(verbatim: "°").font(.custom(weight, fixedSize: size * 0.55)).baselineOffset(size * 0.45)
+        let number = Text(verbatim: "\(SettingService.shared.temperatureUnit.rounded(value))").font(.custom(weight, fixedSize: size))
+        let degree = Text(verbatim: "°").font(.custom(weight, fixedSize: size * 0.55)).baselineOffset(size * 0.45)
+        return Text("\(number)\(degree)")
     }
 
     private func rounded(_ value: Double?) -> String {

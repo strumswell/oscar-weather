@@ -138,8 +138,6 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     }
   }
 
-  // MARK: - Technical specs (from the provider model overview)
-
   private var resolutionMinKm: Double? {
     switch self {
     case .bestMatch: return nil

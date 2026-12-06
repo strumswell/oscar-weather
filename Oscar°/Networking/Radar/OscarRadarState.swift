@@ -1,10 +1,4 @@
-//
-//  OscarRadarState.swift
-//  Oscar°
-//
-//  Timeline state for the live radar layer: metadata + frame grid loading,
-//  playback and scrubbing.
-//
+// Timeline state for the live radar layer: frame loading, playback and scrubbing.
 
 import CoreLocation
 import Foundation
@@ -12,8 +6,6 @@ import Observation
 import UIKit
 import os
 
-/// Inputs of the snow overlay (see `RadarCustomStyleLayer.setSnow`): hourly sea-level
-/// wet-bulb rasters plus one terrain raster, both over the radar's image bounds.
 struct RadarSnowOverlay {
     struct Step {
         let key: String
@@ -21,10 +13,8 @@ struct RadarSnowOverlay {
         let payload: RadarGridPayload
     }
     let id: String
-    /// The terrain only changes with the region, so the layer keeps its texture across hours.
     let terrainID: String
     let steps: [Step]
-    /// Kept deflated (under 1 MB); the layer inflates it once into its texture.
     let terrainData: Data
     let snowBelow: Double
     let rainAbove: Double
@@ -51,14 +41,12 @@ struct PrecipTap: Identifiable {
 final class OscarRadarState {
     var frames: [OscarRadarFrame?] = []
     private(set) var snow: RadarSnowOverlay?
-    /// Set by the map from the user's setting; the assets load only while it is on.
     @ObservationIgnored var snowWanted = false {
         didSet { if snowWanted != oldValue { refreshSnow() } }
     }
     @ObservationIgnored private var snowInfo: Components.Schemas.RadarSnow?
     @ObservationIgnored private var snowTask: Task<Void, Never>?
     @ObservationIgnored private var snowTerrainTask: Task<Void, Never>?
-    /// Hourly fields + coarse relief load while the toggle is on; the terrain only once snow is possible in view.
     @ObservationIgnored private var snowStepsID: String?
     @ObservationIgnored private var snowLoadingID: String?
     @ObservationIgnored private var snowSteps: [RadarSnowOverlay.Step] = []
@@ -72,7 +60,6 @@ final class OscarRadarState {
 
     var bounds: OscarRadarBounds?
     private(set) var motion: RadarMotionData?
-    /// Where the region's radars see (255) or not (0), over `bounds`; nil draws no veil.
     private(set) var coverage: GridPayloadBox?
     @ObservationIgnored private var coverageData: Data?
     private(set) var region: RadarRegion = .germany
@@ -109,8 +96,6 @@ final class OscarRadarState {
         Self.instances.add(self)
     }
 
-    // MARK: - Derived state
-
     var currentFrame: OscarRadarFrame? {
         frame(at: renderFrameIndex ?? currentFrameIndex)
     }
@@ -139,8 +124,6 @@ final class OscarRadarState {
     var isSelectedFrameReady: Bool {
         frames.indices.contains(currentFrameIndex) && frames[currentFrameIndex] != nil
     }
-
-    // MARK: - Grid residency
 
     private static let gridResidencyBudget = adaptiveCacheBudget(
         fraction: 0.16, floor: 64 * 1024 * 1024, cap: 512 * 1024 * 1024)
@@ -178,8 +161,6 @@ final class OscarRadarState {
             state.evictFrames(outside: keep)
         }
     }
-
-    // MARK: - Region
 
     func setRegion(_ newRegion: RadarRegion) {
         guard newRegion != region else { return }
@@ -224,8 +205,6 @@ final class OscarRadarState {
         await reloadForCurrentRegion()
     }
 
-    // MARK: - Staged frames
-
     func showStagedFrames(_ staged: [OscarRadarFrame], dates: [Date], bounds: OscarRadarBounds, motion: RadarMotionData?) {
         resetForSourceChange()
         suppressSelectionSideEffects = true
@@ -240,8 +219,6 @@ final class OscarRadarState {
         lastMetadataLoad = Date()
     }
 
-    // MARK: - Loading
-
     func loadAllFrames() async {
         await loadFrames()
     }
@@ -250,8 +227,6 @@ final class OscarRadarState {
         await bootstrapTask?.value
         while !loadingFrameIndices.isEmpty { await nextLoadCompletion() }
     }
-
-    // MARK: - Playback
 
     func play() {
         guard hasAnyLoadedFrame else { return }
@@ -300,8 +275,6 @@ final class OscarRadarState {
         isMapInteracting = false
         pumpLoads()
     }
-
-    // MARK: - Private Helpers
 
     private func loadFrames() async {
         bootstrapTask?.cancel()
@@ -497,7 +470,6 @@ final class OscarRadarState {
         let region = self.region.pathComponent
         let id = "\(region)|" + info.steps.map(\.key).joined(separator: ",")
         guard snowStepsID != id else {
-            // Retries a failed terrain download on the next metadata reload.
             if snowActive, snow == nil, snowTerrainTask == nil {
                 snowEvaluatedFor = ("", nil, nil)
                 evaluateSnow()
@@ -507,7 +479,6 @@ final class OscarRadarState {
         guard snowLoadingID != id else { return }
         snowTask?.cancel()
         snowLoadingID = id
-        // A new hour only adds a step: keep the steps already decoded.
         let previous = snowSteps
         let relief = snowRelief
         snowTask = Task { [weak self] in
@@ -527,7 +498,6 @@ final class OscarRadarState {
                 steps.append(.init(key: step.key, date: date, payload: payload))
             }
             guard let self, !Task.isCancelled else { return }
-            // Whoever cancelled this task already reset or replaced snowLoadingID.
             if self.snowLoadingID == id { self.snowLoadingID = nil }
             guard !steps.isEmpty, self.snowWanted, self.region.pathComponent == region else { return }
             self.snowStepsID = id
@@ -537,7 +507,6 @@ final class OscarRadarState {
         }
     }
 
-    /// Called from the map's sync while it is not being moved.
     func setSnowView(_ view: OscarRadarBounds?) {
         snowView = view
         evaluateSnow()
@@ -661,8 +630,6 @@ final class OscarRadarState {
             fieldScale: info.field_scale, fieldOffset: info.field_offset, terrainScale: info.terrain_scale)
     }
 
-    /// True when any field cell inside `view` has a ground wet-bulb at or below `threshold` in any step.
-    /// Rasters are Web-Mercator over `radar`, row 0 north. Mismatched rasters count as possible.
     nonisolated static func snowPossible(
         fields: [RadarGridPayload], relief: RadarGridPayload, view: OscarRadarBounds?, radar: OscarRadarBounds?,
         fieldScale: Double, fieldOffset: Double, lapse: Double, threshold: Double

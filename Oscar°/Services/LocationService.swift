@@ -1,17 +1,8 @@
-//
-//  LocationService.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 18.11.23.
-//
-
 import Foundation
 import CoreLocation
 import SwiftUI
 import OSLog
-#if os(watchOS)
 import MapKit
-#endif
 
 @MainActor
 @Observable
@@ -187,16 +178,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         let longitude = coordinates.longitude
         do {
             let geocoded = try await withTimeout(seconds: 6) {
-                let location = CLLocation(latitude: latitude, longitude: longitude)
-                #if os(watchOS)
-                return try await mapKitReverseGeocode(location)
-                #else
-                let placemarks = try await reverseGeocode(location)
-                guard let placemark = placemarks.first else {
-                    return (name: "", countryCode: String?.none)
-                }
-                return (name: placemark.locality ?? "", countryCode: placemark.isoCountryCode)
-                #endif
+                try await mapKitReverseGeocode(CLLocation(latitude: latitude, longitude: longitude))
             }
             if !geocoded.name.isEmpty {
                 lastGeocoded = (coordinates, geocoded.name, geocoded.countryCode)
@@ -207,18 +189,6 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         }
 
         return ("", nil)
-    }
-    
-    func getLocation() async -> Location {
-        let coordinates = getCoordinates()
-        let info = await getPlacemarkInfo()
-        
-        let location = Location()
-        location.coordinates = coordinates
-        location.name = info.name
-        location.countryCode = info.countryCode
-        
-        return location
     }
     
     private func applyManagerAuthorizationStatus() {
@@ -260,10 +230,27 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     }
 }
 
-#if os(watchOS)
 private struct SendableGeocodingRequest: @unchecked Sendable {
     let request: MKReverseGeocodingRequest?
 }
+
+extension MKMapItem {
+    var townName: String {
+        let address = addressRepresentations
+        let city = address?.cityName ?? ""
+        if city == address?.regionName, self.address?.shortAddress?.hasSuffix(city) != true { return "" }
+        guard city.contains(","),
+              let town = self.address?.shortAddress?.components(separatedBy: ", ").last,
+              !town.isEmpty else { return city }
+        return town
+    }
+}
+
+private let sovereignCountryCodes = [
+    "PR": "US", "GU": "US", "VI": "US",
+    "JE": "GB", "GG": "GB", "IM": "GB",
+    "AX": "FI", "SJ": "NO",
+]
 
 private func mapKitReverseGeocode(_ location: CLLocation) async throws -> (name: String, countryCode: String?) {
     let box = SendableGeocodingRequest(request: MKReverseGeocodingRequest(location: location))
@@ -275,34 +262,14 @@ private func mapKitReverseGeocode(_ location: CLLocation) async throws -> (name:
         guard let item = mapItems.first else {
             return ("", String?.none)
         }
-        let name = item.addressRepresentations?.cityName ?? item.name ?? ""
-        return (name, item.addressRepresentations?.region?.identifier)
+        let region = item.addressRepresentations?.region?.identifier
+        var name = item.townName
+        #if os(watchOS)
+        if name.isEmpty, item.addressRepresentations?.cityName == nil { name = item.name ?? "" }
+        #endif
+        return (name, region.map { sovereignCountryCodes[$0] ?? $0 })
     } onCancel: {
         box.request?.cancel()
-    }
-}
-#endif
-
-private struct SendableGeocoder: @unchecked Sendable {
-    let geocoder = CLGeocoder()
-}
-
-private func reverseGeocode(_ location: CLLocation) async throws -> [CLPlacemark] {
-    let box = SendableGeocoder()
-    return try await withTaskCancellationHandler {
-        try await withCheckedThrowingContinuation { continuation in
-            box.geocoder.reverseGeocodeLocation(location) { placemarks, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let placemarks = placemarks {
-                    continuation.resume(returning: placemarks)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "CLGeocoderError", code: 0, userInfo: nil))
-                }
-            }
-        }
-    } onCancel: {
-        box.geocoder.cancelGeocode()
     }
 }
 

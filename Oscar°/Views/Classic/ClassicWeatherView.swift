@@ -1,13 +1,4 @@
-//
-//  ClassicWeatherView.swift
-//  Oscar°
-//
-//  The iOS 6 weather app: one card per place on a black stage, swiped
-//  horizontally, page dots underneath. Replaces the tab bar while the
-//  classic theme is on (see RootTabView). The ⓘ flips the screen over to
-//  the place list, which is also where the modern settings sheet is reached.
-//  The logo in the card's footer opens the map with classic chrome.
-//
+// The iOS 6 weather app: one card per place, swiped horizontally, replacing the tab bar.
 
 import SwiftUI
 

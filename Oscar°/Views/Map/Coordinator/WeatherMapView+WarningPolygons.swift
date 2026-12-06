@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Severe-weather warning polygons
-
 extension WeatherMapView.Coordinator {
     struct AlertFetchBox {
         let minLat: Double

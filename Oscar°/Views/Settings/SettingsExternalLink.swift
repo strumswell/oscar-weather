@@ -1,8 +1,3 @@
-//
-//  SettingsExternalLink.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct SettingsExternalLink<Label: View>: View {

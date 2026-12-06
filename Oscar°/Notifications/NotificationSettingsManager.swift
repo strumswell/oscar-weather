@@ -1,10 +1,3 @@
-//
-//  NotificationSettingsManager.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 18.04.26.
-//
-
 import ActivityKit
 import CoreLocation
 import Foundation
@@ -55,7 +48,6 @@ final class NotificationSettingsManager: NSObject {
     let liveActivityPushToStartTokenKey = "notificationLiveActivityPushToStartToken"
     let syncedLiveActivityPushToStartTokenKey = "notificationSyncedLiveActivityPushToStartToken"
     let pendingLiveActivityReportsKey = "notificationPendingLiveActivityReports"
-    let legacyDeregistrationCompletedKey = "notificationDidDeregisterLegacyRadarSubscription"
     let notificationPlaceLatitudeKey = "notificationPlaceLatitude"
     let notificationPlaceLongitudeKey = "notificationPlaceLongitude"
     @ObservationIgnored private var subscriptionSyncTask: Task<Void, Never>?
@@ -83,8 +75,6 @@ final class NotificationSettingsManager: NSObject {
     func configureOnLaunch() async {
         UNUserNotificationCenter.current().delegate = self
         notificationLogger.info("Lifecycle: configureOnLaunch started; enabled=\(self.enabled, privacy: .public) storedCredentials=\(self.hasStoredSubscriptionCredentials, privacy: .public)")
-
-        deregisterLegacyRadarSubscriptionIfNeeded()
 
         await refreshAuthorizationStatus()
 

@@ -1,8 +1,3 @@
-//
-//  CloudImageCache.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct CloudSpriteKey: Hashable {

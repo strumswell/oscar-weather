@@ -1,9 +1,4 @@
-//
-//  WeatherModelInfoView.swift
-//  Oscar°
-//
-//  Weather-model explainer pushed from the layer picker's section headers.
-//
+// Weather-model explainer pushed from the layer picker.
 
 import SwiftUI
 

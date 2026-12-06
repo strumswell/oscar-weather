@@ -7,7 +7,19 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "Oscar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Oscar"
           }
         }
@@ -19,7 +31,19 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "Oscar°Watch Watch App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar°Watch Watch App"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Oscar°Watch Watch App"
           }
         }
@@ -31,19 +55,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar zeigt dir damit das Wetter da, wo du gerade bist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy."
+            "value" : "Oscar zeigt dir damit das Wetter da, wo du gerade bist, auch in deinen Widgets, wenn die App geschlossen ist. Für Vorhersage und Radar wird dein Standort auf ca. 100 m gerundet an Open-Meteo und Oscars Server gesendet, den Ortsnamen ermittelt Apple. Mehr unter oscars.love/privacy."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar uses it to show the weather where you are. For forecasts and radar, your location is sent to Open-Meteo and Oscar’s server, rounded to about 100 m; Apple determines the place name. More at oscars.love/privacy."
+            "value" : "Oscar uses it to show the weather where you are, also in your widgets when the app is closed. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Oscar bunu bulunduğun yerin hava durumunu göstermek için kullanır. Tahmin ve radar için konumun yaklaşık 100 m’ye yuvarlanarak Open-Meteo’ya ve Oscar’ın sunucusuna gönderilir; yer adını Apple belirler. Daha fazlası: oscars.love/privacy."
+            "state" : "translated",
+            "value" : "Oscar konumunuzu, bulunduğunuz yerin hava durumunu göstermek için kullanır; uygulama kapalıyken widget'larınızda da. Tahmin ve radar için konumunuz yaklaşık 100 m'ye yuvarlanarak Open-Meteo'ya ve Oscar'ın sunucusuna gönderilir. Yer adını Apple belirler. Daha fazlası: oscars.love/privacy."
           }
         }
       }
@@ -60,13 +84,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar uses it to show the weather where you are. For forecasts and radar, your location is sent to Open-Meteo and Oscar’s server, rounded to about 100 m; Apple determines the place name. More at oscars.love/privacy."
+            "value" : "Oscar uses it to show the weather where you are. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Oscar bunu bulunduğun yerin hava durumunu göstermek için kullanır. Tahmin ve radar için konumun yaklaşık 100 m’ye yuvarlanarak Open-Meteo’ya ve Oscar’ın sunucusuna gönderilir; yer adını Apple belirler. Daha fazlası: oscars.love/privacy."
+            "state" : "translated",
+            "value" : "Oscar konumunuzu, bulunduğunuz yerin hava durumunu göstermek için kullanır. Tahmin ve radar için konumunuz yaklaşık 100 m'ye yuvarlanarak Open-Meteo'ya ve Oscar'ın sunucusuna gönderilir. Yer adını Apple belirler. Daha fazlası: oscars.love/privacy."
           }
         }
       }

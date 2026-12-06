@@ -1,10 +1,3 @@
-//
-//  UnitSettings.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 06.07.24.
-//
-
 import SwiftUI
 
 struct UnitSettings: View {

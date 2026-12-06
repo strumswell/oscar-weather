@@ -393,21 +393,17 @@ paths:
                         items:
                           type: number
                       windspeed_80m:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       windspeed_120m:
                         type: array
                         items:
                           type: number
                       windspeed_180m:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       winddirection_10m:
                         type: array
                         items:
@@ -421,17 +417,13 @@ paths:
                         items:
                           type: number
                       winddirection_180m:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       windgusts_10m:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       shortwave_radiation:
                         type: array
                         items:
@@ -485,59 +477,41 @@ paths:
                         items:
                           type: number
                       soil_temperature_0cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_temperature_6cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_temperature_18cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_temperature_54cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_moisture_0_1cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_moisture_1_3cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_moisture_3_9cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_moisture_9_27cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       soil_moisture_27_81cm:
-                        type: array
-                        nullable: true
+                        type: [array, "null"]
                         items:
-                          nullable: true
-                          type: number
+                          type: [number, "null"]
                       is_day:
                         type: array
                         items:
@@ -731,8 +705,7 @@ paths:
                   type: object
                   properties:
                     alert:
-                      type: object
-                      nullable: true
+                      type: [object, "null"]
                       properties:
                         zoneId:
                           type: string
@@ -790,8 +763,7 @@ paths:
                               text:
                                 type: string
                               special_text:
-                                type: array
-                                nullable: true
+                                type: [array, "null"]
                                 items:
                                   type: object
                                   properties:
@@ -800,12 +772,10 @@ paths:
                                     link:
                                       type: string
                               tcisURL:
-                                type: string
-                                nullable: true
+                                type: [string, "null"]
                         hwyAlerts:
-                          type: array
+                          type: [array, "null"]
                           items: {}
-                          nullable: true
   /radar/series:
     servers:
       - url: https://server.oscars.love
@@ -1623,11 +1593,9 @@ components:
         description_de:
           type: string
         instruction_en:
-          type: string
-          nullable: true
+          type: [string, "null"]
         instruction_de:
-          type: string
-          nullable: true
+          type: [string, "null"]
     AlertLocation:
       type: object
       properties:
@@ -1963,13 +1931,11 @@ components:
         admin4:
           type: string
         population:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         postcodes:
-          type: array
+          type: [array, "null"]
           items:
             type: string
-          nullable: true
     HourlyUnits:
       type: object
       properties:

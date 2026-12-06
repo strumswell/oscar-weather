@@ -1,8 +1,3 @@
-//
-//  OnboardingNotificationsStep.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingNotificationsStep: View {

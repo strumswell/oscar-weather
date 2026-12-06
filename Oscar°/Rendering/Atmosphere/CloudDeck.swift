@@ -1,8 +1,3 @@
-//
-//  CloudDeck.swift
-//  Oscar°
-//
-
 import Foundation
 
 struct CloudDeck: Equatable {

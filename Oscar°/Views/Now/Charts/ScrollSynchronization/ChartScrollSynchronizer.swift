@@ -52,23 +52,7 @@ final class ChartScrollSynchronizer {
     private weak var activeScrollView: UIScrollView?
     nonisolated(unsafe) private var displayLink: CADisplayLink?
     private var lastNormalizedOffset: CGFloat?
-    private var lastNotifiedOffset: CGFloat?
     private var idleFrameCount = 0
-
-    var onNormalizedOffsetChange: ((CGFloat) -> Void)?
-
-    func scroll(toNormalizedOffset offset: CGFloat) {
-        let clamped = min(max(offset, 0), 1)
-        lastNormalizedOffset = clamped
-        for entry in entries.values {
-            guard let scrollView = entry.scrollView else { continue }
-            setNormalizedOffset(clamped, on: scrollView)
-        }
-        if lastNotifiedOffset != clamped {
-            lastNotifiedOffset = clamped
-            onNormalizedOffsetChange?(clamped)
-        }
-    }
 
     func register(_ scrollView: UIScrollView) {
         removeDeallocatedEntries()
@@ -107,7 +91,6 @@ final class ChartScrollSynchronizer {
         detachAllEntries()
         activeScrollView = nil
         lastNormalizedOffset = nil
-        lastNotifiedOffset = nil
         idleFrameCount = 0
         stopDisplayLink()
     }
@@ -191,11 +174,6 @@ final class ChartScrollSynchronizer {
         for entry in entries.values {
             guard let target = entry.scrollView, target !== source else { continue }
             setNormalizedOffset(normalizedOffset, on: target)
-        }
-
-        if abs((lastNotifiedOffset ?? -1) - normalizedOffset) > 0.002 {
-            lastNotifiedOffset = normalizedOffset
-            onNormalizedOffsetChange?(normalizedOffset)
         }
     }
 

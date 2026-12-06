@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Storm cells
-
 extension WeatherMapView.Coordinator {
     func syncStormCells(style: MLNStyle, active: Bool, region: RadarRegion) {
         guard active else {

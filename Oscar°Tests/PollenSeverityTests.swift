@@ -1,9 +1,4 @@
-//
-//  PollenSeverityTests.swift
-//  Oscar°Tests
-//
-//  Pure-logic tests for pollen tier thresholds and ordering.
-//
+// Pollen tier thresholds and ordering.
 
 import Testing
 @testable import Oscar_

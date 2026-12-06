@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Satellite clouds (own layer with its own timeline)
-
 extension WeatherMapView.Coordinator {
     func syncClouds(
         style: MLNStyle, active: Bool,

@@ -1,8 +1,3 @@
-//
-//  WatchRootView.swift
-//  Oscar°Watch Watch App
-//
-
 import SwiftUI
 
 struct WatchRootView: View {

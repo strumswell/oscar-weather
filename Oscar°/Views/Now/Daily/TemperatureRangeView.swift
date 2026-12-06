@@ -115,10 +115,10 @@ struct TemperatureRangeView: View {
       Circle()
         .fill(.white)
         .frame(width: dotSize, height: dotSize)
-        .overlay(
+        .overlay {
           Circle()
             .stroke(Color.black.opacity(0.75), lineWidth: 0.8)
-        )
+        }
         .offset(x: dotOffset, y: barYOffset)
     }
   }

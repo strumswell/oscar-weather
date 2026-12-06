@@ -162,7 +162,6 @@ enum AtmosphereWeatherMapper {
         if let radarRate, radarRate >= 0.1 {
             let dry = condition == .clear || condition == .partlyCloudy || condition == .overcast
             let rainy = condition == .rain || condition == .drizzle || condition == .showers
-            // The server's rain/sleet/snow call for this spot settles what the echo is.
             if radarKind == "snow", dry || rainy {
                 condition = .snow
             } else if radarKind == "sleet", dry || rainy || condition == .snow {

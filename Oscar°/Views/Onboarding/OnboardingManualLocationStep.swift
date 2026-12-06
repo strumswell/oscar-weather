@@ -1,8 +1,3 @@
-//
-//  OnboardingManualLocationStep.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingManualLocationStep: View {

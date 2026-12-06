@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Feature tap-through (webcams, warnings, storm cells)
-
 extension WeatherMapView.Coordinator {
     @objc func handleMapTap(_ gesture: UITapGestureRecognizer) {
         guard gesture.state == .ended, let mapView else { return }

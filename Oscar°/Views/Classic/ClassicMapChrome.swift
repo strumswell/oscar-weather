@@ -1,12 +1,4 @@
-//
-//  ClassicMapChrome.swift
-//  Oscar°
-//
-//  iOS 6 chrome over the weather map: a dark bar with the layer's name, the
-//  frame time and a blue "Fertig"; a toolbar with locate, play/pause and one
-//  segment per layer. Same layers and playback as the modern map; the map
-//  page below owns the states and the loading.
-//
+// iOS 6 chrome over the weather map: title bar and layer/playback toolbar.
 
 import SwiftUI
 
@@ -47,8 +39,6 @@ struct ClassicMapChrome: View {
         }
     }
 
-    // MARK: - Bars
-
     private var topBar: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -70,13 +60,13 @@ struct ClassicMapChrome: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
-                        .background(classicDoneButton())
+                        .background { classicDoneButton() }
                 }
             }
         }
         .padding(.horizontal, 10)
         .frame(height: 48)
-        .background(classicBarGradient().ignoresSafeArea(edges: .top))
+        .background { classicBarGradient().ignoresSafeArea(edges: .top) }
     }
 
     private var toolbar: some View {
@@ -101,13 +91,13 @@ struct ClassicMapChrome: View {
                     }
                 }
                 .clipShape(.rect(cornerRadius: 7))
-                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.black.opacity(0.5), lineWidth: 1))
+                .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.black.opacity(0.5), lineWidth: 1) }
             }
             .scrollIndicators(.hidden)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(classicBarGradient().ignoresSafeArea(edges: .bottom))
+        .background { classicBarGradient().ignoresSafeArea(edges: .bottom) }
     }
 
     private var timeSlider: some View {
@@ -137,7 +127,7 @@ struct ClassicMapChrome: View {
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 34)
-                .background(classicDarkBarButton())
+                .background { classicDarkBarButton() }
         }
     }
 
@@ -157,8 +147,6 @@ struct ClassicMapChrome: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    // MARK: - Layers and playback
-
     private var selectedLayer: Layer {
         if settingsService.oscarRadarLayer { return .radar }
         if settingsService.cloudLayerActive { return .clouds }
@@ -172,7 +160,7 @@ struct ClassicMapChrome: View {
     }
 
     private func select(_ layer: Layer) {
-        // ponytail: no model picker; ICON-D2 covers the DWD radar region,
+        // ponytail: no model picker; ICON-D2 for the DWD radar region, ECMWF elsewhere.
         let global = settingsService.oscarRadarRegion != .germany
         switch layer {
         case .radar: onSelectRadar(settingsService.oscarRadarRegion)
@@ -224,15 +212,15 @@ struct ClassicSlider: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(LinearGradient(colors: [Color(white: 0.45), Color(white: 0.7)], startPoint: .top, endPoint: .bottom))
-                    .overlay(Capsule().strokeBorder(.black.opacity(0.45), lineWidth: 1))
+                    .overlay { Capsule().strokeBorder(.black.opacity(0.45), lineWidth: 1) }
                     .frame(height: Self.track)
                 Capsule()
                     .fill(LinearGradient(colors: [Color(red: 0.55, green: 0.72, blue: 0.95), Color(red: 0.15, green: 0.4, blue: 0.85)], startPoint: .top, endPoint: .bottom))
-                    .overlay(Capsule().strokeBorder(.black.opacity(0.3), lineWidth: 1))
+                    .overlay { Capsule().strokeBorder(.black.opacity(0.3), lineWidth: 1) }
                     .frame(width: x + Self.track / 2, height: Self.track)
                 Circle()
                     .fill(LinearGradient(colors: [.white, Color(white: 0.82)], startPoint: .top, endPoint: .bottom))
-                    .overlay(Circle().strokeBorder(Color(white: 0.4), lineWidth: 1))
+                    .overlay { Circle().strokeBorder(Color(white: 0.4), lineWidth: 1) }
                     .shadow(color: .black.opacity(0.45), radius: 1.5, y: 1.5)
                     .frame(width: Self.knob, height: Self.knob)
                     .position(x: x, y: geometry.size.height / 2)

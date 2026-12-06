@@ -1,8 +1,6 @@
 import Foundation
 import OpenAPIRuntime
 
-// MARK: - oscar-server accessors (generated client)
-
 extension APIClient {
   private static let assetByteLimit = 64 * 1024 * 1024
 
@@ -19,8 +17,6 @@ extension APIClient {
     case .snapshot: oscarServerSnapshot
     }
   }
-
-  // MARK: Frames
 
   func radarFrames(region: String, profile: ServerProfile = .standard) async throws
     -> Components.Schemas.RadarFramesResponse
@@ -49,8 +45,6 @@ extension APIClient {
     }
   }
 
-  // MARK: Motion
-
   func radarMotion(region: String, profile: ServerProfile = .standard) async throws
     -> Components.Schemas.MotionResponse
   {
@@ -73,8 +67,6 @@ extension APIClient {
     case .undocumented: throw URLError(.badServerResponse)
     }
   }
-
-  // MARK: Value grids / tiles / palettes (binary WebP & RGBA assets)
 
   func radarGrid(region: String, key: String) async throws -> Data? {
     let output = try await oscarServer.getRadarGrid(
@@ -104,7 +96,6 @@ extension APIClient {
     }
   }
 
-  /// nil for 404 (older server or a region without a mask): no veil.
   func radarCoverage(region: String) async throws -> Data? {
     switch try await oscarServer.getRadarCoverage(.init(path: .init(region: region))) {
     case .ok(let ok):
@@ -187,8 +178,6 @@ extension APIClient {
     case .undocumented: throw URLError(.badServerResponse)
     }
   }
-
-  // MARK: Wind field / storm cells
 
   func windField(
     model: String, key: String, z: Int, x: Int, y: Int, samples: Int

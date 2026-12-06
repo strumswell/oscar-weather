@@ -1,10 +1,4 @@
-//
-//  RadarSnapshotRenderer.swift
-//  Oscar°WidgetExtension
-//
-//  CPU compositor for the radar widget: oscar-server basemap and radar tiles,
-//  motion arrows and the location marker, all fetched before drawing.
-//
+// CPU compositor for the radar widget: basemap, radar tiles, arrows and location marker.
 
 import CoreLocation
 import Foundation
@@ -38,8 +32,6 @@ enum RadarSnapshotRenderer {
         default: UIColor(red: 0.20, green: 0.22, blue: 0.28, alpha: 1)
         }
     }
-
-    // MARK: - Entry point
 
     static func render(
         center: CLLocationCoordinate2D, size: CGSize,
@@ -102,8 +94,6 @@ enum RadarSnapshotRenderer {
         }
         return Rendered(image: image, frameDate: plan.frameDate)
     }
-
-    // MARK: - Basemap
 
     private struct BasemapTile {
         let rect: CGRect
@@ -201,8 +191,6 @@ enum RadarSnapshotRenderer {
         AppGroup.defaults.removeObject(forKey: "radarWidgetFixedBasemaps")
     }
 
-    // MARK: - Overlay plans
-
     private static func radarPlan(
         region: RadarRegion, frame mapFrame: MercatorFrame, includeArrows: Bool = true
     ) async -> RadarOverlayPlan {
@@ -253,8 +241,6 @@ enum RadarSnapshotRenderer {
             .compactMap { frame in parseFrameDate(frame.timestamp).map { (frame.key, $0) } }
             .min { abs(now.timeIntervalSince($0.1)) < abs(now.timeIntervalSince($1.1)) }
     }
-
-    // MARK: - Overlay tiles
 
     struct OverlayTile {
         let rect: CGRect
@@ -319,8 +305,6 @@ enum RadarSnapshotRenderer {
         }
     }
 
-    // MARK: - Drawing
-
     private static func drawArrows(_ arrows: [RadarArrow], frame: MercatorFrame, context: CGContext) {
         guard !arrows.isEmpty else { return }
         let icon = RadarArrowGeometry.arrowImage()
@@ -352,8 +336,6 @@ enum RadarSnapshotRenderer {
     }
 
 }
-
-// MARK: - Overlay plan
 
 private struct RadarOverlayPlan {
     enum TileSource {

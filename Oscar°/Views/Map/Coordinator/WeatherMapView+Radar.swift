@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Radar (custom layer + motion morph + arrows)
-
 extension WeatherMapView.Coordinator {
     func syncRadar(
         style: MLNStyle, active: Bool, state: OscarRadarState?,
@@ -182,8 +180,6 @@ extension WeatherMapView.Coordinator {
         arrowSourceID = nil
     }
 }
-
-// MARK: Handover sweep (nowcast ↔ model)
 
 extension WeatherMapView.Coordinator {
     func syncHandover(radarActive: Bool, showsModelPart: Bool, isPlaying: Bool) {

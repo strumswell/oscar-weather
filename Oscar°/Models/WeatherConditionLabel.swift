@@ -13,8 +13,6 @@ enum WeatherConditionLabel {
         return self.code(code < 51 ? 51 : code, radarKind: radar.kind(at: .now))
     }
 
-    /// The server's rain / sleet / snow call for a falling echo replaces the forecast's own
-    /// word. 68 is the WMO code for rain and snow mixed.
     static func code(_ code: Int, radarKind: String?) -> Int {
         let snowy = (71...77).contains(code) || code == 85 || code == 86
         let rainy = (51...55).contains(code) || (61...65).contains(code) || (80...82).contains(code)

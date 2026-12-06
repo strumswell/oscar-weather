@@ -1,9 +1,4 @@
-//
-//  WeatherLoadingQueryTests.swift
-//  Oscar°Tests
-//
-//  Pure-logic tests for the loading-query ordering used to track in-flight refresh work.
-//
+// Loading-query ordering used to track in-flight refresh work.
 
 import Testing
 @testable import Oscar_

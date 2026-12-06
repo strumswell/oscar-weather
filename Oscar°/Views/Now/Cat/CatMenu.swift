@@ -1,8 +1,3 @@
-//
-//  CatMenu.swift
-//  Oscar°
-//
-
 import CoreMotion
 import SwiftUI
 

@@ -3,8 +3,6 @@ import MapLibre
 import OSLog
 import UIKit
 
-// MARK: Webcam markers
-
 extension WeatherMapView.Coordinator {
     struct WebcamBox: Equatable {
         let north, south, east, west: Double

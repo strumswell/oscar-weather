@@ -1,8 +1,3 @@
-//
-//  ToastBanner.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct ToastBanner: View {

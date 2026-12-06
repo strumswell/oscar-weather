@@ -9,27 +9,22 @@ import SwiftUI
 
 struct StarsView: View {
     var pacing: SimulationPacing = .active
-    /// Stars within `occlusionRadius` of this point (canvas coordinates)
-    /// are skipped so they don't shine through the moon's disc.
     var occlusionCenter: CGPoint? = nil
     var occlusionRadius: CGFloat = 0
-    /// Forces the layer's strength (0…1); the parent normally drives it via `.opacity`.
     var opacityOverride: Double? = nil
     @State private var starField = StarField()
-    @State private var meteorShower: MeteorShower
+    @State private var meteorShower = MeteorShower()
 
     init(
         pacing: SimulationPacing = .active,
         occlusionCenter: CGPoint? = nil,
         occlusionRadius: CGFloat = 0,
-        opacityOverride: Double? = nil,
-        meteorDelayRange: ClosedRange<Double> = 5...10
+        opacityOverride: Double? = nil
     ) {
         self.pacing = pacing
         self.occlusionCenter = occlusionCenter
         self.occlusionRadius = occlusionRadius
         self.opacityOverride = opacityOverride
-        _meteorShower = State(initialValue: MeteorShower(delayRange: meteorDelayRange))
     }
 
     var body: some View {
@@ -64,13 +59,9 @@ struct StarsView: View {
                     context.addFilter(.blur(radius: 0.3))
                     
                     for (index, star) in starField.stars.enumerated() {
-                        // The field is as wide as the widest canvas so far and 600pt
-                        // tall; skip stars outside this one (4pt margin covers the bloom blur).
                         if star.y > size.height + 4 || star.x > size.width + 4 || star.x + star.size < -4 {
                             continue
                         }
-                        // Fade stars over a soft band around the moon instead
-                        // of popping them out at the disc edge.
                         var occlusionFade = 1.0
                         if let occlusionCenter {
                             let distance = hypot(star.x - occlusionCenter.x, star.y - occlusionCenter.y)
@@ -83,13 +74,11 @@ struct StarsView: View {
                         let path = Path(ellipseIn: CGRect(x: star.x, y: star.y, width: star.size, height: star.size))
 
                         if star.flickerInterval == 0 {
-                            // flashing star
                             var flashLevel = sin(Double(index) + timeInterval * 4)
                             flashLevel = abs(flashLevel)
                             flashLevel /= 1.5
                             context.opacity = (0.5 + flashLevel) * occlusionFade
                         } else {
-                            // blooming star
                             var flashLevel = sin(Double(index) + timeInterval)
                             flashLevel *= star.flickerInterval
                             flashLevel -= star.flickerInterval - 1
@@ -119,9 +108,9 @@ struct StarsView: View {
         }
         .opacity(opacityOverride ?? 1)
         .ignoresSafeArea()
-        .mask(
+        .mask {
             LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)
-        )
+        }
     }
 }
 

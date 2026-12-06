@@ -1,16 +1,9 @@
-//
-//  WidgetCityIntent.swift
-//  Oscar°
-//
-//  The configurable-city options and intent shared by the iOS widgets.
-//
+// The configurable-city options and intent shared by the iOS widgets.
 
 import AppIntents
 import CoreData
 import Foundation
 import WidgetKit
-
-// MARK: - Configurable city
 
 struct WidgetPlaceEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Ort")

@@ -46,7 +46,6 @@ extension AtmosphereSnapshot {
         max(precipitationIntensity, snowfallIntensity) > 0.001
     }
 
-    /// Sleet is rain and snow falling together.
     var stormContents: [Storm.Contents] {
         switch condition {
         case .snow: [.snow]
@@ -59,7 +58,6 @@ extension AtmosphereSnapshot {
         .degrees(min(35, max(-35, Double(sin(windDirection)) * Double(windSpeed) * 55)))
     }
 
-    /// Particle count for one layer; the layers of a mix share the budget.
     func stormStrength(_ type: Storm.Contents, rainBase: Double, snowBase: Double, weight: Double, floor: Int, cap: Int, ramped: Bool = true) -> Int {
         let isSnow = type == .snow
         let intensity = Double(isSnow ? snowfallIntensity : precipitationIntensity)

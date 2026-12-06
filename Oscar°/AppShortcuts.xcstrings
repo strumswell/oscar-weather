@@ -2,7 +2,7 @@
   "sourceLanguage" : "de",
   "strings" : {
     "Kommt Regen in ${applicationName}" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -31,7 +31,7 @@
       }
     },
     "Öffne das Regenradar in ${applicationName}" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -116,7 +116,7 @@
       }
     },
     "Regnet es bald laut ${applicationName}" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringSet" : {
@@ -173,7 +173,7 @@
       }
     },
     "Wie ist das Wetter in ${applicationName}" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringSet" : {

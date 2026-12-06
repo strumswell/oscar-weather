@@ -201,7 +201,7 @@ private func stationCells(_ station: Components.Schemas.NearbyStation) -> [Stati
                                  detail: parts.isEmpty ? nil : parts.joined(separator: " · ")))
     }
     if let humidity = current.humidity_pct {
-        cells.append(StationCell(label: String(localized: "Feuchte"), value: "\(Int(humidity.rounded())) %",
+        cells.append(StationCell(label: String(localized: "Feuchte"), value: Int(humidity.rounded()).formatted(.percent),
                                  detail: current.dew_point_c.map { String(localized: "Taupunkt \(units.preciseTemperatureString($0))") }))
     }
     if let pressure = current.pressure_hpa {

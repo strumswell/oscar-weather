@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: ICON-D2 / ECMWF model layer (value grids + palette, like the radar)
-
 extension WeatherMapView.Coordinator {
     func syncModelLayer(
         style: MLNStyle, selection: WeatherTileLayer?, visible: Bool, state: ModelGridLayerState?,

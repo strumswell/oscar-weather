@@ -1,17 +1,8 @@
-//
-//  RadarSharedDTOs.swift
-//  Oscar°
-//
-//  Generated wire types (OpenAPI client) for oscar-server's frames endpoints,
-//  shared by the app's timeline states and the widget's snapshot renderer
-//  (compiled into both targets). Frame-date parsing lives next door in
-//  RadarFrameSupport.parseFrameDate.
-//
+// Frames-endpoint wire types shared by the app and the widget.
 
 import Foundation
 
 typealias RadarFramesResponse = Components.Schemas.RadarFramesResponse
-typealias ModelFramesResponse = Components.Schemas.ModelFramesResponse
 typealias RadarFrameInfo = Components.Schemas.RadarFrameInfo
 typealias ModelFrameInfo = Components.Schemas.ModelFrameInfo
 

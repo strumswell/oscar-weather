@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Emoji keyboard input
-
 struct EmojiKeyboardField: UIViewRepresentable {
     var isFocused: FocusState<Bool>.Binding
     let onPick: (String) -> Void
@@ -57,7 +55,6 @@ struct EmojiKeyboardField: UIViewRepresentable {
 }
 
 final class EmojiTextField: UITextField {
-    // A stable identifier keeps UIKit from restoring the last-used keyboard.
     override var textInputContextIdentifier: String? { "" }
 
     override var textInputMode: UITextInputMode? {

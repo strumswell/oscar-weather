@@ -1,10 +1,3 @@
-//
-//  EnvironmentGaugesView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 19.12.22.
-//
-
 import SwiftUI
 
 struct EnvironmentGaugesView: View {

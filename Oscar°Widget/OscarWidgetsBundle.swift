@@ -1,10 +1,3 @@
-//
-//  OscarWidgetsBundle.swift
-//  OscarWidgetsBundle
-//
-//  Created by Philipp Bolte on 25.10.20.
-//
-
 import WidgetKit
 import SwiftUI
 

@@ -1,11 +1,71 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "%@ bis %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ila %2$@"
+          }
+        }
+      }
+    },
     "%@ Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gün"
+          }
+        }
+      }
     },
     "+%lld min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld dk"
+          }
+        }
+      }
     },
     "7 Tage" : {
       "localizations" : {
@@ -24,28 +84,180 @@
       }
     },
     "12 Stunden" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12-hour"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 saatlik"
+          }
+        }
+      }
     },
     "13 km · 5 Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "13 km · 5 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "13 km · 5 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "13 km · 5 gün"
+          }
+        }
+      }
     },
     "24 Stunden" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24-hour"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 saatlik"
+          }
+        }
+      }
     },
     "25 km · 15 Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 15 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 15 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 15 gün"
+          }
+        }
+      }
     },
     "25 km · 16 Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 16 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 16 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 km · 16 gün"
+          }
+        }
+      }
     },
     "26 km · 7,5 Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "26 km · 7,5 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "26 km · 7.5 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "26 km · 7,5 gün"
+          }
+        }
+      }
     },
     "50 km · 35 Tage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 km · 35 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 km · 35 days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 km · 35 gün"
+          }
+        }
+      }
     },
     "ab %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ itibarıyla"
+          }
+        }
+      }
     },
     "Ab %@ gibt es Schneeregen." : {
       "comment" : "Siri: Schneeregen beginnt um Uhrzeit",
@@ -65,13 +277,32 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat %@ itibarıyla karla karışık yağmur başlıyor."
+            "value" : "Saat %@ itibarıyla sulu kar başlıyor."
           }
         }
       }
     },
     "Ab %@ regnet es." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@ regnet es."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain starts at %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ itibarıyla yağmur başlıyor."
+          }
+        }
+      }
     },
     "Ab %@ schneit es." : {
       "comment" : "Siri: Schneefall beginnt um Uhrzeit",
@@ -97,7 +328,26 @@
       }
     },
     "alle %lld Std." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle %lld Std."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every %lld h"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld saatte bir"
+          }
+        }
+      }
     },
     "Der Schneeregen hält bis %@ an." : {
       "comment" : "Siri: Schneeregen endet um Uhrzeit",
@@ -117,7 +367,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur %@ saatine kadar sürüyor."
+            "value" : "Sulu kar %@ saatine kadar sürüyor."
           }
         }
       }
@@ -140,7 +390,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur yaklaşık %lld dakika daha sürüyor."
+            "value" : "Sulu kar yaklaşık %lld dakika daha sürüyor."
           }
         }
       }
@@ -163,7 +413,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur en az %lld dakika daha sürüyor."
+            "value" : "Sulu kar en az %lld dakika daha sürüyor."
           }
         }
       }
@@ -299,7 +549,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ saatinden itibaren kar yağışı"
+            "value" : "%@ itibarıyla kar"
           }
         }
       }
@@ -322,7 +572,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ saatine kadar kar yağışı"
+            "value" : "%@ saatine kadar kar"
           }
         }
       }
@@ -391,7 +641,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ saatinden itibaren karla karışık yağmur"
+            "value" : "%@ itibarıyla sulu kar"
           }
         }
       }
@@ -414,7 +664,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ saatine kadar karla karışık yağmur"
+            "value" : "%@ saatine kadar sulu kar"
           }
         }
       }
@@ -437,7 +687,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur · >%lld dk kaldı"
+            "value" : "Sulu kar · >%lld dk kaldı"
           }
         }
       }
@@ -460,7 +710,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur · ~%lld dk kaldı"
+            "value" : "Sulu kar · ~%lld dk kaldı"
           }
         }
       }
@@ -531,20 +781,49 @@
         }
       }
     },
-    "Äste brechen, kleinere Schäden sind möglich." : {
-
-    },
     "Australien" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Australien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Australia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avustralya"
+          }
+        }
+      }
     },
     "Automatisch" : {
-
-    },
-    "Bäume können entwurzeln, Gebäude können Schaden nehmen." : {
-
-    },
-    "Bäume schwanken, Gehen gegen den Wind wird mühsam." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik"
+          }
+        }
+      }
     },
     "Bedeckt" : {
       "localizations" : {
@@ -563,7 +842,26 @@
       }
     },
     "Benutzerdefiniert" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzerdefiniert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel"
+          }
+        }
+      }
     },
     "Bewölkt" : {
       "localizations" : {
@@ -582,25 +880,93 @@
       }
     },
     "bis %@" : {
-
-    },
-    "Blätter rascheln, Wind ist im Gesicht spürbar." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş %@"
+          }
+        }
+      }
     },
     "China" : {
-
-    },
-    "Dicke Äste bewegen sich, Drähte können pfeifen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çin"
+          }
+        }
+      }
     },
     "Dunkel" : {
-
-    },
-    "Dünne Zweige bewegen sich, Wimpel strecken sich." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu"
+          }
+        }
+      }
     },
     "E_compass" : {
-      "comment" : "East"
+      "comment" : "East",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
     },
     "ECMWF" : {
 
@@ -616,34 +982,164 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekrar dene"
+            "value" : "Yeniden dene"
           }
         }
       }
     },
     "Es regnet bis %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es regnet bis %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain continues until %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur %@ saatine kadar sürüyor."
+          }
+        }
+      }
     },
     "Es regnet noch etwa %lld Minuten." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es regnet noch etwa %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain for about %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur yaklaşık %lld dakika daha sürüyor."
+          }
+        }
+      }
     },
     "Es regnet noch mindestens %lld Minuten." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es regnet noch mindestens %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain for at least %lld more minutes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur en az %lld dakika daha sürüyor."
+          }
+        }
+      }
     },
     "Europa" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avrupa"
+          }
+        }
+      }
     },
     "Extrem" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrem"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extreme"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşırı"
+          }
+        }
+      }
     },
     "Fiord" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiord"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiord"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiord"
+          }
+        }
+      }
     },
     "Frankreich & Europa" : {
-
-    },
-    "Frische Brise" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frankreich & Europa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "France & Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fransa ve Avrupa"
+          }
+        }
+      }
     },
     "Gefrierender Regen" : {
       "localizations" : {
@@ -678,25 +1174,114 @@
       }
     },
     "Globales 0,25°-Modell (Open-Data, ca. 2 Std. Verzögerung)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Globales 0,25°-Modell (Open-Data, ca. 2 Std. Verzögerung)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global 0.25° model (open data, approx. 2 h delay)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küresel 0,25° model (açık veri, yaklaşık 2 saat gecikme)."
+          }
+        }
+      }
     },
     "Globales Modell des australischen Wetterdienstes." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Globales Modell des australischen Wetterdienstes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global model from the Australian weather service."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avustralya hava durumu servisinin küresel modeli."
+          }
+        }
+      }
     },
     "Globales Modell des chinesischen Wetterdienstes." : {
-
-    },
-    "Größere Zweige und kleine Bäume bewegen sich." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Globales Modell des chinesischen Wetterdienstes."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global model from the Chinese weather service."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çin hava durumu servisinin küresel modeli."
+          }
+        }
+      }
     },
     "Großbritannien" : {
-
-    },
-    "Große Bäume bewegen sich, Zweige können brechen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großbritannien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United Kingdom"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birleşik Krallık"
+          }
+        }
+      }
     },
     "Hell" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
+          }
+        }
+      }
     },
     "Heute" : {
       "localizations" : {
@@ -715,19 +1300,114 @@
       }
     },
     "Hochauflösendes Modell für Italien." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochauflösendes Modell für Italien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-resolution model for Italy."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İtalya için yüksek çözünürlüklü model."
+          }
+        }
+      }
     },
     "Hochauflösendes Regionalmodell, weltweit durch ECMWF ergänzt." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochauflösendes Regionalmodell, weltweit durch ECMWF ergänzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-resolution regional model, extended worldwide by ECMWF."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek çözünürlüklü bölgesel model, ECMWF ile dünya genelinde tamamlanır."
+          }
+        }
+      }
     },
     "Im Tagesverlauf markieren" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Tagesverlauf markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark in daily range"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük aralıkta işaretle"
+          }
+        }
+      }
     },
     "Italien" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İtalya"
+          }
+        }
+      }
     },
     "Japan" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japonya"
+          }
+        }
+      }
     },
     "Jetzt" : {
       "localizations" : {
@@ -750,19 +1430,38 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rain in sight"
+            "value" : "No Rain in Sight"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağmur görünmüyor"
+            "value" : "Ufukta Yağmur Yok"
           }
         }
       }
     },
     "Kein Regen in Sicht." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Regen in Sicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rain in sight."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ufukta yağmur yok."
+          }
+        }
+      }
     },
     "Keine Daten" : {
       "localizations" : {
@@ -785,13 +1484,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No radar data"
+            "value" : "No Radar Data"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Radar verisi yok"
+            "value" : "Radar Verisi Yok"
           }
         }
       }
@@ -813,7 +1512,26 @@
       }
     },
     "KI-basiertes Wettermodell von ECMWF." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-basiertes Wettermodell von ECMWF."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-based weather model from ECMWF."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ECMWF'nin yapay zeka tabanlı hava durumu modeli."
+          }
+        }
+      }
     },
     "Klar" : {
       "localizations" : {
@@ -832,22 +1550,70 @@
       }
     },
     "Korea" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korea"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korea"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kore"
+          }
+        }
+      }
     },
     "Leicht" : {
-
-    },
-    "Leichte Brise" : {
-
-    },
-    "Leiser Zug" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif"
+          }
+        }
+      }
     },
     "Mäßig" : {
-
-    },
-    "Mäßige Brise" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mäßig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta"
+          }
+        }
+      }
     },
     "Mein Standort" : {
       "localizations" : {
@@ -866,22 +1632,138 @@
       }
     },
     "Mitteleuropa & Alpen" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteleuropa & Alpen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central Europe & Alps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta Avrupa ve Alpler"
+          }
+        }
+      }
     },
     "Morgen" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın"
+          }
+        }
+      }
     },
     "N_compass" : {
-      "comment" : "North"
+      "comment" : "North",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K"
+          }
+        }
+      }
     },
     "Nationale Wetterdienste" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nationale Wetterdienste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National weather services"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulusal hava durumu servisleri"
+          }
+        }
+      }
     },
     "Native 9-km-Auflösung direkt von ECMWF, stündlich bis +90 Std." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native 9-km-Auflösung direkt von ECMWF, stündlich bis +90 Std."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native 9 km resolution directly from ECMWF, hourly up to +90 h."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrudan ECMWF'den 9 km doğal çözünürlük, +90 saate kadar saatlik."
+          }
+        }
+      }
     },
     "NE_compass" : {
-      "comment" : "North-East"
+      "comment" : "North-East",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NO"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KD"
+          }
+        }
+      }
     },
     "Nebel" : {
       "localizations" : {
@@ -894,13 +1776,32 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sisli"
+            "value" : "Sis"
           }
         }
       }
     },
     "Niederlande & Westeuropa" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niederlande & Westeuropa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netherlands & Western Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hollanda ve Batı Avrupa"
+          }
+        }
+      }
     },
     "Nieselregen" : {
       "localizations" : {
@@ -919,19 +1820,71 @@
       }
     },
     "Nordamerika" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordamerika"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "North America"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzey Amerika"
+          }
+        }
+      }
     },
     "Nordeuropa" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nordeuropa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Northern Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzey Avrupa"
+          }
+        }
+      }
     },
     "NW_compass" : {
-      "comment" : "North-West"
-    },
-    "Orkan" : {
-
-    },
-    "Orkanartiger Sturm" : {
-
+      "comment" : "North-West",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NW"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NW"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KB"
+          }
+        }
+      }
     },
     "Radar" : {
       "localizations" : {
@@ -948,12 +1901,6 @@
           }
         }
       }
-    },
-    "Rauch driftet leicht, Windfahnen bleiben ruhig." : {
-
-    },
-    "Rauch steigt fast senkrecht auf." : {
-
     },
     "Regen" : {
       "localizations" : {
@@ -1014,7 +1961,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağmur başlangıcı: %@"
+            "value" : "%@ itibarıyla yağmur"
           }
         }
       }
@@ -1030,7 +1977,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yağmur bitişi: %@"
+            "value" : "%@ saatine kadar yağmur"
           }
         }
       }
@@ -1058,7 +2005,27 @@
       }
     },
     "S_compass" : {
-      "comment" : "South"
+      "comment" : "South",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G"
+          }
+        }
+      }
     },
     "Schauer" : {
       "localizations" : {
@@ -1103,40 +2070,99 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karla karışık yağmur"
+            "value" : "Sulu kar"
           }
         }
       }
     },
-    "Schwache Brise" : {
-
-    },
-    "Schwere Sturmschäden, im Binnenland selten." : {
-
-    },
-    "Schwere Verwüstungen, sehr selten im Landesinneren." : {
-
-    },
-    "Schwerer Sturm" : {
-
-    },
     "SE_compass" : {
-      "comment" : "South-East"
+      "comment" : "South-East",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SO"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GD"
+          }
+        }
+      }
     },
     "Sonnenaufgang bis Sonnenuntergang" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonnenaufgang bis Sonnenuntergang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunrise to sunset"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün doğumundan gün batımına"
+          }
+        }
+      }
     },
     "Stark" : {
-
-    },
-    "Starker Wind" : {
-
-    },
-    "Steifer Wind" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şiddetli"
+          }
+        }
+      }
     },
     "stündlich" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stündlich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hourly"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saatlik"
+          }
+        }
+      }
     },
     "Stündlich" : {
       "localizations" : {
@@ -1154,17 +2180,50 @@
         }
       }
     },
-    "Sturm" : {
-
-    },
-    "Stürmischer Wind" : {
-
-    },
     "SW_compass" : {
-      "comment" : "South-West"
+      "comment" : "South-West",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SW"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SW"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GB"
+          }
+        }
+      }
     },
     "System" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem"
+          }
+        }
+      }
     },
     "Teils bewölkt" : {
       "localizations" : {
@@ -1183,7 +2242,26 @@
       }
     },
     "Trocken" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dry"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru"
+          }
+        }
+      }
     },
     "Uhr" : {
       "localizations" : {
@@ -1202,22 +2280,93 @@
       }
     },
     "USA" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABD"
+          }
+        }
+      }
     },
     "W_compass" : {
-      "comment" : "West"
+      "comment" : "West",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "B"
+          }
+        }
+      }
     },
     "Wählt für jeden Ort weltweit automatisch das beste Modell und kombiniert mehrere Wetterdienste." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählt für jeden Ort weltweit automatisch das beste Modell und kombiniert mehrere Wetterdienste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically picks the best model for any location worldwide and combines several weather services."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla hava durumu servisini birleştirir."
+          }
+        }
+      }
     },
     "Werte ersetzen" : {
-
-    },
-    "Windstille" : {
-
-    },
-    "Zweige bewegen sich, loses Papier hebt ab." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werte ersetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace values"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değerleri değiştir"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,13 +1,6 @@
-//
-//  WeatherTileLayer.swift
-//  Oscar°
-//
-//  Model layer catalog (ICON-D2 / ECMWF × precip/temp/wind/pressure).
-//
+// Model layer catalog (ICON-D2 / ECMWF × precip/temp/wind/pressure).
 
 import Foundation
-
-// MARK: WeatherTileLayer
 
 enum WeatherTileLayer: String, CaseIterable, Hashable {
     case iconPrecip = "icon_precip"

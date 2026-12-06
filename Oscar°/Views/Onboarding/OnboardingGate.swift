@@ -1,8 +1,3 @@
-//
-//  OnboardingGate.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingGate: View {

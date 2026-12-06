@@ -1,16 +1,8 @@
-//
-//  DailyForecastWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Multi-day forecast widget (medium / large) with a configurable city and the
-//  atmospheric sky gradient used by the Now widget.
-//
+// Multi-day forecast widget (medium / large) with a configurable city.
 
 import CoreLocation
 import SwiftUI
 import WidgetKit
-
-// MARK: - Widget
 
 struct DailyForecastWidget: Widget {
     let kind = "DailyForecastWidget"

@@ -3,8 +3,6 @@ import Foundation
 import UIKit
 
 extension RadarSnapshotRenderer {
-    // MARK: - Motion arrows (shares RadarArrowGeometry with WeatherMapView)
-
     static func arrowFeatures(
         motion: RadarMotionData, fieldIndex: Int, bounds: OscarRadarBounds,
         cull: OscarRadarBounds, gate: PrecipGate?
@@ -37,11 +35,9 @@ extension RadarSnapshotRenderer {
         return arrows
     }
 
-    // MARK: - Precip gate (alpha-sampled radar tiles)
-
     struct PrecipGate {
         let zoom: Int
-        let tiles: [Int: [UInt8]] // key: x << 16 | y, value: 256×256 alpha plane
+        let tiles: [Int: [UInt8]]
 
         static let gateZoom = 8
 

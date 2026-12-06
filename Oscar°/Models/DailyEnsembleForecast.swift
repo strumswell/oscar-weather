@@ -3,13 +3,11 @@ import Foundation
 struct DailyEnsembleForecastResponse: Decodable {
   let utcOffsetSeconds: Int
   let timezone: String?
-  let dailyUnits: [String: String]
   let daily: DailyEnsembleForecastDaily
 
   enum CodingKeys: String, CodingKey {
     case utcOffsetSeconds = "utc_offset_seconds"
     case timezone
-    case dailyUnits = "daily_units"
     case daily
   }
 

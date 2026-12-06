@@ -1,8 +1,3 @@
-//
-//  EnvironmentMetric.swift
-//  Oscar°
-//
-
 import SwiftUI
 import UIKit
 

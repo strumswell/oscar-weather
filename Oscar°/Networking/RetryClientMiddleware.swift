@@ -1,10 +1,3 @@
-//
-//  RetryClientMiddleware.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 22.01.24.
-//
-
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftOpenAPIGenerator open source project

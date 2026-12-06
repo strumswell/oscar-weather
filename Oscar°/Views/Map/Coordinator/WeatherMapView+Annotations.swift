@@ -6,17 +6,11 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Annotations, user location dot, selected-city marker
-
 extension WeatherMapView.Coordinator {
-    // MARK: Annotations
-
     func mapView(_ mapView: MLNMapView, viewFor annotation: MLNAnnotation) -> MLNAnnotationView? {
         guard annotation is MLNUserLocation else { return nil }
         return MLNUserLocationAnnotationView(reuseIdentifier: "user-location-hidden")
     }
-
-    // MARK: User location dot (style layers)
 
     func mapView(_ mapView: MLNMapView, didUpdate userLocation: MLNUserLocation?) {
         guard let style = mapView.style else { return }
@@ -40,8 +34,6 @@ extension WeatherMapView.Coordinator {
             userDotPulseTimer = nil
         }
     }
-
-    // MARK: Selected-city marker (style layer)
 
     private static let cityMarkerSourceID = "oscar-selected-city"
     private static let cityMarkerLayerID = "oscar-selected-city-layer"

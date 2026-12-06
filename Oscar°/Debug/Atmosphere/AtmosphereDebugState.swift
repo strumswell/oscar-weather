@@ -1,12 +1,4 @@
-//
-//  AtmosphereDebugState.swift
-//  Oscar°
-//
-//  Override state for the hidden debug panel (10 taps on the head view).
-//  When enabled, the weather simulation renders this synthetic state instead
-//  of live weather, so visuals can be inspected for any time of day,
-//  condition, and intensity.
-//
+// Override state that replaces live weather in the simulation while debugging.
 
 import Foundation
 import Observation

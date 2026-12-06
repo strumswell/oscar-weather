@@ -1,8 +1,3 @@
-//
-//  OnboardingMapStage.swift
-//  Oscar°
-//
-
 import CoreLocation
 import SwiftUI
 

@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Saved-city chips (like the locations picker map)
-
 extension WeatherMapView.Coordinator {
     private static let cityChipSourceID = "oscar-city-chips"
     static let cityChipLayerID = "oscar-city-chips-layer"

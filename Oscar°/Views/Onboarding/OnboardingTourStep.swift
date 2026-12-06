@@ -1,8 +1,3 @@
-//
-//  OnboardingTourStep.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 enum OnboardingTourPage: String, CaseIterable {
@@ -29,7 +24,7 @@ enum OnboardingTourPage: String, CaseIterable {
         switch self {
         case .forecast: "Genaue Wetterberichte von lokalen und internationalen Wetterdiensten wie dem DWD, NOAA und vielen mehr. Ermöglicht durch Open-Meteo & Oscar Server."
         case .map: "Oscar Server visualisiert diverse Wettermodelle und Beobachtungen von Wetterdiensten. Von Radaren bis hin zu Windkarten."
-        case .ensemble: "Werde zum Profi und schau dir Ensemble-Vorhersagen an. Diese visualisieren alle möglichen Wetterbedingungen und zeigen so wie sicher die Vorhersage ist."
+        case .ensemble: "Werde zum Profi und schau dir Ensemble-Vorhersagen an. Diese zeigen viele mögliche Wetterlagen und wie sicher die Vorhersage ist."
         case .more: "Messstationen, Pollen, Luftqualität, Klima. Dazu Widgets und die Watch. Kostenlos, ohne Werbung."
         }
     }

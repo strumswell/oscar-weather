@@ -1,11 +1,4 @@
-//
-//  CloudLayerState.swift
-//  Oscar°
-//
-//  Frame store for the satellite cloud layer (`/clouds/meteosat`, SEVIRI IR
-//  full disk): a selectable layer with its own scrubbable timeline and playback,
-//  the model-layer shape on the radar wire format (5-min series + nowcast).
-//
+// Frame store and timeline for the satellite cloud layer.
 
 import Foundation
 import Observation
@@ -23,8 +16,6 @@ final class CloudLayerState {
     private(set) var motion: RadarMotionData?
     private(set) var loadRevision = 0
     private(set) var isActive = false
-
-    // MARK: Standalone timeline (TimelinePlayerState)
 
     var currentFrameIndex: Int = 0 {
         didSet {
@@ -105,8 +96,6 @@ final class CloudLayerState {
         loadTasks.values.forEach { $0.cancel() }
     }
 
-    // MARK: - Activation
-
     func setActive(_ active: Bool) {
         guard active != isActive else { return }
         isActive = active
@@ -127,8 +116,6 @@ final class CloudLayerState {
             error = nil
         }
     }
-
-    // MARK: - Playback (standalone mode)
 
     func play() {
         guard !frameKeys.isEmpty else { return }
@@ -288,14 +275,10 @@ final class CloudLayerState {
         }
     }
 
-    // MARK: - Payload access (coordinator-facing)
-
     func timestamp(forKey key: String) -> String? {
         guard let index = indexByKey[key], frameTimestamps.indices.contains(index) else { return nil }
         return frameTimestamps[index]
     }
-
-    // MARK: - Loading
 
     private func pumpLoads() {
         let thermal = ProcessInfo.processInfo.thermalState

@@ -1,8 +1,3 @@
-//
-//  OnboardingButtonStack.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct OnboardingButtonStack: View {

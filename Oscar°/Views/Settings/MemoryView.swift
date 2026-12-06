@@ -1,10 +1,3 @@
-//
-//  MemoryView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 05.05.24.
-//
-
 import SwiftUI
 
 struct MemoryView: View {
@@ -102,13 +95,11 @@ struct MemoryStars: View {
                     let path = Path(ellipseIn: CGRect(x: star.x, y: star.y, width: star.size, height: star.size))
                     
                     if star.flickerInterval == 0 {
-                        // flashing star
                         var flashLevel = sin(Double(index) + timeInterval * 4)
                         flashLevel = abs(flashLevel)
                         flashLevel /= 1.5
                         context.opacity = 0.5 + flashLevel
                     } else {
-                        // blooming star
                         var flashLevel = sin(Double(index) + timeInterval)
                         flashLevel *= star.flickerInterval
                         flashLevel -= star.flickerInterval - 1
@@ -134,9 +125,9 @@ struct MemoryStars: View {
                 }
             }
         }
-        .mask(
+        .mask {
             LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)
-        )
+        }
         .ignoresSafeArea()
     }
 }

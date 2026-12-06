@@ -1,14 +1,6 @@
-//
-//  RadarWidget.swift
-//  RadarWidget
-//
-//  Created by Philipp Bolte on 22.09.20.
-//
 import AppIntents
 import WidgetKit
 import SwiftUI
-
-// MARK: - Configuration intent
 
 enum RadarWidgetStyle: String, AppEnum {
     case fiord

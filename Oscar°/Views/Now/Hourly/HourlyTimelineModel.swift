@@ -16,8 +16,6 @@ final class HourlyTimelineModel {
         let isHigh: Bool
     }
 
-    // MARK: - Timeline data
-
     private(set) var times: [Double] = []
     private(set) var temperature: [Double] = []
     private(set) var apparentTemperature: [Double] = []
@@ -55,8 +53,6 @@ final class HourlyTimelineModel {
     var hasData: Bool { times.count > 1 }
     var domain: ClosedRange<Double> { (times.first ?? 0)...(times.last ?? 1) }
 
-    // MARK: - Scrub state
-
     private(set) var dayWindow: ClosedRange<Double>?
 
     var windowSeconds: Double {
@@ -83,8 +79,6 @@ final class HourlyTimelineModel {
     @ObservationIgnored private var stagePushTask: Task<Void, Never>?
     @ObservationIgnored private var lastStagePush: TimeInterval = 0
     private var ticker: Task<Void, Never>?
-
-    // MARK: - Data
 
     func update(from weather: Weather) {
         let hourly = weather.forecast.hourly
@@ -164,14 +158,10 @@ final class HourlyTimelineModel {
         }
     }
 
-    // MARK: - Sampling
-
     func sample(_ values: [Double]) -> Double? {
         guard hasData else { return nil }
         return AtmosphereWeatherMapper.interpolatedValue(at: scrubTime, times: times, values: values)
     }
-
-    // MARK: - Lens layouts
 
     var units: Units { SettingService.shared.units }
 
@@ -188,8 +178,6 @@ final class HourlyTimelineModel {
         layoutCache[lens] = layout
         return layout
     }
-
-    // MARK: - Scrubbing
 
     func beginPan() {
         glide = nil
@@ -273,8 +261,6 @@ final class HourlyTimelineModel {
     private func quantized(_ time: Double) -> Double {
         (time / 120).rounded() * 120
     }
-
-    // MARK: - Ticker
 
     private func startTickerIfNeeded() {
         guard ticker == nil else { return }

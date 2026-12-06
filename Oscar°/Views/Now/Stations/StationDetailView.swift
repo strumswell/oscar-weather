@@ -28,7 +28,7 @@ struct StationDetailView: View {
                                        stationSubtitle(station, timeZone: weather.forecast.locationTimeZone, units: SettingService.shared.units),
                                        reportingInterval(station.history)].compactMap(\.self).joined(separator: " · "))
                         StationValueGrid(station: station)
-                        Text("Letzte 24h")
+                        Text("Letzte 24 h")
                             .font(.title3.bold())
                             .accessibilityAddTraits(.isHeader)
                             .padding(.top, 8)
@@ -136,7 +136,7 @@ private struct StationValueGrid: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 14) {
                 StationValue(label: "Temperatur", value: units.preciseTemperatureString(current.temperature_c))
                 StationValue(label: "Taupunkt", value: units.preciseTemperatureString(current.dew_point_c))
-                StationValue(label: "Luftfeuchtigkeit", value: current.humidity_pct.map { "\(Int($0.rounded())) %" } ?? "–")
+                StationValue(label: "Luftfeuchtigkeit", value: current.humidity_pct.map { Int($0.rounded()).formatted(.percent) } ?? "–")
                 StationValue(label: "Wind", value: units.windString(current.wind_speed_ms.map { $0 * 3.6 }) + direction)
                 StationValue(label: "Böen", value: units.windString(current.wind_gust_ms.map { $0 * 3.6 }))
                 StationValue(label: "Luftdruck", value: units.pressureString(current.pressure_hpa))

@@ -132,7 +132,7 @@ struct RainBarsChart: View {
     }
 }
 
-private struct HorizontalLine: Shape {
+struct HorizontalLine: Shape {
     func path(in rect: CGRect) -> Path {
         Path { path in
             path.move(to: CGPoint(x: rect.minX, y: rect.midY))

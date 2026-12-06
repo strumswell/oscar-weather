@@ -1,8 +1,6 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Scrubber
-
 struct TimelineScrubber: View {
     let timestamps: [String]
     let selectedIndex: Int
@@ -55,8 +53,6 @@ struct TimelineScrubber: View {
             cachedDates = stamps.map(parseFrameDate)
         }
     }
-
-    // MARK: Track
 
     private func trackZone(width: CGFloat, trackWidth: CGFloat, dates: [Date?],
                            nowIndex: Int, runs: [ClosedRange<Int>],
@@ -191,8 +187,6 @@ struct TimelineScrubber: View {
         }
     }
 
-    // MARK: Axis
-
     private func axisRow(width: CGFloat, dates: [Date?],
                          midMarks: [(x: CGFloat, text: String, width: CGFloat)],
                          nowLabelX: CGFloat, showStart: Bool, showEnd: Bool) -> some View {
@@ -292,8 +286,6 @@ struct TimelineScrubber: View {
         let local = (time - times[upper - 1]) / (times[upper] - times[upper - 1])
         return (CGFloat(upper - 1) + CGFloat(local)) / CGFloat(times.count - 1)
     }
-
-    // MARK: Geometry & segments
 
     private var thumbDiameter: CGFloat { 18 }
     private var thumbRadius: CGFloat { thumbDiameter / 2 }

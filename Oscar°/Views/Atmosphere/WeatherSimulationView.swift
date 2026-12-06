@@ -1,10 +1,3 @@
-//
-//  WeatherSimulationView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 02.01.24.
-//
-
 import CoreLocation
 import SwiftUI
 

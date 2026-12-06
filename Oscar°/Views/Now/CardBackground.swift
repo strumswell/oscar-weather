@@ -1,8 +1,3 @@
-//
-//  CardBackground.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 extension EnvironmentValues {
@@ -51,7 +46,7 @@ private struct CardBorderModifier<S: InsettableShape>: ViewModifier {
     let shape: S
 
     func body(content: Content) -> some View {
-        content.overlay(shape.strokeBorder(.white.opacity(opacity), lineWidth: 1))
+        content.overlay { shape.strokeBorder(.white.opacity(opacity), lineWidth: 1) }
     }
 }
 

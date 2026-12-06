@@ -1,12 +1,4 @@
-//
-//  RadarMotionArrows.swift
-//  Oscar°
-//
-//  Client-side motion arrows for the paused radar, built from the /motion flow
-//  field plus the frame's in-RAM value grid (used by WeatherMapView's
-//  syncArrowLayer). Placement math and the arrow icon live in RadarArrowGeometry,
-//  shared with the widget's CPU compositor (RadarSnapshotRenderer).
-//
+// Motion arrows for the paused radar from the /motion flow field and the frame's value grid.
 
 import CoreLocation
 import MapLibre

@@ -1,10 +1,3 @@
-//
-//  SettingsView.swift
-//  Oscar°
-//
-//  Created by Philipp Bolte on 28.08.21.
-//
-
 import SwiftUI
 
 struct SettingsView: View {
@@ -71,7 +64,7 @@ struct SettingsView: View {
           NavigationLink {
             NotificationSettingsView()
           } label: {
-            Label("Benachrichtigungen", systemImage: "bell.badge.fill")
+            Label("Mitteilungen", systemImage: "bell.badge.fill")
               .labelStyle(.settingsIcon(.red))
           }
           .accessibilityIdentifier("settings.alerts")
@@ -114,7 +107,6 @@ struct SettingsView: View {
           }
           .accessibilityIdentifier("settings.layout")
 
-          // A Mac running the iPad app can't swap its icon.
           if UIApplication.shared.supportsAlternateIcons {
             NavigationLink {
               AppIconSettingsView()

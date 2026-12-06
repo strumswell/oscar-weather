@@ -1,12 +1,4 @@
-//
-//  CityConditionsService.swift
-//  Oscar°
-//
-//  Batch current conditions for the locations list: one Open-Meteo request
-//  carrying every saved coordinate (comma-separated latitude/longitude lists),
-//  mapped into per-card display data plus an AtmosphereSnapshot so each card
-//  can render the same sky the full simulation would.
-//
+// Batch current conditions for all saved places in one Open-Meteo request.
 
 import CoreLocation
 import Foundation

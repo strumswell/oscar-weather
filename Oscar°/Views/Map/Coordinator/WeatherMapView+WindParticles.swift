@@ -1,8 +1,6 @@
 import MapLibre
 import UIKit
 
-// MARK: Wind particles
-
 extension WeatherMapView.Coordinator {
     func syncWindParticles(style: MLNStyle, selection: WeatherTileLayer?, state: ModelGridLayerState?) {
         let isWindLayer = selection == .iconWind || selection == .ecmwfWind

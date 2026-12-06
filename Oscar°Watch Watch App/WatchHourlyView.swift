@@ -1,8 +1,3 @@
-//
-//  WatchHourlyView.swift
-//  Oscar°Watch Watch App
-//
-
 import SwiftUI
 
 struct WatchHourlyView: View {

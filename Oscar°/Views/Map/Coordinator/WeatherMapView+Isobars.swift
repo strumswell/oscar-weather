@@ -6,8 +6,6 @@ import Observation
 import SwiftUI
 import UIKit
 
-// MARK: Isobars (Großwetterlage overlay)
-
 extension WeatherMapView {
     static let isobarBufferCount = 2
     static func isobarSourceID(_ buffer: Int) -> String { "oscar-isobar-source-\(buffer)" }

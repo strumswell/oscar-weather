@@ -1,15 +1,6 @@
 import Foundation
 
-// MARK: - Response models
-
 typealias WindFieldTile = Components.Schemas.WindFieldTile
-
-extension Components.Schemas.RadarBounds {
-    func contains(latitude: Double, longitude: Double) -> Bool {
-        latitude >= south && latitude <= north &&
-        longitude >= west && longitude <= east
-    }
-}
 
 struct WindTileKey: Hashable, Sendable {
     let model: String
@@ -19,8 +10,6 @@ struct WindTileKey: Hashable, Sendable {
     let y: Int
 }
 
-// MARK: - Cache
-
 actor WindFieldCache {
     static let shared = WindFieldCache()
 
@@ -28,8 +17,6 @@ actor WindFieldCache {
     private var fetching: [WindTileKey: Task<WindFieldTile?, Never>] = [:]
 
     private init() {}
-
-    // MARK: - Public API
 
     func tile(key: WindTileKey, layer: WeatherTileLayer) async -> WindFieldTile? {
         if let hit = tiles[key] { return hit }
@@ -56,8 +43,6 @@ actor WindFieldCache {
             fetching.removeValue(forKey: key)
         }
     }
-
-    // MARK: - Private
 
     private func makeTask(key: WindTileKey, layer: WeatherTileLayer) -> Task<WindFieldTile?, Never> {
         let task = Task<WindFieldTile?, Never> {

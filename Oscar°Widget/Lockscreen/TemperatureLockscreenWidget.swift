@@ -1,10 +1,3 @@
-//
-//  TemperatureLockscreenWidget.swift
-//  Oscar°WidgetExtension
-//
-//  Created by Philipp Bolte on 10.04.23.
-//
-
 import WidgetKit
 import SwiftUI
 

@@ -1,10 +1,3 @@
-//
-//  AppIconSettingsView.swift
-//  Oscar°
-//
-//  Created by Codex on 09.05.26.
-//
-
 import SwiftUI
 import UIKit
 

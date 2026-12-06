@@ -1,11 +1,4 @@
-//
-//  WatchSimulationView.swift
-//  Oscar°Watch Watch App
-//
-//  Watch-tuned port of the iPhone weather simulation: the shared atmosphere
-//  snapshot drives a gradient sky (no Metal shader here) with the shared
-//  star/moon/sun/cloud/rain layers at the reduced background frame rate.
-//
+// Watch port of the weather simulation: gradient sky plus the shared atmosphere layers.
 
 import CoreLocation
 import SwiftUI

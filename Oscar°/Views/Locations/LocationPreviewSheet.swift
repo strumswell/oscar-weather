@@ -1,12 +1,4 @@
-//
-//  LocationPreviewSheet.swift
-//  Oscar°
-//
-//  Forecast preview for a place that is not saved yet: the real simulation
-//  and the Now screen's hourly/daily sections over a private Weather
-//  instance, with cancel/add actions. Detail navigation stays inert — the
-//  sheet answers "how is it there", the Now screen owns the deep dives.
-//
+// Forecast preview for an unsaved place, with cancel/add actions.
 
 import CoreLocation
 import SwiftUI
@@ -138,14 +130,14 @@ struct LocationPreviewSheet: View {
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(
+        .background {
             LinearGradient(
                 colors: [.black.opacity(0), .black.opacity(0.35)],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .ignoresSafeArea(edges: .bottom)
-        )
+        }
     }
 
     private func load() async {

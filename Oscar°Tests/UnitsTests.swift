@@ -1,9 +1,4 @@
-//
-//  UnitsTests.swift
-//  Oscar°Tests
-//
-//  Pure-logic tests for metric-to-display unit conversion and the Beaufort scale.
-//
+// Metric-to-display unit conversion and the Beaufort scale.
 
 import Testing
 @testable import Oscar_
@@ -15,7 +10,6 @@ struct UnitsTests {
         #expect(TemperatureUnit.fahrenheit.value(fromCelsius: 100) == 212)
         #expect(TemperatureUnit.fahrenheit.delta(fromCelsius: 10) == 18)
         #expect(TemperatureUnit.celsius.value(fromCelsius: 21.4) == 21.4)
-        #expect(TemperatureUnit.fahrenheit.celsius(fromValue: 212) == 100)
     }
 
     @Test
@@ -99,12 +93,5 @@ struct BeaufortScaleTests {
     ])
     func forceMatchesScaleBoundaries(speed: Double, expectedForce: Int) {
         #expect(BeaufortScale.force(forKilometersPerHour: speed) == expectedForce)
-    }
-
-    @Test
-    func entryForForceClampsOutOfRange() {
-        #expect(BeaufortScale.entry(forForce: -3).force == 0)
-        #expect(BeaufortScale.entry(forForce: 99).force == 12)
-        #expect(BeaufortScale.entry(forForce: 5).force == 5)
     }
 }

@@ -1,11 +1,4 @@
-//
-//  NowLayoutPieces.swift
-//  Oscar°
-//
-
 import SwiftUI
-
-// MARK: - Pieces
 
 struct LayoutFrame: Identifiable {
     let id: Int
@@ -19,7 +12,6 @@ struct LayoutFrame: Identifiable {
 
     @MainActor static var device: [LayoutFrame] {
         let screen = (UIApplication.shared.connectedScenes.first(where: { $0 is UIWindowScene }) as? UIWindowScene)?.screen
-        // nativeBounds is portrait whatever the orientation.
         let portrait = screen.map { CGSize(width: $0.nativeBounds.width / $0.nativeScale, height: $0.nativeBounds.height / $0.nativeScale) }
             ?? CGSize(width: 402, height: 874)
         let landscape: CGSize? = if UIDevice.current.userInterfaceIdiom == .pad {
@@ -36,7 +28,6 @@ struct LayoutFrame: Identifiable {
         ]
     }
 
-    // The Duo's open display has no API while it is folded; the forecast's widest window stands in.
     static func rememberWideWindow(_ size: CGSize) {
         guard size.width >= WideForecast.minWidth, size.width > size.height else { return }
         UserDefaults.standard.set([size.width, size.height], forKey: wideWindowKey)

@@ -1,8 +1,3 @@
-//
-//  DataSourcesView.swift
-//  Oscar°
-//
-
 import SwiftUI
 
 struct DataSourcesView: View {

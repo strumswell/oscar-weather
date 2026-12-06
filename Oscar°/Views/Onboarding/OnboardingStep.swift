@@ -1,8 +1,3 @@
-//
-//  OnboardingStep.swift
-//  Oscar°
-//
-
 import Foundation
 
 enum OnboardingStep: String, Equatable {

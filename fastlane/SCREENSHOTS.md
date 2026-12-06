@@ -1,8 +1,8 @@
 # App Store screenshots
 
-Localized (de-DE, en-US, tr) App Store screenshots, captured with fastlane
+Localized (de-DE, en-US) App Store screenshots, captured with fastlane
 snapshot and framed by the in-repo **Frame Studio** compositor on the brand
-gradient (`#3AA0FF → #0067DF`) with white captions in SeriouslyNostalgic.
+gradient (`#3AA0FF → #0067DF`) with white captions in SF Pro Rounded.
 
 ## Run
 
@@ -57,8 +57,7 @@ The device inspector's "screen radius" rounds the screenshot's corners under
 the bezel — 180 fits the Pro Max squircle; the raw captures are square.
 
 - Layout lives in `fastlane/frame-studio/layout.json`. Style cascade per key:
-  per-locale override → per-scene override → defaults; the locale level wins
-  so tr keeps Georgia Bold (SeriouslyNostalgic has no Turkish glyphs).
+  per-locale override → per-scene override → defaults; the locale level wins.
 - Caption text stays in `screenshots/<locale>/title.strings`; the editor
   edits it in place.
 - The compositor is `fastlane/frame-studio/compose.swift` (CoreGraphics/
@@ -253,8 +252,8 @@ change the list.
 
 ## Follow-ups
 
-- tr locale is parked (title.strings + the Georgia Bold layout override stay);
-  re-add it to the Snapfile `languages` to re-enable.
+- tr locale is parked. To re-enable it, add `screenshots/tr/title.strings`
+  and re-add tr to the Snapfile `languages`.
 - CI: Xcode Cloud is a poor fit for simulator-fleet screenshot jobs; a GitHub
   Actions macOS job running `bin/screenshots.sh` + `upload_screenshots` is the
   suggested route.
