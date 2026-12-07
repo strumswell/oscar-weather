@@ -11,7 +11,7 @@ struct CityConditions {
     let snapshot: AtmosphereSnapshot
 
     var conditionText: String {
-        WeatherConditionLabel.text(for: snapshot.condition)
+        WeatherConditionLabel.text(for: weathercode)
     }
 
     var iconAssetName: String {

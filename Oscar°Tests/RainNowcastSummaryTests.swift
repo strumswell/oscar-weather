@@ -16,6 +16,8 @@ struct RainNowcastSummaryTests {
         #expect(WeatherConditionLabel.code(weathercode: 2, radarRate: 0.4, radarKind: nil) == 51)
         #expect(WeatherConditionLabel.code(weathercode: 3, radarRate: 3, radarKind: nil) == 61)
         #expect(WeatherConditionLabel.code(weathercode: 61, radarRate: 0, radarKind: "snow") == 3)
+        #expect(WeatherConditionLabel.code(weathercode: 51, radarRate: 0, radarKind: nil) == 51)
+        #expect(WeatherConditionLabel.code(weathercode: 56, radarRate: 0, radarKind: nil) == 56)
         #expect(WeatherConditionLabel.code(weathercode: 73, radarRate: 1, radarKind: nil) == 73)
         #expect(WeatherConditionLabel.code(weathercode: 2, radarRate: 0.4, radarKind: "snow") == 71)
         #expect(WeatherConditionLabel.code(weathercode: 3, radarRate: 3, radarKind: "sleet") == 68)

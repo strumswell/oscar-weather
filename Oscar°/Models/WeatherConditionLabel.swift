@@ -4,13 +4,12 @@ enum WeatherConditionLabel {
     static func code(weathercode: Double, radarRate: Double?, radarKind: String?) -> Int {
         let code = Int(weathercode)
         guard let radarRate else { return code }
-        guard radarRate > 0 else { return code >= 51 ? 3 : code }
+        guard radarRate > 0 else { return code >= 61 ? 3 : code }
         return self.code(code < 51 ? (radarRate >= 2.5 ? 61 : 51) : code, radarKind: radarKind)
     }
 
     static func code(_ code: Int, radar: PrecipSeriesResponse?) -> Int {
-        guard let radar, radar.isRaining() else { return code }
-        return self.code(code < 51 ? 51 : code, radarKind: radar.kind(at: .now))
+        self.code(weathercode: Double(code), radarRate: radar?.currentRate, radarKind: radar?.kind(at: .now))
     }
 
     static func code(_ code: Int, radarKind: String?) -> Int {
@@ -53,32 +52,4 @@ enum WeatherConditionLabel {
             return String(localized: "Bewölkt")
         }
     }
-
-    static func text(for family: AtmosphereConditionFamily) -> String {
-        switch family {
-        case .clear:
-            String(localized: "Klar")
-        case .partlyCloudy:
-            String(localized: "Teils bewölkt")
-        case .overcast:
-            String(localized: "Bedeckt")
-        case .fog:
-            String(localized: "Nebel")
-        case .drizzle:
-            String(localized: "Nieselregen")
-        case .rain:
-            String(localized: "Regen")
-        case .freezingRain:
-            String(localized: "Gefrierender Regen")
-        case .sleet:
-            String(localized: "Schneeregen")
-        case .snow:
-            String(localized: "Schneefall")
-        case .showers:
-            String(localized: "Schauer")
-        case .thunderstorm:
-            String(localized: "Gewitter")
-        }
-    }
-
 }

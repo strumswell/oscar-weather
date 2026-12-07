@@ -42,12 +42,4 @@ extension PrecipSeriesResponse {
     }
 
     func kind(at date: Date) -> String? { nearest(to: date)?.kind }
-
-    var currentPrecipitation: Double {
-        currentRate ?? 0
-    }
-
-    func isRaining() -> Bool {
-        currentPrecipitation > 0
-    }
 }

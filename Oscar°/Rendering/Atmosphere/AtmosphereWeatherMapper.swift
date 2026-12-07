@@ -157,8 +157,19 @@ enum AtmosphereWeatherMapper {
         var deck = deck
         let precipitation = radarRate ?? modelPrecipitation
         let snowfall = radarRate.map { $0 * 0.7 } ?? modelSnowfall
-        let precipitationIntensity = radarRate.map { clamp($0 / 6, 0, 1) }
+        var precipitationIntensity = radarRate.map { clamp($0 / 6, 0, 1) }
             ?? clamp(modelPrecipitation / 8, 0, 1)
+        if let radarRate, radarRate <= 0 {
+            switch condition {
+            case .rain, .freezingRain, .showers, .sleet, .snow, .thunderstorm:
+                condition = .overcast
+            case .clear, .partlyCloudy, .overcast, .fog, .drizzle:
+                break
+            }
+        }
+        if condition == .drizzle {
+            precipitationIntensity = max(precipitationIntensity, 0.015)
+        }
         if let radarRate, radarRate >= 0.1 {
             let dry = condition == .clear || condition == .partlyCloudy || condition == .overcast
             let rainy = condition == .rain || condition == .drizzle || condition == .showers
