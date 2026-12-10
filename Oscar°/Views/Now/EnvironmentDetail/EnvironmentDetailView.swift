@@ -86,7 +86,7 @@ struct EnvironmentDetailView: View {
                 id: "so2",
                 label: "SO₂",
                 value: currentValue(from: weather.air.hourly?.european_aqi_so2),
-                accentColor: .yellow,
+                accentColor: .scaleYellow,
                 explanationBodyKey: "Schwefeldioxid entsteht vor allem bei der Verbrennung schwefelhaltiger Brennstoffe in Industrie und Energieerzeugung. Es reizt die Atemwege und belastet besonders Menschen mit Asthma."
             ),
         ]

@@ -37,10 +37,11 @@ struct RootTabView: View {
                     Tab("Karten", systemImage: "globe.europe.africa", value: AppTab.maps) {
                         WeatherMapDetailView(settingsService: settingsService)
                             .tint(.primary)
+                            .environment(\.colorScheme, .dark)
                     }
                 }
                 .tabBarMinimizeBehavior(horizontalSizeClass == .regular || presentation.selectedTab == .maps || presentation.isNudgeOut ? .never : .onScrollDown)
-                .tint(.white)
+                .tint(.primary)
                 .layerPickerInspector(isPresented: $presentation.isLayerPickerPresented, settingsService: settingsService) {
                     presentation.selectLayer($0, $1)
                 }
@@ -58,6 +59,7 @@ struct RootTabView: View {
             }
         }
         .sheet(item: $presentation.sheet, content: NowSheetView.init)
+        .preferredColorScheme(windowScheme)
         .onOpenURL(perform: openDeepLink)
         .environment(presentation)
         .focusedSceneValue(presentation)
@@ -75,6 +77,13 @@ struct RootTabView: View {
                 modelFallbackToast = String(localized: "Außerhalb des Modells – Automatik aktiv.")
             }
         }
+    }
+
+    private var windowScheme: ColorScheme? {
+        let onboarding = OnboardingCoordinator.shared
+        if onboarding.isPresented { return onboarding.skyBehindStatusBar ? .dark : nil }
+        if settingsService.classicTheme { return .dark }
+        return presentation.selectedTab == .places ? nil : .dark
     }
 
     private func openDeepLink(_ url: URL) {

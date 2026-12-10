@@ -38,7 +38,7 @@ clear_previous_screenshots(true)
 override_status_bar(true)
 override_status_bar_arguments("--time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --operatorName '' --cellularBars 4 --batteryState discharging --batteryLevel 100")
 
-# Oscar° is a dark-only app; keep the simulator dark so any system-drawn chrome
+# Dark is the App Store look; keep the simulator dark so any system-drawn chrome
 # (e.g. the notification permission alert in the notifications scene) matches.
 # NOTE: the fullscreen map's glassy controls are iOS 26 Liquid Glass
 # (.glassEffect), which samples the backdrop and looks the same in light/dark —

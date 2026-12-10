@@ -342,8 +342,8 @@ struct StationChart: View {
                     Text(verbatim: (extremeFormat ?? valueFormat)(extreme.point.value))
                         .font(.caption2.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.35), radius: 2)
+                        .foregroundStyle(Color.primary)
+                        .shadow(color: Color(light: .white, dark: .black.opacity(0.35)), radius: 2)
                 }
         }
     }
@@ -447,7 +447,7 @@ private struct StationValueRow: View {
                 .frame(width: 6, height: 6)
             Text("\(Text(label)): \(text)")
                 .font(.caption2)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
         }
     }
 }

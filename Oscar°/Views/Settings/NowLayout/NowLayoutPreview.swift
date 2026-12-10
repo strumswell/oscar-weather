@@ -28,6 +28,7 @@ struct SkyBand<Content: View>: View {
         content
             .background(AtmosphereSampler.skyGradient(snapshot: snapshot))
             .clipShape(.rect(cornerRadius: 26))
+            .environment(\.colorScheme, .dark)
     }
 }
 

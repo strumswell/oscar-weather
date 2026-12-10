@@ -26,7 +26,7 @@ struct ClassicWeatherView: View {
         }
         .rotation3DEffect(.degrees(flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0)
         .background(Color.black.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .environment(\.colorScheme, .dark)
         .task { await store.refresh() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }

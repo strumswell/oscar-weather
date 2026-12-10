@@ -426,6 +426,358 @@ final class ScreenshotTests: XCTestCase {
         snapshot("34_places", timeWaitingForIdle: 0)
     }
 
+    private func galleryLaunch(_ scene: String, _ extra: [String] = []) throws -> XCUIApplication {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["OSCAR_GALLERY"] == "1", "Set OSCAR_GALLERY=1")
+        continueAfterFailure = true
+        return launch(scene: scene, extraArguments: extra)
+    }
+
+    private func galleryShot(_ name: String, found: Bool = true) {
+        sleep(3)
+        snapshot(found ? name : name + "_MISSING", timeWaitingForIdle: 0)
+    }
+
+    private func galleryScroll(_ app: XCUIApplication, from: CGFloat = 0.75, to: CGFloat = 0.35, dx: CGFloat = 0.5) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: from))
+            .press(forDuration: 0.05,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: to)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        usleep(300_000)
+    }
+
+    private func galleryReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        for attempt in 0..<16 {
+            if isSufficientlyVisible(element, in: app) { return true }
+            if isPad {
+                let dx = element.exists ? element.frame.midX / app.frame.width : (attempt.isMultiple(of: 2) ? 0.25 : 0.8)
+                galleryScroll(app, from: 0.8, to: 0.3, dx: dx)
+            } else {
+                swipeUp(app)
+            }
+            usleep(400_000)
+        }
+        return isSufficientlyVisible(element, in: app)
+    }
+
+    private func galleryTap(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard galleryReach(element, in: app) else { return false }
+        tapVisible(element, in: app)
+        return true
+    }
+
+    private func galleryRow(_ id: String?, _ label: String, in app: XCUIApplication) -> Bool {
+        let byLabel = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ OR label BEGINSWITH %@ OR label ENDSWITH %@", label, label + ", ", ", " + label
+        )).firstMatch
+        let byId = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@", id ?? "-")).firstMatch
+        for _ in 0..<14 {
+            for row in [byId, byLabel] where row.exists && row.isHittable {
+                row.tap()
+                return true
+            }
+            galleryScroll(app)
+        }
+        return false
+    }
+
+    private func firstHittable(_ query: XCUIElementQuery, timeout: TimeInterval = 10) -> XCUIElement? {
+        _ = query.firstMatch.waitForExistence(timeout: timeout)
+        return query.allElementsBoundByIndex.first { $0.isHittable }
+    }
+
+    private func openGallerySettings(scene: String) throws -> XCUIApplication {
+        let app = try galleryLaunch(scene, ["-autoPresentSheet", "settings", "-autoPresentSettings", "YES"])
+        _ = app.descendants(matching: .any)["settings.memberCard"].waitForExistence(timeout: 30)
+        sleep(1)
+        return app
+    }
+
+    private func waitForGalleryNow(_ app: XCUIApplication) {
+        _ = app.descendants(matching: .any)["now.daily"].waitForExistence(timeout: 30)
+    }
+
+    func testG01SettingsWalker() throws {
+        var app = try openGallerySettings(scene: "customization")
+        galleryShot("G01_settings_root")
+        for _ in 0..<8 { galleryScroll(app, from: 0.8, to: 0.25) }
+        galleryShot("G01_settings_root_bottom")
+
+        let pages: [(scene: String, id: String, label: String, shot: String,
+                     child: (id: String?, label: String, shot: String)?)] = [
+            ("customization", "settings.support", "Oscar unterstützen", "G01_settings_support", nil),
+            ("customization", "settings.stats", "Statistik", "G01_settings_stats", nil),
+            ("customization", "settings.voucher", "Einlösen", "G01_settings_voucher", nil),
+            ("settingsNotifications", "settings.alerts", "Mitteilungen", "G01_settings_alerts", nil),
+            ("settingsForecast", "settings.forecast", "Vorhersage", "G01_settings_forecast",
+             ("settings.forecastModel", "Wettermodell", "G01_settings_forecastModel")),
+            ("customization", "settings.units", "Einheiten", "G01_settings_units", nil),
+            ("customization", "settings.permissions", "Berechtigungen", "G01_settings_permissions", nil),
+            ("customization", "settings.layout", "Ansicht anpassen", "G01_settings_layout", nil),
+            ("customization", "settings.appIcon", "App-Symbol", "G01_settings_appIcon", nil),
+            ("customization", "settings.cat", "Oscar", "G01_settings_cat", nil),
+            ("customization", "settings.dataSources", "Datenquellen & Lizenzen", "G01_settings_dataSources",
+             (nil, "Open-Meteo", "G01_settings_dataSources_openMeteo")),
+            ("customization", "settings.memory", "by Philipp Bolte", "G01_settings_memory", nil),
+        ]
+        for page in pages {
+            app = try openGallerySettings(scene: page.scene)
+            let opened = galleryRow(page.id, page.label, in: app)
+            galleryShot(page.shot, found: opened)
+            guard opened, let child = page.child else { continue }
+            sleep(1)
+            galleryShot(child.shot, found: galleryRow(child.id, child.label, in: app))
+        }
+
+        app = try openGallerySettings(scene: "customization")
+        let edit = app.descendants(matching: .any)["settings.memberCard.edit"].firstMatch
+        let canEdit = edit.waitForExistence(timeout: 5)
+        if canEdit { edit.tap() }
+        galleryShot("G01_settings_memberCardEditor", found: canEdit)
+    }
+
+    func testG02LayoutSheet() throws {
+        let app = try galleryLaunch("customization", ["-autoPresentSheet", "layout"])
+        let sections = app.buttons["Abschnitte"].firstMatch
+        let found = sections.waitForExistence(timeout: 20)
+        sleep(2)
+        galleryShot("G02_layout_metrics", found: found)
+        if found { sections.tap() }
+        galleryShot("G02_layout_sections", found: found)
+    }
+
+    func testG03SupportSheet() throws {
+        let app = try galleryLaunch("customization", ["-autoPresentSheet", "support"])
+        let found = app.staticTexts.matching(NSPredicate(
+            format: "label IN %@", ["Oscar ist kostenlos", "Danke, dass du Oscar unterstützt."]
+        )).firstMatch.waitForExistence(timeout: 20)
+        sleep(2)
+        galleryShot("G03_support_top", found: found)
+        for index in 1...3 {
+            galleryScroll(app, from: 0.8, to: 0.25)
+            galleryScroll(app, from: 0.8, to: 0.25)
+            galleryShot("G03_support_scrolled\(index)", found: found)
+        }
+    }
+
+    func testG04AlertsSheet() throws {
+        let app = try galleryLaunch("nowRain", ["-autoPresentSheet", "alerts"])
+        let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "l/m²"))
+            .firstMatch.waitForExistence(timeout: 20)
+        galleryShot("G04_alerts", found: found)
+        guard !found else { return }
+        let app2 = try galleryLaunch("nowRain")
+        waitForGalleryNow(app2)
+        let badge = app2.descendants(matching: .any)["now.alert"].firstMatch
+        let hasBadge = badge.waitForExistence(timeout: 20)
+        if hasBadge { tapVisible(badge, in: app2) }
+        sleep(2)
+        galleryShot("G04_alerts_viaBadge", found: hasBadge)
+    }
+
+    func testG05Ensemble() throws {
+        var app = try galleryLaunch("ensemble", ["-autoPresentSheet", "ensemble"])
+        var found = app.descendants(matching: .any)["ensemble.detail"].waitForExistence(timeout: 20)
+        if !found {
+            app = try galleryLaunch("ensemble")
+            waitForGalleryNow(app)
+            if galleryTap(app.buttons["now.daily"].firstMatch, in: app) {
+                let ensemble = app.buttons["hourly.ensemble"].firstMatch
+                if ensemble.waitForExistence(timeout: 10) { ensemble.tap() }
+            }
+            found = app.descendants(matching: .any)["ensemble.detail"].waitForExistence(timeout: 10)
+        }
+        sleep(4)
+        galleryShot("G05_ensemble", found: found)
+        let info = firstHittable(app.buttons.matching(NSPredicate(format: "label == %@", "Erklärung")))
+        info?.tap()
+        galleryShot("G05_ensemble_info", found: info != nil)
+    }
+
+    func testG06Places() throws {
+        func openPlaces() throws -> XCUIApplication {
+            let app = try galleryLaunch("places")
+            waitForGalleryNow(app)
+            if isPad {
+                app.buttons.matching(NSPredicate(format: "label IN {'Orte', 'Locations'}")).firstMatch.tap()
+            } else {
+                app.tabBars.buttons.element(boundBy: 0).tap()
+            }
+            _ = app.staticTexts["Essen"].waitForExistence(timeout: 30)
+            sleep(3)
+            return app
+        }
+
+        var app = try openPlaces()
+        galleryShot("G06_places")
+
+        let card = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Essen")).firstMatch
+        let hasCard = card.exists
+        if hasCard { card.press(forDuration: 1.2) }
+        galleryShot("G06_places_contextMenu", found: hasCard)
+        let edit = app.buttons["Bearbeiten"].firstMatch
+        let canEdit = edit.waitForExistence(timeout: 5)
+        if canEdit { edit.tap() }
+        sleep(2)
+        galleryShot("G06_places_edit", found: canEdit)
+
+        app = try openPlaces()
+        let add = app.navigationBars.buttons["Ort hinzufügen"].firstMatch
+        if add.waitForExistence(timeout: 5) { add.tap() }
+        let field = app.searchFields.firstMatch
+        if field.waitForExistence(timeout: 5) {
+            field.tap()
+            field.typeText("Le")
+        }
+        let hit = app.staticTexts["Leverkusen"].firstMatch
+        let hasHit = hit.waitForExistence(timeout: 15)
+        galleryShot("G06_places_search", found: hasHit)
+        if hasHit { hit.tap() }
+        sleep(3)
+        galleryShot("G06_places_preview", found: hasHit)
+
+        app = try openPlaces()
+        let mapButton = app.navigationBars.buttons["Karte"].firstMatch
+        let hasMap = mapButton.waitForExistence(timeout: 5)
+        if hasMap { mapButton.tap() }
+        sleep(4)
+        galleryShot("G06_places_map", found: hasMap)
+    }
+
+    func testG07NowScroll() throws {
+        let app = try galleryLaunch("nowRain")
+        waitForGalleryNow(app)
+        sleep(3)
+        let bottom = app.descendants(matching: .any)["now.settings"].firstMatch
+        for index in 0..<10 {
+            galleryShot(String(format: "G07_now_%02d", index))
+            if isSufficientlyVisible(bottom, in: app) { break }
+            swipeUp(app)
+            usleep(400_000)
+        }
+    }
+
+    func testG08DetailSheets() throws {
+        var app = try galleryLaunch("hourlyDetail")
+        waitForGalleryNow(app)
+        let header = app.descendants(matching: .any)["now.hourly"].firstMatch
+        if isPad {
+            let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Stündlich"))
+            if firstHittable(link, timeout: 15) == nil { _ = galleryTap(app.buttons["now.daily"].firstMatch, in: app) }
+            firstHittable(link, timeout: 5)?.tap()
+        } else if galleryReach(header, in: app) {
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: app.windows.firstMatch.frame.midX, dy: header.frame.maxY + 80))
+                .tap()
+        }
+        _ = app.descendants(matching: .any)["hourly.detail"].waitForExistence(timeout: 10)
+        galleryShot("G08_hourly", found: app.descendants(matching: .any)["hourly.detail"].exists)
+
+        app = try galleryLaunch("nowRain")
+        waitForGalleryNow(app)
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Leipzig/Holzhausen")).firstMatch
+        galleryShot("G08_stations", found: galleryTap(station, in: app))
+
+        app = try galleryLaunch("airQuality")
+        waitForGalleryNow(app)
+        let gauge = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'now.environment.'")).firstMatch
+        galleryShot("G08_environment", found: galleryTap(gauge, in: app))
+
+        app = try galleryLaunch("climate")
+        waitForGalleryNow(app)
+        let climate = app.descendants(matching: .any)["now.climate"].firstMatch
+        galleryShot("G08_climate", found: galleryTap(climate, in: app))
+    }
+
+    func testG09Map() throws {
+        let app = try galleryLaunch("mapLayers", [
+            "-autoPresentMap", "YES",
+            "-oscarRadarLayer", "YES",
+            "-mapInitialZoom", "6.5",
+        ])
+        _ = app.wait(for: .runningForeground, timeout: 30)
+        sleep(6)
+        galleryShot("G09_map")
+        let picker = app.descendants(matching: .any)["map.layerPicker"].firstMatch
+        let hasPicker = picker.waitForExistence(timeout: 5)
+        if hasPicker { picker.tap() }
+        galleryShot("G09_map_layers", found: hasPicker)
+    }
+
+    func testG10Classic() throws {
+        let app = try galleryLaunch("nowRain", ["-classicTheme", "YES"])
+        _ = app.wait(for: .runningForeground, timeout: 30)
+        sleep(6)
+        galleryShot("G10_classic_front")
+        let flip = firstHittable(app.buttons.matching(NSPredicate(format: "label == %@", "Orte verwalten")))
+        flip?.tap()
+        sleep(1)
+        galleryShot("G10_classic_back", found: flip != nil)
+    }
+
+    private func galleryTab(_ label: String, in app: XCUIApplication) -> Bool {
+        let tab = app.segmentedControls.buttons[label].firstMatch
+        guard tab.waitForExistence(timeout: 5) else { return false }
+        tab.tap()
+        return true
+    }
+
+    func testG11MemberCardEditor() throws {
+        let app = try openGallerySettings(scene: "customization")
+        let edit = app.descendants(matching: .any)["settings.memberCard.edit"].firstMatch
+        let canEdit = edit.waitForExistence(timeout: 5)
+        if canEdit { edit.tap() }
+        galleryShot("G11_memberCard_stickers", found: canEdit && app.segmentedControls.firstMatch.waitForExistence(timeout: 10))
+        galleryShot("G11_memberCard_style", found: galleryTab("Stil", in: app))
+        galleryShot("G11_memberCard_signature", found: galleryTab("Unterschrift", in: app))
+        let hasTitles = galleryTab("Titel", in: app)
+        galleryShot("G11_memberCard_title", found: hasTitles)
+        galleryScroll(app, from: 0.8, to: 0.25, dx: 0.03)
+        galleryShot("G11_memberCard_title_scrolled", found: hasTitles)
+    }
+
+    func testG12Environment() throws {
+        let app = try galleryLaunch("airQuality")
+        waitForGalleryNow(app)
+        let gauge = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'now.environment.'")).firstMatch
+        let opened = galleryTap(gauge, in: app) && app.segmentedControls.firstMatch.waitForExistence(timeout: 10)
+        for (label, name) in [("Luftqualität", "aqi"), ("UV-Index", "uv"), ("Pollen", "pollen")] {
+            let found = opened && galleryTab(label, in: app)
+            galleryShot("G12_environment_\(name)", found: found)
+            galleryScroll(app, from: 0.8, to: 0.25, dx: 0.03)
+            galleryShot("G12_environment_\(name)_scrolled", found: found)
+        }
+    }
+
+    func testG13Climate() throws {
+        let app = try galleryLaunch("climate")
+        waitForGalleryNow(app)
+        let climate = app.descendants(matching: .any)["now.climate"].firstMatch
+        let found = galleryTap(climate, in: app) && app.navigationBars["Klima"].waitForExistence(timeout: 10)
+        galleryShot("G13_climate", found: found)
+        galleryScroll(app, from: 0.8, to: 0.25, dx: 0.03)
+        galleryShot("G13_climate_scrolled", found: found)
+    }
+
+    func testG14Stations() throws {
+        let app = try galleryLaunch("nowRain")
+        waitForGalleryNow(app)
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Leipzig/Holzhausen")).firstMatch
+        let found = galleryTap(station, in: app) && app.navigationBars["Messstationen"].waitForExistence(timeout: 10)
+        galleryShot("G14_stations", found: found)
+        let chip = app.buttons.matching(identifier: "stations.chip").element(boundBy: 1)
+        let hasChip = found && chip.waitForExistence(timeout: 5)
+        if hasChip { chip.tap() }
+        galleryShot("G14_stations_second", found: hasChip)
+        for index in 1...3 {
+            galleryScroll(app, from: 0.8, to: 0.25, dx: 0.03)
+            galleryShot("G14_stations_scrolled\(index)", found: found)
+        }
+    }
+
     func test80LockNotifications() throws {
         try skipOnPad()
         let app = launch(scene: "lockNotifications")

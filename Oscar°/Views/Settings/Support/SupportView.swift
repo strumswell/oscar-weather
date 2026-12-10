@@ -53,6 +53,7 @@ struct SupportView: View {
         .fullScreenCover(item: $thanks) { treat in
             SupportThanks(treat: treat, close: closeWin)
                 .presentationBackground(.clear)
+                .preferredColorScheme(.dark)
         }
         .onInAppPurchaseStart { product in
             pendingProductID = product.id

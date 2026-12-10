@@ -81,7 +81,6 @@ struct MemberCardEditor: View {
                 MemberCardLab()
             }
         }
-        .preferredColorScheme(.dark)
         .onChange(of: tab) {
             Haptics.tick()
         }
@@ -310,11 +309,11 @@ struct MemberCardChipBackground: ViewModifier {
             .padding(14)
             .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(isSelected ? AnyShapeStyle(.white.opacity(0.14)) : AnyShapeStyle(.quaternary.opacity(0.6)))
+                    .fill(isSelected ? AnyShapeStyle(Color.primary.opacity(0.14)) : AnyShapeStyle(.quaternary.opacity(0.6)))
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(.white.opacity(isSelected ? 0.6 : 0), lineWidth: 1.5)
+                    .strokeBorder(Color.primary.opacity(isSelected ? 0.6 : 0), lineWidth: 1.5)
             }
             .scaleEffect(isSelected ? 1.02 : 1)
     }

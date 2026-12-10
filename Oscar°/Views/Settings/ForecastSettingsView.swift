@@ -16,6 +16,7 @@ struct ForecastSettingsView: View {
                 .foregroundStyle(.secondary)
             }
           }
+          .accessibilityIdentifier("settings.forecastModel")
         } footer: {
           Text("Standardmäßig wählt Oscar automatisch das beste Wettermodell. Fortgeschrittene Nutzer können ein bestimmtes Modell erzwingen.")
         }

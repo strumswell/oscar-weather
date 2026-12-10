@@ -71,6 +71,7 @@ struct LocationPreviewSheet: View {
             actionBar
         }
         .presentationDragIndicator(.visible)
+        .preferredColorScheme(.dark)
         .environment(weather)
         .environment(previewLocation)
         .environment(presentation)

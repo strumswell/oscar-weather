@@ -124,6 +124,7 @@ struct LocationMapSheet: View {
                 onAdd(candidate)
             }
         }
+        .preferredColorScheme(.dark)
     }
 
     private func pickedCard(_ point: PickedPoint) -> some View {

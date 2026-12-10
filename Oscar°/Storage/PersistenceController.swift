@@ -34,11 +34,26 @@ struct PersistenceController {
         return (try? handle.read(upToCount: 1))?.count == 1
     }
 
+    // The store file exists but cannot be read, as between a reboot and the first unlock.
+    private var isFileLocked: Bool {
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return true }
+        defer { try? handle.close() }
+        do {
+            _ = try handle.read(upToCount: 1)
+            return false
+        } catch {
+            return true
+        }
+    }
+
     @discardableResult
     func load() -> Bool {
         Self.lock.lock()
         defer { Self.lock.unlock() }
         if isLoaded { return true }
+        // Apps wait and retry; a widget without the store would draw the wrong place.
+        if Self.isAppProcess, isFileLocked { return false }
         var error = loadStore()
         if let first = error, first.code == NSPersistentStoreIncompatibleVersionHashError, canMoveAside(first) {
             Thread.sleep(forTimeInterval: 1)

@@ -113,6 +113,7 @@ struct LocationCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityValue(isSelected ? Text("Ausgewählt") : Text(""))
+        .environment(\.colorScheme, .dark)
     }
 
     private var gradientBoost: Double {

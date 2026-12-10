@@ -68,7 +68,7 @@ struct MemberCardStickerDock: View {
                 Button(action: onRemoveSelection) {
                     Image(systemName: "trash")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.primary)
                         .frame(width: 40, height: 40)
                         .glassEffect(.regular.interactive(), in: .circle)
                 }
@@ -129,7 +129,7 @@ struct MemberCardStickerDock: View {
     private var removeHint: some View {
         Text("Loslassen zum Entfernen")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.primary)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .glassEffect(.regular, in: .capsule)

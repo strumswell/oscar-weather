@@ -56,7 +56,7 @@ struct EnvironmentPollenSectionView: View {
 
                     ForEach(currentPollen.enumerated(), id: \.element.id) { index, pollen in
                         if index > 0 {
-                            Divider().overlay(.white.opacity(0.08))
+                            Divider().overlay(Color.primary.opacity(0.08))
                         }
 
                         LabeledContent {

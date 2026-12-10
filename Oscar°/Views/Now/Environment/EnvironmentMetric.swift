@@ -18,29 +18,29 @@ struct EnvironmentMetric: Identifiable {
     private static let aqiColorStops = EUAirQualityBand.gradientStops
 
     private static let pollenColorStops: [(location: Double, color: Color)] = [
-        (0.0,  .green),
-        (0.25, .yellow),
-        (0.5,  .orange),
+        (0.0,  Color(light: Color(hex: 0x2A9D4B), dark: .green)),
+        (0.25, .scaleYellow),
+        (0.5,  Color(light: Color(hex: 0xD97A00), dark: .orange)),
         (0.75, .red),
         (1.0,  .purple),
     ]
 
     private static let uvColors: [Color] = [
-        Color(red: 78/255,  green: 180/255, blue:   0),
-        Color(red: 78/255,  green: 180/255, blue:   0),
-        Color(red: 159/255, green: 206/255, blue:   1/255),
-        Color(red: 247/255, green: 228/255, blue:   0),
-        Color(red: 248/255, green: 182/255, blue:   0),
-        Color(red: 248/255, green: 135/255, blue:   0),
+        Color(light: Color(hex: 0x3E9400), dark: Color(red: 78/255,  green: 180/255, blue:   0)),
+        Color(light: Color(hex: 0x3E9400), dark: Color(red: 78/255,  green: 180/255, blue:   0)),
+        Color(light: Color(hex: 0x739900), dark: Color(red: 159/255, green: 206/255, blue:   1/255)),
+        Color(light: Color(hex: 0xAD9200), dark: Color(red: 247/255, green: 228/255, blue:   0)),
+        Color(light: Color(hex: 0xC98600), dark: Color(red: 248/255, green: 182/255, blue:   0)),
+        Color(light: Color(hex: 0xE07400), dark: Color(red: 248/255, green: 135/255, blue:   0)),
         Color(red: 248/255, green:  89/255, blue:   0),
         Color(red: 232/255, green:  44/255, blue:  13/255),
         Color(red: 216/255, green:   1/255, blue:  29/255),
         Color(red: 255/255, green:   0,     blue: 154/255),
         Color(red: 181/255, green:  76/255, blue: 255/255),
-        Color(red: 153/255, green: 140/255, blue: 255/255),
-        Color(red: 212/255, green: 140/255, blue: 189/255),
-        Color(red: 234/255, green: 168/255, blue: 211/255),
-        Color(red: 244/255, green: 200/255, blue: 229/255),
+        Color(light: Color(hex: 0x7B6CF0), dark: Color(red: 153/255, green: 140/255, blue: 255/255)),
+        Color(light: Color(hex: 0xB8609A), dark: Color(red: 212/255, green: 140/255, blue: 189/255)),
+        Color(light: Color(hex: 0xC272A8), dark: Color(red: 234/255, green: 168/255, blue: 211/255)),
+        Color(light: Color(hex: 0xC47AAE), dark: Color(red: 244/255, green: 200/255, blue: 229/255)),
     ]
 
     static let aqiGradient = Gradient(stops: aqiColorStops.map { .init(color: $0.color, location: $0.location) })
@@ -144,11 +144,16 @@ private func colorFromStops(_ stops: [(location: Double, color: Color)], at frac
 
 private func interpolate(_ a: Color, _ b: Color, t: Double) -> Color {
     let clamped = max(0, min(1, t))
-    return Color(
-        red: lerp(a.components.red, b.components.red, t: clamped),
-        green: lerp(a.components.green, b.components.green, t: clamped),
-        blue: lerp(a.components.blue, b.components.blue, t: clamped)
-    )
+    return Color(uiColor: UIColor { traits in
+        let from = a.components(traits)
+        let to = b.components(traits)
+        return UIColor(
+            red: lerp(from.red, to.red, t: clamped),
+            green: lerp(from.green, to.green, t: clamped),
+            blue: lerp(from.blue, to.blue, t: clamped),
+            alpha: 1
+        )
+    })
 }
 
 private func lerp(_ a: Double, _ b: Double, t: Double) -> Double {
@@ -156,9 +161,19 @@ private func lerp(_ a: Double, _ b: Double, t: Double) -> Double {
 }
 
 private extension Color {
-    var components: (red: Double, green: Double, blue: Double) {
+    func components(_ traits: UITraitCollection) -> (red: Double, green: Double, blue: Double) {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
-        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: nil)
+        UIColor(self).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: nil)
         return (Double(r), Double(g), Double(b))
+    }
+}
+
+extension Color {
+    static let scaleYellow = Color(light: Color(hex: 0xAD9200), dark: .yellow)
+
+    init(light: Color, dark: Color) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(traits.userInterfaceStyle == .dark ? dark : light).resolvedColor(with: traits)
+        })
     }
 }

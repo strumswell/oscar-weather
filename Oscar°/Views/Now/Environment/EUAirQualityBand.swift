@@ -38,10 +38,10 @@ enum EUAirQualityBand: CaseIterable {
 
     var color: Color {
         switch self {
-        case .good: Color(red: 79 / 255, green: 240 / 255, blue: 230 / 255)
-        case .fair: Color(red: 81 / 255, green: 204 / 255, blue: 170 / 255)
-        case .moderate: Color(red: 240 / 255, green: 230 / 255, blue: 65 / 255)
-        case .poor: Color(red: 255 / 255, green: 81 / 255, blue: 80 / 255)
+        case .good: Color(light: Color(hex: 0x0FA39B), dark: Color(red: 79 / 255, green: 240 / 255, blue: 230 / 255))
+        case .fair: Color(light: Color(hex: 0x1F9E78), dark: Color(red: 81 / 255, green: 204 / 255, blue: 170 / 255))
+        case .moderate: Color(light: Color(hex: 0xAD9200), dark: Color(red: 240 / 255, green: 230 / 255, blue: 65 / 255))
+        case .poor: Color(light: Color(hex: 0xE5383B), dark: Color(red: 255 / 255, green: 81 / 255, blue: 80 / 255))
         case .veryPoor: Color(red: 150 / 255, green: 1 / 255, blue: 50 / 255)
         case .extremelyPoor: Color(red: 125 / 255, green: 33 / 255, blue: 129 / 255)
         }

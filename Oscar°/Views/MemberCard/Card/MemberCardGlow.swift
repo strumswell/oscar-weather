@@ -15,7 +15,7 @@ struct MemberCardGlow: View {
     let style: MemberTier
 
     var body: some View {
-        RadialGradient(colors: [style.accent.opacity(0.32), .clear], center: .top, startRadius: 0, endRadius: 460)
+        RadialGradient(colors: [style.accent.opacity(0.32), style.accent.opacity(0)], center: .top, startRadius: 0, endRadius: 460)
             .ignoresSafeArea()
             .animation(.smooth, value: style)
     }

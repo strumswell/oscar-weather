@@ -56,7 +56,6 @@ struct StationDetailView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -97,6 +96,7 @@ private struct StationChips: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("stations.chip")
                 }
             }
         }
@@ -176,7 +176,7 @@ private struct StationFooter: View {
                 ProviderLogo(asset: "logo-dwd", height: 28)
                 ProviderLogo(asset: "logo-oscar-server", height: 24)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .opacity(0.7)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "DWD & Oscar Server"))

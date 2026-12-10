@@ -26,6 +26,8 @@ struct MemoryView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LinearGradient(colors: [.midnightStart, .midnightEnd], startPoint: .top, endPoint: .bottom))
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 

@@ -7,6 +7,7 @@ struct MemberCard: View {
     static let signatureKey = "memberCardSignature"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var placements: [MemberCardStickerPlacement] = []
     @State private var cardWidth: CGFloat = 340
     @State private var status: MemberStatus
@@ -72,6 +73,7 @@ struct MemberCard: View {
         .onChange(of: ClubRewardStore.shared.redeemed) { if editorTab == nil { refresh() } }
         .sheet(item: $editorTab, onDismiss: refresh) { tab in
             MemberCardEditor(initialTab: tab, status: status, backStats: backStats)
+                .preferredColorScheme(colorScheme)
         }
         .sheet(isPresented: $showsLab) {
             MemberCardLab()

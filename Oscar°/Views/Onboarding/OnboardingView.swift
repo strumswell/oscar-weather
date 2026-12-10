@@ -28,6 +28,7 @@ struct OnboardingView: View {
         let layout = OnboardingLayout(size: size, insets: insets)
         let showsStage = step == .tour && !dynamicTypeSize.isAccessibilitySize
         let showsSky = layout.isPad ? step != .finale : step == .welcome || showsStage
+        let isSkyStep = step == .welcome || step == .finale
         return ZStack {
             if step == .finale {
                 OnboardingFrost()
@@ -35,6 +36,7 @@ struct OnboardingView: View {
             } else {
                 Color(.systemBackground)
                     .ignoresSafeArea()
+                    .environment(\.colorScheme, .system)
                     .transition(.opacity)
             }
 
@@ -46,16 +48,21 @@ struct OnboardingView: View {
                             .transition(.onboardingSlide(reduceMotion: reduceMotion))
                     }
                 }
+                .environment(\.colorScheme, .dark)
                 .accessibilityHidden(true)
                 .transition(.opacity)
             }
 
             stepContent
+                .environment(\.colorScheme, isSkyStep ? .dark : .system)
                 .id(step)
                 .transition(.onboardingSlide(reduceMotion: reduceMotion))
                 .zIndex(1)
         }
         .environment(\.onboardingLayout, layout)
+        .onChange(of: layout.isPad || isSkyStep, initial: true) { _, skyBehindStatusBar in
+            coordinator.skyBehindStatusBar = skyBehindStatusBar
+        }
     }
 
     @ViewBuilder private var stepContent: some View {
@@ -120,6 +127,7 @@ private struct OnboardingSky<Stage: View>: View {
                     .frame(width: card.width, height: card.height)
                     .shadow(color: .black.opacity(0.25), radius: 30, y: 16)
                     .position(x: card.midX, y: card.midY)
+                    .environment(\.colorScheme, .system)
                     .transition(.opacity)
             }
 

@@ -51,6 +51,7 @@ struct SettingsView: View {
             Label("Statistik", systemImage: "chart.bar.fill")
               .labelStyle(.settingsIcon(.indigo))
           }
+          .accessibilityIdentifier("settings.stats")
 
           NavigationLink {
             ClubVoucherView()
@@ -58,6 +59,7 @@ struct SettingsView: View {
             Label("Einlösen", systemImage: "ticket.fill")
               .labelStyle(.settingsIcon(cardStyle.accent))
           }
+          .accessibilityIdentifier("settings.voucher")
         }
 
         Section("Wetter") {
@@ -89,6 +91,7 @@ struct SettingsView: View {
             Label("Einheiten", systemImage: "thermometer.medium")
               .labelStyle(.settingsIcon(.orange))
           }
+          .accessibilityIdentifier("settings.units")
 
           NavigationLink {
             PermissionSettingsView()
@@ -96,6 +99,7 @@ struct SettingsView: View {
             Label("Berechtigungen", systemImage: "lock.shield.fill")
               .labelStyle(.settingsIcon(.green))
           }
+          .accessibilityIdentifier("settings.permissions")
         }
 
         Section("Darstellung") {
@@ -114,6 +118,7 @@ struct SettingsView: View {
               Label("App-Symbol", systemImage: "app.grid")
                 .labelStyle(.settingsIcon(.blue))
             }
+            .accessibilityIdentifier("settings.appIcon")
           }
 
           NavigationLink {
@@ -134,6 +139,7 @@ struct SettingsView: View {
             Toggle(isOn: $settingsService.classicTheme) {
               classicThemeLabel
             }
+            .accessibilityIdentifier("settings.classic")
           } else {
             NavigationLink {
               SupportView()
@@ -145,6 +151,7 @@ struct SettingsView: View {
               }
             }
             .accessibilityValue(Text("Für Unterstützer:innen"))
+            .accessibilityIdentifier("settings.classic")
           }
         }
 
@@ -157,16 +164,19 @@ struct SettingsView: View {
               .labelStyle(.settingsIcon(.teal))
           }
           .tint(.primary)
+          .accessibilityIdentifier("settings.onboarding")
 
           SettingsExternalLink(destination: LegalPage.privacy) {
             Label("Datenschutz", systemImage: "hand.raised.fill")
               .labelStyle(.settingsIcon(.blue))
           }
+          .accessibilityIdentifier("settings.privacy")
 
           SettingsExternalLink(destination: LegalPage.imprint) {
             Label("Impressum", systemImage: "figure.wave")
               .labelStyle(.settingsIcon(.gray))
           }
+          .accessibilityIdentifier("settings.imprint")
 
           NavigationLink {
             DataSourcesView()
@@ -174,6 +184,7 @@ struct SettingsView: View {
             Label("Datenquellen & Lizenzen", systemImage: "books.vertical.fill")
               .labelStyle(.settingsIcon(.purple))
           }
+          .accessibilityIdentifier("settings.dataSources")
         } header: {
           Text("Über")
         } footer: {
@@ -225,8 +236,12 @@ struct SettingsView: View {
 
   private var aboutFooter: some View {
     VStack(spacing: 2) {
-      ProviderLogo(asset: "logo-oscar-cat", height: 44)
-        .opacity(0.7)
+      Image(decorative: "logo-oscar-cat")
+        .renderingMode(.template)
+        .resizable()
+        .scaledToFit()
+        .frame(height: 44)
+        .foregroundStyle(.secondary)
         .padding(.bottom, 6)
       Text(verbatim: "Oscar° \(appVersion) (\(appBuild))")
       Text("by Philipp Bolte")
@@ -240,6 +255,7 @@ struct SettingsView: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
+    .accessibilityIdentifier("settings.memory")
   }
 
   private var appVersion: String {

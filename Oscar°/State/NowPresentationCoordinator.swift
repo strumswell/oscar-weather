@@ -10,7 +10,7 @@ enum AppTab: Hashable {
 @MainActor
 @Observable
 final class NowPresentationCoordinator {
-    var sheet: NowSheet? = UserDefaults.standard.bool(forKey: "autoPresentSettings") ? .settings : nil {
+    var sheet: NowSheet? = NowPresentationCoordinator.launchSheet {
         didSet {
             guard let sheet else { return }
             UsageStatsStore.shared.record { $0.sheets[sheet.id, default: 0] += 1 }
@@ -33,6 +33,12 @@ final class NowPresentationCoordinator {
     var forecastSize: CGSize?
     var forecastIsWide: Bool { (forecastSize?.width ?? 0) >= WideForecast.minWidth }
     var selectLayer: (RadarRegion?, WeatherTileLayer?) -> Void = { _, _ in }
+
+    private static var launchSheet: NowSheet? {
+        let defaults = UserDefaults.standard
+        let name = defaults.bool(forKey: "autoPresentSettings") ? "settings" : defaults.string(forKey: "autoPresentSheet")
+        return [NowSheet.settings, .layout, .support, .alerts, .ensemble].first { $0.id == name }
+    }
 
     func present(_ sheet: NowSheet) {
         self.sheet = sheet

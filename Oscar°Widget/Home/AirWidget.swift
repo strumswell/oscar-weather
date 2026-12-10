@@ -180,6 +180,7 @@ private struct AirBar: View {
     var body: some View {
         Capsule()
             .fill(LinearGradient(gradient: gradient, startPoint: .leading, endPoint: .trailing))
+            .environment(\.colorScheme, .dark)
             .frame(height: 5)
             .overlay {
                 GeometryReader { proxy in

@@ -13,6 +13,7 @@ final class OnboardingCoordinator {
 
     var isPresented: Bool
     var frosted = false
+    var skyBehindStatusBar = true
     var replaying = false
 
     private init() {

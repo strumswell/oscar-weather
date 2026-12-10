@@ -175,7 +175,6 @@ struct WeatherSimulationView: View, Animatable {
                     AtmosphereDebugOverlay(snapshot: snapshot)
                 }
             }
-            .preferredColorScheme(.dark)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onReceive(NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification).receive(on: DispatchQueue.main)) { _ in

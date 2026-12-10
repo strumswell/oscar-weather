@@ -46,7 +46,7 @@ struct AQIChart: View {
         "PM10": .cyan,
         "NO₂": .orange,
         "O₃": .green,
-        "SO₂": .yellow,
+        "SO₂": .scaleYellow,
     ]
 
     private var maxYValue: Double {
@@ -104,7 +104,7 @@ struct AQIChart: View {
                 ("PM10", .cyan),
                 ("NO₂", .orange),
                 ("O₃", .green),
-                ("SO₂", .yellow),
+                ("SO₂", .scaleYellow),
             ])
         }
     }
@@ -130,7 +130,7 @@ struct AQIChart: View {
         seriesLineMarks(past: past, future: future, series: "PM10", color: .cyan, value: \.pm10)
         seriesLineMarks(past: past, future: future, series: "NO₂", color: .orange, value: \.no2)
         seriesLineMarks(past: past, future: future, series: "O₃", color: .green, value: \.o3)
-        seriesLineMarks(past: past, future: future, series: "SO₂", color: .yellow, value: \.so2)
+        seriesLineMarks(past: past, future: future, series: "SO₂", color: .scaleYellow, value: \.so2)
         currentPointMarks
     }
 
@@ -217,7 +217,7 @@ struct AQIChart: View {
             (
                 "SO₂",
                 dataPoint.so2,
-                seriesColors["SO₂", default: .yellow]
+                seriesColors["SO₂", default: .scaleYellow]
             ),
         ]
     }

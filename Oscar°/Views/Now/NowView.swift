@@ -101,6 +101,7 @@ struct NowView: View {
             presentation.forecastSize = size
             LayoutFrame.rememberWideWindow(size)
         }
+        .environment(\.colorScheme, .dark)
     }
 
     private func page(_ sections: [NowSection]) -> some View {

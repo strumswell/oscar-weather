@@ -191,7 +191,6 @@ struct WeatherApp: App {
         }
             .environment(weather)
             .environment(location)
-            .preferredColorScheme(.dark)
             .task {
                 if scenePhase == .active { UsageStatsStore.shared.sceneDidActivate() }
                 #if DEBUG

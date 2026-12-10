@@ -49,7 +49,7 @@ enum HourlyChartUtilities {
     }
 
     static func pillLabel(day: String?, value: String) -> Text {
-        let ink = Color(white: 0.07)
+        let ink = Color(light: .white, dark: Color(white: 0.07))
         let main = Text(verbatim: value).foregroundStyle(ink)
         let label = day.map { Text("\(Text(verbatim: $0).foregroundStyle(ink.opacity(0.55))) \(main)") } ?? main
         return label.font(.system(size: 11, weight: .semibold).monospacedDigit())
@@ -69,7 +69,7 @@ enum HourlyChartUtilities {
     }
 
     static func drawScrubPill(_ pill: (text: GraphicsContext.ResolvedText, rect: CGRect), in context: GraphicsContext) {
-        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2), with: .color(.white))
+        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2), with: .color(.primary))
         context.draw(pill.text, at: CGPoint(x: pill.rect.midX, y: pill.rect.midY))
     }
 
