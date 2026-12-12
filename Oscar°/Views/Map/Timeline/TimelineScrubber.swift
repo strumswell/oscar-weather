@@ -32,7 +32,9 @@ struct TimelineScrubber: View {
             let nowCenter = thumbRadius + xOffset(for: nowIndex, width: trackWidth)
             let nowLabelX = min(max(nowCenter - nowLabelWidth / 2, 0), width - nowLabelWidth)
             let startWidth = labelWidth(edgeLabel(dates.first ?? nil))
-            let endWidth = labelWidth(edgeLabel(dates.last ?? nil))
+            let endDay = endLabel(dates)
+            let endTime = edgeLabel(dates.last ?? nil)
+            let endWidth = max(labelWidth(endDay), labelWidth(endTime))
             let showStart = nowLabelX > startWidth + 8
             let showEnd = nowLabelX + nowLabelWidth < width - endWidth - 8
             let midMarks = midAxisLabels(dates: dates, trackWidth: trackWidth).filter { mark in
@@ -45,6 +47,7 @@ struct TimelineScrubber: View {
                 trackZone(width: width, trackWidth: trackWidth, dates: dates,
                           nowIndex: nowIndex, runs: runs, midMarks: midMarks)
                 axisRow(width: width, dates: dates, midMarks: midMarks,
+                        endText: midMarks.contains { $0.text == endDay } ? endTime : endDay,
                         nowLabelX: nowLabelX, showStart: showStart, showEnd: showEnd)
             }
         }
@@ -189,6 +192,7 @@ struct TimelineScrubber: View {
 
     private func axisRow(width: CGFloat, dates: [Date?],
                          midMarks: [(x: CGFloat, text: String, width: CGFloat)],
+                         endText: String,
                          nowLabelX: CGFloat, showStart: Bool, showEnd: Bool) -> some View {
         ZStack(alignment: .topLeading) {
             if !typeSize.isAccessibilitySize {
@@ -198,7 +202,7 @@ struct TimelineScrubber: View {
                     }
                     Spacer()
                     if showEnd {
-                        Text(edgeLabel(dates.last ?? nil))
+                        Text(endText)
                     }
                 }
                 ForEach(midMarks, id: \.x) { label in
@@ -222,6 +226,12 @@ struct TimelineScrubber: View {
     private func edgeLabel(_ date: Date?) -> String {
         guard let date else { return "--:--" }
         return axisTime(date)
+    }
+
+    private func endLabel(_ dates: [Date?]) -> String {
+        guard let first = dates.first ?? nil, let last = dates.last ?? nil,
+              last.timeIntervalSince(first) > 24 * 3600 else { return edgeLabel(dates.last ?? nil) }
+        return HourlyChartUtilities.shortWeekday(last, timeZone: .current)
     }
 
     private var selectedDate: Date? {
@@ -258,29 +268,66 @@ struct TimelineScrubber: View {
         dates: [Date?], trackWidth: CGFloat
     ) -> [(x: CGFloat, text: String, width: CGFloat)] {
         let times = dates.compactMap { $0?.timeIntervalSince1970 }
-        guard times.count == dates.count, let first = times.first, let last = times.last,
-              last > first else { return [] }
-        let steps: [TimeInterval] = [15, 30, 60, 120, 180, 360, 720, 1440].map { $0 * 60 }
-        for step in steps {
-            var marks: [(x: CGFloat, text: String, width: CGFloat)] = []
-            var widest: CGFloat = 0
-            var tick = (first / step).rounded(.up) * step
-            while tick < last - 1 {
-                let text = axisTime(Date(timeIntervalSince1970: tick))
-                widest = max(widest, labelWidth(text))
-                marks.append((x: thumbRadius + trackFraction(of: tick, in: times) * trackWidth,
-                              text: text, width: 0))
-                tick += step
-            }
-            let tightest = zip(marks.dropFirst(), marks).map { $0.x - $1.x }.min() ?? .infinity
-            if tightest >= widest + 12 {
-                return marks.map { (x: $0.x, text: $0.text, width: widest) }
-            }
+        guard times.count == dates.count else { return [] }
+        return Self.axisMarks(times: times, trackWidth: trackWidth, calendar: .current) { date, isDay in
+            let text = isDay ? HourlyChartUtilities.shortWeekday(date, timeZone: .current) : axisTime(date)
+            return (text: text, width: labelWidth(text))
         }
-        return []
+        .map { (x: thumbRadius + $0.x, text: $0.text, width: $0.width) }
     }
 
-    private func trackFraction(of time: TimeInterval, in times: [TimeInterval]) -> CGFloat {
+    nonisolated static func axisMarks(
+        times: [TimeInterval], trackWidth: CGFloat, calendar: Calendar,
+        label: (Date, Bool) -> (text: String, width: CGFloat)
+    ) -> [(time: TimeInterval, x: CGFloat, text: String, width: CGFloat)] {
+        guard let first = times.first, let last = times.last, last > first else { return [] }
+        let multiDay = last - first > 24 * 3600
+        let tolerance: CGFloat = 0.5
+
+        var days: [TimeInterval] = []
+        var day = calendar.startOfDay(for: Date(timeIntervalSince1970: first))
+        while let next = calendar.date(byAdding: .day, value: 1, to: day), next.timeIntervalSince1970 < last - 1 {
+            days.append(next.timeIntervalSince1970)
+            day = next
+        }
+        var levels = [days]
+        // ponytail: one UTC offset for sub-day ticks, they shift or drop for a day after a DST change inside the span
+        let offset = TimeInterval(calendar.timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: first)))
+        for step in [720.0, 360, 180, 60, 30, 15].map({ $0 * 60 }) {
+            var ticks: [TimeInterval] = []
+            var tick = ((first + offset) / step).rounded(.down) * step + step - offset
+            while tick < last - 1 {
+                ticks.append(tick)
+                tick += step
+            }
+            levels.append(ticks)
+        }
+
+        var kept: [(time: TimeInterval, x: CGFloat, text: String, width: CGFloat)] = []
+        for level in levels {
+            let fresh = level.filter { tick in !kept.contains { $0.time == tick } }.map { tick in
+                let date = Date(timeIntervalSince1970: tick)
+                let mark = label(date, multiDay && calendar.startOfDay(for: date) == date)
+                return (time: tick, x: trackFraction(of: tick, in: times) * trackWidth,
+                        text: mark.text, width: mark.width)
+            }
+            let runs = Dictionary(grouping: fresh) { mark in kept.firstIndex { $0.x > mark.x } ?? kept.count }
+            var next = kept
+            for (slot, run) in runs {
+                var chain = run
+                if slot > 0 { chain.insert(kept[slot - 1], at: 0) }
+                if slot < kept.count { chain.append(kept[slot]) }
+                let fits = zip(chain, chain.dropFirst()).allSatisfy { a, b in
+                    b.x - a.x >= (a.width + b.width) / 2 + 12 - tolerance
+                }
+                if fits { next += run }
+            }
+            kept = next.sorted { $0.x < $1.x }
+        }
+        return kept
+    }
+
+    private nonisolated static func trackFraction(of time: TimeInterval, in times: [TimeInterval]) -> CGFloat {
         guard let upper = times.firstIndex(where: { $0 >= time }) else { return 1 }
         guard upper > 0 else { return 0 }
         let local = (time - times[upper - 1]) / (times[upper] - times[upper - 1])

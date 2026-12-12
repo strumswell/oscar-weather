@@ -83,7 +83,9 @@ struct NowLayoutCanvas: View {
     private func scaledScreen(_ frame: LayoutFrame, fit: CGFloat) -> some View {
         screen(frame, fit: fit)
             .fixedSize()
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { screenHeights[frame.id] = $0 }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                if abs(height - screenHeight(frame)) >= 1 { screenHeights[frame.id] = height }
+            }
             .scaleEffect(fit, anchor: .topLeading)
             .frame(width: frame.size.width * fit, height: screenHeight(frame) * fit, alignment: .topLeading)
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { screenRects[frame.id] = $0 }

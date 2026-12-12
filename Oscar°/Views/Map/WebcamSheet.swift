@@ -6,43 +6,54 @@ struct WebcamSheet: View {
 
     let webcam: Components.Schemas.Webcam
     @State private var photo: UIImage?
+    @Environment(\.dismiss) private var dismissSheet
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Group {
-                if let photo {
-                    ZoomableImage(image: photo)
-                } else {
-                    Rectangle().fill(.quaternary)
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                Group {
+                    if let photo {
+                        ZoomableImage(image: photo)
+                    } else {
+                        Rectangle().fill(.quaternary)
+                    }
+                }
+                .aspectRatio(Self.previewSize, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 12))
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: webcam.title))
+                .accessibilityAddTraits(.isImage)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: webcam.title)
+                        .font(.headline)
+                    Text("Aufgenommen \(webcam.updated_at.formatted(.relative(presentation: .named)))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    if let player = webcam.player_url.flatMap(URL.init(string:)) {
+                        Link("Zeitraffer von heute", destination: player)
+                    }
+                    if let detail = URL(string: webcam.detail_url) {
+                        Link("Auf windy.com ansehen", destination: detail)
+                    }
+                }
+                .font(.body.weight(.semibold))
+                Spacer(minLength: 0)
+                WebcamCredit()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
+            .navigationTitle(Text("Webcam"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close, action: { dismissSheet() })
                 }
             }
-            .aspectRatio(Self.previewSize, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 12))
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: webcam.title))
-            .accessibilityAddTraits(.isImage)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: webcam.title)
-                    .font(.headline)
-                Text("Aufgenommen \(webcam.updated_at.formatted(.relative(presentation: .named)))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                if let player = webcam.player_url.flatMap(URL.init(string:)) {
-                    Link("Zeitraffer von heute", destination: player)
-                }
-                if let detail = URL(string: webcam.detail_url) {
-                    Link("Auf windy.com ansehen", destination: detail)
-                }
-            }
-            .font(.body.weight(.semibold))
-            Spacer(minLength: 0)
-            WebcamCredit()
+            .containerBackground(.clear, for: .navigation)
         }
-        .padding(20)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
         .task {
             guard let url = URL(string: webcam.preview_url) else { return }
             let request = URLRequest(url: url, cachePolicy: .reloadRevalidatingCacheData)

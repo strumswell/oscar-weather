@@ -4,16 +4,16 @@ enum AlertSeverityStyle {
     static func color(rank: Int, source: String? = nil) -> Color {
         if source == "meteoalarm" {
             return switch rank {
-            case 3: .orange
+            case 3: .scaleOrange
             case 4: .red
-            default: .yellow
+            default: .scaleYellow
             }
         }
         return switch rank {
-        case 2: .orange
+        case 2: .scaleOrange
         case 3: .red
         case 4: .purple
-        default: .yellow
+        default: .scaleYellow
         }
     }
 

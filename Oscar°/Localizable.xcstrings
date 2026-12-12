@@ -1333,16 +1333,6 @@
         }
       }
     },
-    "%@: %.0f" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$.0f"
-          }
-        }
-      }
-    },
     "%@: %@" : {
       "localizations" : {
         "de" : {
@@ -7877,6 +7867,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konumunuza %@ civarında ulaşacak."
+          }
+        }
+      }
+    },
+    "Erscheinungsbild" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color Scheme"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renk Şeması"
           }
         }
       }
@@ -20353,6 +20365,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bulut katmanı ne gösterir?"
+          }
+        }
+      }
+    },
+    "Webcam" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webcam"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webcam"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web kamerası"
           }
         }
       }

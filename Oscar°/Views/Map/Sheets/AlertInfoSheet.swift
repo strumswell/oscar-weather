@@ -41,6 +41,7 @@ struct AlertInfoSheet: View {
 
 private struct AlertInfoCard: View {
     let alert: WeatherAlertInfo
+    @Environment(\.colorScheme) private var colorScheme
 
     private var severityColor: Color {
         AlertSeverityStyle.color(rank: alert.severityRank, source: alert.source)
@@ -54,11 +55,13 @@ private struct AlertInfoCard: View {
                         .font(.system(size: 10, weight: .bold))
                     Text(AlertSeverityStyle.label(rank: alert.severityRank, source: alert.source))
                         .font(.caption.weight(.semibold))
+                        .foregroundStyle(colorScheme == .dark ? severityColor : .primary)
                 }
                 .foregroundStyle(severityColor)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
                 .background(severityColor.opacity(0.16), in: Capsule())
+                .background(Color(light: .white, dark: .clear), in: Capsule())
                 Spacer()
                 Text("Stufe \(alert.severityRank)")
                     .font(.caption2.weight(.medium))

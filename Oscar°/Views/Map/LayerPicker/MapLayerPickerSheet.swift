@@ -293,20 +293,24 @@ extension View {
     func layerPickerInspector(
         isPresented: Binding<Bool>,
         settingsService: SettingService,
+        asSheet: Bool,
         select: @escaping (RadarRegion?, WeatherTileLayer?) -> Void
     ) -> some View {
-        inspector(isPresented: isPresented) {
-            MapLayerPickerSheet(
-                settingsService: settingsService,
-                onSelectRadar: { select($0, nil) },
-                onSelectTileLayer: { select(nil, $0) },
-                onSelectClouds: { select(nil, nil) }
-            )
-            .presentationDetents([.medium, .large])
-            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-            .presentationDragIndicator(.hidden)
-            .inspectorColumnWidth(min: 320, ideal: 360, max: 420)
-            .onDisappear { isPresented.wrappedValue = false }
+        let picker = MapLayerPickerSheet(
+            settingsService: settingsService,
+            onSelectRadar: { select($0, nil) },
+            onSelectTileLayer: { select(nil, $0) },
+            onSelectClouds: { select(nil, nil) }
+        )
+        .presentationDetents([.medium, .large])
+        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDragIndicator(.hidden)
+        .onDisappear { isPresented.wrappedValue = false }
+        return inspector(isPresented: asSheet ? .constant(false) : isPresented) {
+            picker.inspectorColumnWidth(min: 320, ideal: 360, max: 420)
+        }
+        .sheet(isPresented: asSheet ? isPresented : .constant(false)) {
+            picker.preferredColorScheme(.chrome)
         }
     }
 }

@@ -158,7 +158,8 @@ struct HourlyTimelineStrip: View {
         drawNowLine(context: &context, frame: frame)
         let label = HourlyChartUtilities.pillLabel(
             day: HourlyChartUtilities.shortWeekday(Date(timeIntervalSince1970: (scrubTime / 600).rounded(.down) * 600), timeZone: model.timeZone),
-            value: model.clockLabel
+            value: model.clockLabel,
+            scheme: context.environment.colorScheme
         )
         let pill = HourlyChartUtilities.scrubPill(
             label, centerX: frame.x(scrubTime), top: frame.chartHeight + 2, width: frame.width, context: context

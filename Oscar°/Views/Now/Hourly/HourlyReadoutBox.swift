@@ -31,9 +31,7 @@ struct HourlyReadoutBox: View {
             }
             .font(.caption2.weight(.semibold).monospacedDigit())
             .padding(8)
-            .background(.ultraThinMaterial.opacity(0.9))
-            .clipShape(.rect(cornerRadius: 8))
-            .shadow(radius: 4)
+            .background(.ultraThinMaterial.opacity(0.9).shadow(.drop(radius: 4)), in: .rect(cornerRadius: 8))
         }
     }
 

@@ -23,42 +23,57 @@ struct NowSheetView: View {
             .presentationSizing(.page)
         case .environment(let section):
             EnvironmentDetailView(scrollTo: section)
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         case .climate(let summary):
             ClimateDetailView(summary: summary)
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         case .stations(let id):
             StationDetailView(initialID: id)
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         case .alerts:
             AlertListView()
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.chrome)
                 .presentationDetents([.medium, .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                 .presentationDragIndicator(.hidden)
         case .settings:
             SettingsView()
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         case .layout:
             NowLayoutSheet()
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         case .support:
             SupportView(close: { dismiss() })
-                .preferredColorScheme(.system)
+                .preferredColorScheme(.chrome)
                 .presentationSizing(.page)
         }
     }
 }
 
 extension ColorScheme {
-    // ponytail: read when a view renders; a system appearance switch applies on its next render
-    @MainActor static var system: ColorScheme {
-        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+    @MainActor static var chrome: ColorScheme {
+        SettingService.shared.appearance.colorScheme ?? DeviceScheme.shared.current
+    }
+}
+
+@MainActor @Observable
+final class DeviceScheme {
+    static let shared = DeviceScheme()
+    private var activations = 0
+
+    // ponytail: the dark root pins the scene trait, so UIKit sends no change event; re-read on app activation instead
+    var current: ColorScheme {
+        _ = activations
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         return scene?.screen.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+    }
+
+    func appBecameActive() {
+        activations += 1
     }
 }

@@ -13,7 +13,6 @@ struct WeatherMapDetailView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(NowPresentationCoordinator.self) private var presentation: NowPresentationCoordinator?
     @State private var layers = MapLayers()
-    @State private var isLayerPickerPresented = false
     @State private var tappedAlerts: TappedAlerts?
     @State private var tappedCell: StormCellInfo?
     @State private var tappedWebcam: Components.Schemas.Webcam?
@@ -187,12 +186,10 @@ struct WeatherMapDetailView: View {
         .onDisappear {
             layers.pause()
         }
-        .layerPickerInspector(isPresented: $isLayerPickerPresented, settingsService: settingsService) {
-            activate(radar: $0, model: $1)
-        }
         .ignoresSafeArea(edges: horizontalSizeClass == .regular ? .top : [])
         .sheet(item: $tappedAlerts) { tapped in
             AlertInfoSheet(alerts: tapped.alerts)
+                .preferredColorScheme(sheetScheme)
                 .presentationDetents([.medium, .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                 .presentationDragIndicator(.hidden)
@@ -203,18 +200,26 @@ struct WeatherMapDetailView: View {
                 referenceCoordinate: location.coordinates,
                 referenceName: LocationService.shared.city.cities.first(where: \.selected)?.label
             )
+            .preferredColorScheme(sheetScheme)
             .presentationDetents([.medium])
             .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             .presentationDragIndicator(.hidden)
         }
         .sheet(item: $tappedWebcam) { webcam in
             WebcamSheet(webcam: webcam)
+                .preferredColorScheme(sheetScheme)
+                .presentationDetents([.medium, .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                .presentationDragIndicator(.hidden)
         }
     }
 
     private var continuation: MapLayers.Continuation? {
         classicChrome ? nil : layers.continuation
+    }
+
+    private var sheetScheme: ColorScheme {
+        classicChrome ? .dark : .chrome
     }
 
     private func showPrecip(_ tap: PrecipTap?) {
@@ -294,12 +299,8 @@ struct WeatherMapDetailView: View {
     }
 
     private func presentLayerPicker() {
-        if classicChrome {
-            isLayerPickerPresented = true
-        } else {
-            presentation?.selectLayer = { activate(radar: $0, model: $1) }
-            presentation?.isLayerPickerPresented = true
-        }
+        presentation?.selectLayer = { activate(radar: $0, model: $1) }
+        presentation?.isLayerPickerPresented = true
     }
     private func activate(radar: RadarRegion? = nil, model: WeatherTileLayer? = nil) {
         let clouds = radar == nil && model == nil

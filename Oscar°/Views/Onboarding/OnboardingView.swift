@@ -36,7 +36,7 @@ struct OnboardingView: View {
             } else {
                 Color(.systemBackground)
                     .ignoresSafeArea()
-                    .environment(\.colorScheme, .system)
+                    .environment(\.colorScheme, .chrome)
                     .transition(.opacity)
             }
 
@@ -54,7 +54,7 @@ struct OnboardingView: View {
             }
 
             stepContent
-                .environment(\.colorScheme, isSkyStep ? .dark : .system)
+                .environment(\.colorScheme, isSkyStep ? .dark : .chrome)
                 .id(step)
                 .transition(.onboardingSlide(reduceMotion: reduceMotion))
                 .zIndex(1)
@@ -127,7 +127,7 @@ private struct OnboardingSky<Stage: View>: View {
                     .frame(width: card.width, height: card.height)
                     .shadow(color: .black.opacity(0.25), radius: 30, y: 16)
                     .position(x: card.midX, y: card.midY)
-                    .environment(\.colorScheme, .system)
+                    .environment(\.colorScheme, .chrome)
                     .transition(.opacity)
             }
 

@@ -130,9 +130,7 @@ struct PrecipitationSeriesChart: View {
                                 .padding(.top, -12)
                         }
                         .padding(6)
-                        .background(.ultraThinMaterial.opacity(0.5))
-                        .clipShape(.rect(cornerRadius: 7))
-                        .shadow(radius: 10)
+                        .background(.ultraThinMaterial.opacity(0.5).shadow(.drop(radius: 10)), in: .rect(cornerRadius: 7))
                     }
             }
         }

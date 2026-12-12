@@ -78,6 +78,9 @@ final class SettingService {
     var classicTheme: Bool {
         didSet { UserDefaults.standard.set(classicTheme, forKey: "classicTheme") }
     }
+    var appearance: AppearancePreference {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
+    }
     var sectionArrangementsRaw: [String: Data] {
         didSet { UserDefaults.standard.set(sectionArrangementsRaw, forKey: "sectionArrangements") }
     }
@@ -212,6 +215,7 @@ final class SettingService {
         let storedOpacity = UserDefaults.standard.object(forKey: "mapOverlayOpacity") as? Double
         mapOverlayOpacity = min(max(storedOpacity ?? 0.7, 0.3), 1)
         classicTheme = UserDefaults.standard.bool(forKey: "classicTheme")
+        appearance = AppearancePreference(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system
         sectionArrangementsRaw = UserDefaults.standard.dictionary(forKey: "sectionArrangements") as? [String: Data] ?? [:]
         nowSectionOrderRaw = UserDefaults.standard.stringArray(forKey: "nowSectionOrder")
         hiddenNowSectionsRaw = UserDefaults.standard.stringArray(forKey: "hiddenNowSections")
@@ -336,4 +340,28 @@ final class SettingService {
         min(max(hour, 0), 23)
     }
 
+}
+
+enum AppearancePreference: String, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var label: LocalizedStringKey {
+        switch self {
+        case .system: return "System"
+        case .light: return "Hell"
+        case .dark: return "Dunkel"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
 }

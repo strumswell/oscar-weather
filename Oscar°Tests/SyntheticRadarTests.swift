@@ -46,3 +46,36 @@ struct SyntheticRadarTests {
                          fields: [RadarGridPayload(indices: [0], width: 1, height: 1)]))
     }
 }
+
+struct TimelineScrubberAxisTests {
+    private func axisLabels(_ times: [TimeInterval]) throws -> [String] {
+        let berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = berlin
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = berlin
+        formatter.dateFormat = "EEE HH:mm"
+        return TimelineScrubber.axisMarks(times: times, trackWidth: 300, calendar: calendar) { date, isDay in
+            (text: formatter.string(from: date) + (isDay ? " day" : ""), width: isDay ? 16 : 38)
+        }
+        .map { $0.text }
+    }
+
+    @Test
+    func evenRadarTimelineKeepsHalfHourTicks() throws {
+        let first = try Date("2026-12-10T18:25:00Z", strategy: .iso8601).timeIntervalSince1970
+        let times = (0..<25).map { first + TimeInterval($0) * 300 }
+        #expect(try axisLabels(times) == ["Thu 19:30", "Thu 20:00", "Thu 20:30", "Thu 21:00"])
+    }
+
+    @Test
+    func ecmwfTimelineLabelsDaysAndNoon() throws {
+        let first = try Date("2026-12-10T12:00:00Z", strategy: .iso8601).timeIntervalSince1970
+        let hourly = (0...36).map { first + TimeInterval($0) * 3600 }
+        let fourHourly = (1...12).map { first + 36 * 3600 + TimeInterval($0) * 4 * 3600 }
+        let times = hourly + fourHourly
+        #expect(times.count == 49)
+        #expect(try axisLabels(times) == ["Fri 00:00 day", "Fri 12:00", "Sat 00:00 day", "Sun 00:00 day", "Mon 00:00 day"])
+    }
+}

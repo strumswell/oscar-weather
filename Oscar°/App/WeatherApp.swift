@@ -213,6 +213,7 @@ struct WeatherApp: App {
                 if phase == .background { UsageStatsStore.shared.sceneDidEnterBackground() }
                 guard phase == .active else { return }
                 UsageStatsStore.shared.sceneDidActivate()
+                DeviceScheme.shared.appBecameActive()
                 Task { await NotificationSettingsManager.shared.handleForeground() }
             }
             .sentryTrace("RootTabView")

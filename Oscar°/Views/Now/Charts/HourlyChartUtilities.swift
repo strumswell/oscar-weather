@@ -48,8 +48,8 @@ enum HourlyChartUtilities {
             .trimmingCharacters(in: CharacterSet(charactersIn: "."))
     }
 
-    static func pillLabel(day: String?, value: String) -> Text {
-        let ink = Color(light: .white, dark: Color(white: 0.07))
+    static func pillLabel(day: String?, value: String, scheme: ColorScheme) -> Text {
+        let ink = scheme == .dark ? Color(white: 0.07) : .white
         let main = Text(verbatim: value).foregroundStyle(ink)
         let label = day.map { Text("\(Text(verbatim: $0).foregroundStyle(ink.opacity(0.55))) \(main)") } ?? main
         return label.font(.system(size: 11, weight: .semibold).monospacedDigit())
@@ -69,7 +69,8 @@ enum HourlyChartUtilities {
     }
 
     static func drawScrubPill(_ pill: (text: GraphicsContext.ResolvedText, rect: CGRect), in context: GraphicsContext) {
-        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2), with: .color(.primary))
+        context.fill(Path(roundedRect: pill.rect, cornerRadius: pill.rect.height / 2),
+                     with: .color(context.environment.colorScheme == .dark ? .white : .black))
         context.draw(pill.text, at: CGPoint(x: pill.rect.midX, y: pill.rect.midY))
     }
 
@@ -81,7 +82,7 @@ enum HourlyChartUtilities {
         centeredLabels: Bool,
         proxy: ChartProxy,
         geometry: GeometryProxy
-    ) -> (label: Text, rect: CGRect, cover: ClosedRange<Date>)? {
+    ) -> (day: String?, value: String, rect: CGRect, cover: ClosedRange<Date>)? {
         guard let date, let plotFrame = proxy.plotFrame, let x = proxy.position(forX: date) else { return nil }
         let plot = geometry[plotFrame]
         let day = showsDay ? shortWeekday(date, timeZone: timeZone) : nil
@@ -96,7 +97,7 @@ enum HourlyChartUtilities {
         guard let lower = proxy.value(atX: rect.minX - before - plot.minX, as: Date.self),
               let upper = proxy.value(atX: rect.maxX + after - plot.minX, as: Date.self),
               lower <= upper else { return nil }
-        return (pillLabel(day: day, value: value), rect, lower...upper)
+        return (day, value, rect, lower...upper)
     }
 
     static func niceStep(_ raw: Double) -> Double {
@@ -126,22 +127,16 @@ extension HourlyChartUtilities {
                         .foregroundStyle(.primary.opacity(0.7))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(.ultraThinMaterial, in: .capsule)
+                        .background(.background, in: .capsule)
                 }
         }
     }
 
     @ChartContentBuilder
-    static func currentPointMark(x: Date, series: String, value: Double) -> some ChartContent {
-        PointMark(x: .value("Current Hour", x), y: .value(series, value))
-            .symbol(.circle)
-            .symbolSize(90)
-            .foregroundStyle(.black)
-
-        PointMark(x: .value("Current Hour", x), y: .value(series, value))
-            .symbol(.circle)
-            .symbolSize(42)
-            .foregroundStyle(.white)
+    static func nowMark(at date: Date) -> some ChartContent {
+        RuleMark(x: .value("Current Hour", date))
+            .foregroundStyle(Color.primary.opacity(0.35))
+            .lineStyle(.init(lineWidth: 1))
     }
 
     @AxisContentBuilder
@@ -173,12 +168,58 @@ extension View {
                 )
                 Canvas { context, _ in
                     if let pill {
-                        HourlyChartUtilities.drawScrubPill((context.resolve(pill.label), pill.rect), in: context)
+                        let label = HourlyChartUtilities.pillLabel(
+                            day: pill.day, value: pill.value, scheme: context.environment.colorScheme
+                        )
+                        HourlyChartUtilities.drawScrubPill((context.resolve(label), pill.rect), in: context)
                     }
                 }
                 .onChange(of: pill?.cover, initial: true) { _, newCover in cover.wrappedValue = newCover }
             }
             .allowsHitTesting(false)
+        }
+    }
+
+    func chartReadout<Readout: View>(at date: Date?, @ViewBuilder content: @escaping (Date) -> Readout) -> some View {
+        chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let date, let plotFrame = proxy.plotFrame, let position = proxy.position(forX: date) {
+                    let plot = geometry[plotFrame]
+                    // ponytail: width includes the axis gutter, a wide box can cover axis labels; no visible plot frame when scrolled
+                    let width = geometry.size.width
+                    let x = min(max(plot.minX + position, 0), width)
+                    let onLeft = x > width / 2
+                    content(date)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .frame(width: onLeft ? x : width - x, alignment: onLeft ? .trailing : .leading)
+                        .offset(x: onLeft ? 0 : x, y: plot.minY)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+struct ChartReadoutRows: View {
+    let rows: [(label: String, value: Double, color: Color)]
+
+    var body: some View {
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(rows.enumerated(), id: \.offset) { _, row in
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(row.color)
+                            .frame(width: 6, height: 6)
+
+                        Text("\(row.label): \(Int(row.value.rounded()))")
+                            .font(.caption2)
+                            .foregroundStyle(.primary)
+                    }
+                }
+            }
+            .padding(8)
+            .background(.background.opacity(0.9).shadow(.drop(radius: 4)), in: .rect(cornerRadius: 8))
         }
     }
 }

@@ -42,7 +42,9 @@ struct RootTabView: View {
                 }
                 .tabBarMinimizeBehavior(horizontalSizeClass == .regular || presentation.selectedTab == .maps || presentation.isNudgeOut ? .never : .onScrollDown)
                 .tint(.primary)
-                .layerPickerInspector(isPresented: $presentation.isLayerPickerPresented, settingsService: settingsService) {
+                .layerPickerInspector(isPresented: $presentation.isLayerPickerPresented,
+                                      settingsService: settingsService,
+                                      asSheet: horizontalSizeClass == .compact) {
                     presentation.selectLayer($0, $1)
                 }
             }
@@ -81,9 +83,10 @@ struct RootTabView: View {
 
     private var windowScheme: ColorScheme? {
         let onboarding = OnboardingCoordinator.shared
-        if onboarding.isPresented { return onboarding.skyBehindStatusBar ? .dark : nil }
+        let chosen = settingsService.appearance.colorScheme
+        if onboarding.isPresented { return onboarding.skyBehindStatusBar ? .dark : chosen }
         if settingsService.classicTheme { return .dark }
-        return presentation.selectedTab == .places ? nil : .dark
+        return presentation.selectedTab == .places ? chosen : .dark
     }
 
     private func openDeepLink(_ url: URL) {

@@ -56,7 +56,8 @@ struct EnsembleChart: View {
         let pill = HourlyChartUtilities.scrubPill(
             HourlyChartUtilities.pillLabel(
                 day: HourlyChartUtilities.shortWeekday(date, timeZone: state.timeZone),
-                value: SettingService.formattedDayMonth(date, timeZone: state.timeZone)
+                value: SettingService.formattedDayMonth(date, timeZone: state.timeZone),
+                scheme: context.environment.colorScheme
             ),
             centerX: (CGFloat(selected) + 0.5) * column,
             top: chartHeight + 2,
@@ -274,9 +275,7 @@ private struct EnsembleReadout: View {
             }
             .font(.caption2.weight(.semibold).monospacedDigit())
             .padding(8)
-            .background(.ultraThinMaterial.opacity(0.9))
-            .clipShape(.rect(cornerRadius: 8))
-            .shadow(radius: 4)
+            .background(.ultraThinMaterial.opacity(0.9).shadow(.drop(radius: 4)), in: .rect(cornerRadius: 8))
         }
     }
 

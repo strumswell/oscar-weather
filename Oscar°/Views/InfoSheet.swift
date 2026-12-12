@@ -3,7 +3,6 @@ import SwiftUI
 struct InfoButton<Content: View>: View {
     @ViewBuilder let content: Content
     @State private var isPresented = false
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button {
@@ -19,7 +18,7 @@ struct InfoButton<Content: View>: View {
         .sheet(isPresented: $isPresented) {
             content
                 .foregroundStyle(Color.primary)
-                .preferredColorScheme(colorScheme)
+                .preferredColorScheme(.chrome)
                 .presentationDetents([.medium, .large])
         }
     }

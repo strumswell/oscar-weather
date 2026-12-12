@@ -67,17 +67,14 @@ struct AQIChart: View {
         EUAirQualityBand.allCases.map { ($0.lowerBound, $0.upperBound ?? maxYValue, $0.color) }
     }
 
-    private var currentDataPoint: AQIDataPoint? {
-        points.first(where: { $0.time >= referenceDate }) ?? points.last
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Chart {
                 severityBandMarks
+                HourlyChartUtilities.nowMark(at: referenceDate)
                 seriesMarks
-                selectionMark
                 HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
+                selectionMark
             }
             .chartLegend(.hidden)
             .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
@@ -93,6 +90,11 @@ struct AQIChart: View {
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: 108_000)
             .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+            .chartReadout(at: selectedDate) { date in
+                if let selectedData = selectedDataPoint(for: date) {
+                    ChartReadoutRows(rows: annotationRows(for: selectedData))
+                }
+            }
             .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
             .frame(height: 240)
             .accessibilityElement(children: .ignore)
@@ -131,22 +133,14 @@ struct AQIChart: View {
         seriesLineMarks(past: past, future: future, series: "NO₂", color: .orange, value: \.no2)
         seriesLineMarks(past: past, future: future, series: "O₃", color: .green, value: \.o3)
         seriesLineMarks(past: past, future: future, series: "SO₂", color: .scaleYellow, value: \.so2)
-        currentPointMarks
     }
 
     @ChartContentBuilder
     private var selectionMark: some ChartContent {
-        if let selectedDate, let selectedData = selectedDataPoint(for: selectedDate) {
+        if let selectedDate, selectedDataPoint(for: selectedDate) != nil {
             RuleMark(x: .value("Selected", selectedDate))
                 .foregroundStyle(.gray.opacity(0.35))
                 .lineStyle(.init(lineWidth: 2))
-                .annotation(
-                    position: .topTrailing,
-                    spacing: 0,
-                    overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
-                ) {
-                    AQIChartAnnotationView(rows: annotationRows(for: selectedData))
-                }
         }
     }
 
@@ -165,8 +159,8 @@ struct AQIChart: View {
                 series: .value("Series", segmentSeriesName(series: series, isPast: true))
             )
             .interpolationMethod(.catmullRom)
-            .foregroundStyle(mutedPastColor(color))
-            .lineStyle(.init(lineWidth: 2, dash: [7, 5]))
+            .foregroundStyle(color.opacity(0.45))
+            .lineStyle(.init(lineWidth: 2.5))
         }
 
         ForEach(future) { dataPoint in
@@ -181,18 +175,7 @@ struct AQIChart: View {
         }
     }
 
-    @ChartContentBuilder
-    private var currentPointMarks: some ChartContent {
-        if let currentDataPoint {
-            HourlyChartUtilities.currentPointMark(x: currentDataPoint.time, series: "PM2.5", value: currentDataPoint.pm25)
-            HourlyChartUtilities.currentPointMark(x: currentDataPoint.time, series: "PM10", value: currentDataPoint.pm10)
-            HourlyChartUtilities.currentPointMark(x: currentDataPoint.time, series: "NO₂", value: currentDataPoint.no2)
-            HourlyChartUtilities.currentPointMark(x: currentDataPoint.time, series: "O₃", value: currentDataPoint.o3)
-            HourlyChartUtilities.currentPointMark(x: currentDataPoint.time, series: "SO₂", value: currentDataPoint.so2)
-        }
-    }
-
-    private func annotationRows(for dataPoint: AQIDataPoint) -> [(label: String, value: Double, seriesColor: Color)] {
+    private func annotationRows(for dataPoint: AQIDataPoint) -> [(label: String, value: Double, color: Color)] {
         [
             (
                 "PM2.5",
@@ -228,35 +211,8 @@ struct AQIChart: View {
         }
     }
 
-    private func mutedPastColor(_ color: Color) -> Color {
-        color.opacity(0.42)
-    }
-
     private func segmentSeriesName(series: String, isPast: Bool) -> String {
         "\(series)-\(isPast ? "past" : "future")"
     }
 
-}
-
-private struct AQIChartAnnotationView: View {
-    let rows: [(label: String, value: Double, seriesColor: Color)]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(rows.enumerated(), id: \.offset) { _, row in
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(row.seriesColor)
-                        .frame(width: 6, height: 6)
-
-                    Text("\(row.label): \(Int(row.value))")
-                        .font(.caption2)
-                        .foregroundStyle(.primary)
-                }
-            }
-        }
-        .padding(8)
-        .background(.ultraThinMaterial.opacity(0.9), in: .rect(cornerRadius: 8))
-        .shadow(radius: 4)
-    }
 }

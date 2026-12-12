@@ -39,10 +39,6 @@ struct UVChart: View {
         }
     }
 
-    private var currentDataPoint: UVDataPoint? {
-        points.first(where: { $0.time >= referenceDate }) ?? points.last
-    }
-
     private var accessibilitySummary: String {
         guard let peak = points.map(\.value).max() else { return "" }
         return String(localized: "UV-Index bis \(Int(peak.rounded())) (\(UVIndexCategory(uvIndex: peak).localizedTitle))")
@@ -63,6 +59,8 @@ struct UVChart: View {
                 .foregroundStyle(band.color.opacity(0.1))
             }
 
+            HourlyChartUtilities.nowMark(at: referenceDate)
+
             ForEach(past) { dataPoint in
                 LineMark(
                     x: .value("Hour", dataPoint.time),
@@ -70,8 +68,8 @@ struct UVChart: View {
                     series: .value("Segment", "uv-past")
                 )
                 .interpolationMethod(.catmullRom)
-                .foregroundStyle(Color.primary.opacity(0.4))
-                .lineStyle(.init(lineWidth: 3, dash: [7, 5]))
+                .foregroundStyle(Color.primary.opacity(0.45))
+                .lineStyle(.init(lineWidth: 3))
             }
 
             ForEach(future) { dataPoint in
@@ -85,33 +83,12 @@ struct UVChart: View {
                 .lineStyle(.init(lineWidth: 3))
             }
 
-            currentPointMarks
-
-            if let selectedDate, let selectedData = selectedDataPoint(for: selectedDate) {
+            HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
+            if let selectedDate, selectedDataPoint(for: selectedDate) != nil {
                 RuleMark(x: .value("Selected", selectedDate))
                     .foregroundStyle(.gray.opacity(0.35))
                     .lineStyle(.init(lineWidth: 2))
-                    .annotation(
-                        position: .topTrailing,
-                        spacing: 0,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
-                    ) {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(Color.primary)
-                                .frame(width: 6, height: 6)
-
-                            Text("UV: \(selectedData.value, specifier: "%.1f")")
-                                .font(.caption2)
-                                .foregroundStyle(.primary)
-                        }
-                        .padding(8)
-                        .background(.ultraThinMaterial.opacity(0.9), in: .rect(cornerRadius: 8))
-                        .shadow(radius: 4)
-                    }
             }
-
-            HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
         }
         .chartLegend(.hidden)
         .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
@@ -131,20 +108,26 @@ struct UVChart: View {
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: 108_000)
         .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+        .chartReadout(at: selectedDate) { date in
+            if let selectedData = selectedDataPoint(for: date) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(Color.primary)
+                        .frame(width: 6, height: 6)
+
+                    Text("UV: \(selectedData.value, specifier: "%.1f")")
+                        .font(.caption2)
+                        .foregroundStyle(.primary)
+                }
+                .padding(8)
+                .background(.background.opacity(0.9).shadow(.drop(radius: 4)), in: .rect(cornerRadius: 8))
+            }
+        }
         .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
         .frame(height: 220)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("UV-Index-Verlauf"))
         .accessibilityValue(accessibilitySummary)
-    }
-
-    @ChartContentBuilder
-    private var currentPointMarks: some ChartContent {
-        if let currentDataPoint {
-            HourlyChartUtilities.currentPointMark(
-                x: currentDataPoint.time, series: String(localized: "UV-Index"), value: currentDataPoint.value
-            )
-        }
     }
 
     private func selectedDataPoint(for selectedDate: Date) -> UVDataPoint? {

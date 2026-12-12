@@ -77,20 +77,6 @@ struct PollenChart: View {
         [(0, 0.25, .green), (0.25, 0.5, .yellow), (0.5, 0.75, .orange), (0.75, 1, .red)]
     }
 
-    private var currentSeriesPoints: [(label: String, time: Date, value: Double)] {
-        series.compactMap { pollenSeries in
-            guard let point = pollenSeries.points.first(where: { $0.time >= referenceDate }) ?? pollenSeries.points.last else {
-                return nil
-            }
-
-            return (
-                label: pollenSeries.label,
-                time: point.time,
-                value: point.severityFraction
-            )
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Chart {
@@ -104,6 +90,8 @@ struct PollenChart: View {
                     .foregroundStyle(band.color.opacity(0.1))
                 }
 
+                HourlyChartUtilities.nowMark(at: referenceDate)
+
                 ForEach(series) { pollenSeries in
                     let past = pollenSeries.points.filter { $0.time <= referenceDate }
                     let future = pollenSeries.points.filter { $0.time >= referenceDate }
@@ -114,8 +102,8 @@ struct PollenChart: View {
                             series: .value("Series", segmentSeriesName(label: pollenSeries.label, isPast: true))
                         )
                         .interpolationMethod(.catmullRom)
-                        .foregroundStyle(pollenSeries.lineColor.opacity(0.42))
-                        .lineStyle(.init(lineWidth: 2.5, dash: [7, 5]))
+                        .foregroundStyle(pollenSeries.lineColor.opacity(0.45))
+                        .lineStyle(.init(lineWidth: 2.5))
                     }
 
                     ForEach(future) { dataPoint in
@@ -130,41 +118,12 @@ struct PollenChart: View {
                     }
                 }
 
-                currentPointMarks
-
+                HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
                 if let selectedDate {
                     RuleMark(x: .value("Selected", selectedDate))
                         .foregroundStyle(.gray.opacity(0.35))
                         .lineStyle(.init(lineWidth: 2))
-                        .annotation(
-                            position: .topTrailing,
-                            spacing: 0,
-                            overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
-                        ) {
-                            let selectedRows = selectedRows(for: selectedDate)
-
-                            if !selectedRows.isEmpty {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    ForEach(selectedRows.enumerated(), id: \.offset) { _, row in
-                                        HStack(spacing: 6) {
-                                            Circle()
-                                                .fill(row.lineColor)
-                                                .frame(width: 6, height: 6)
-
-                                            Text("\(row.label): \(row.rawValue, specifier: "%.0f")")
-                                                .font(.caption2)
-                                                .foregroundStyle(.primary)
-                                        }
-                                    }
-                                }
-                                .padding(8)
-                                .background(.ultraThinMaterial.opacity(0.9), in: .rect(cornerRadius: 8))
-                                .shadow(radius: 4)
-                            }
-                        }
                 }
-
-                HourlyChartUtilities.daySeparatorMarks(time: time, timeZone: timeZone)
             }
             .chartLegend(.hidden)
             .chartXAxis { HourlyChartUtilities.sixHourAxisMarks(timeZone: timeZone, hiding: pillCover) }
@@ -195,6 +154,9 @@ struct PollenChart: View {
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: 108_000)
             .chartXSelection(value: .snapped(to: 3600, $selectedDate))
+            .chartReadout(at: selectedDate) { date in
+                ChartReadoutRows(rows: selectedRows(for: date))
+            }
             .chartScrubPill(at: selectedDate, timeZone: timeZone, cover: $pillCover)
             .frame(height: 240)
             .accessibilityElement(children: .ignore)
@@ -205,27 +167,11 @@ struct PollenChart: View {
         }
     }
 
-    @ChartContentBuilder
-    private var currentPointMarks: some ChartContent {
-        ForEach(currentSeriesPoints.enumerated(), id: \.offset) { _, point in
-            HourlyChartUtilities.currentPointMark(x: point.time, series: point.label, value: point.value)
-        }
-    }
-
-    private func selectedRows(for selectedDate: Date) -> [(time: Date, label: String, rawValue: Double, lineColor: Color)] {
+    private func selectedRows(for selectedDate: Date) -> [(label: String, value: Double, color: Color)] {
         series.compactMap { pollenSeries in
-            guard let point = pollenSeries.points.min(by: {
-                abs($0.time.timeIntervalSince(selectedDate)) < abs($1.time.timeIntervalSince(selectedDate))
-            }) else {
-                return nil
-            }
-
-            return (
-                time: point.time,
-                label: pollenSeries.label,
-                rawValue: point.rawValue,
-                lineColor: pollenSeries.lineColor
-            )
+            pollenSeries.points
+                .min { abs($0.time.timeIntervalSince(selectedDate)) < abs($1.time.timeIntervalSince(selectedDate)) }
+                .map { (label: pollenSeries.label, value: $0.rawValue, color: pollenSeries.lineColor) }
         }
     }
 

@@ -103,6 +103,15 @@ struct SettingsView: View {
         }
 
         Section("Darstellung") {
+          Picker(selection: $settingsService.appearance) {
+            ForEach(AppearancePreference.allCases) { Text($0.label).tag($0) }
+          } label: {
+            Label("Erscheinungsbild", systemImage: "circle.lefthalf.filled")
+              .labelStyle(.settingsIcon(.indigo))
+          }
+          .pickerStyle(.navigationLink)
+          .accessibilityIdentifier("settings.appearance")
+
           NavigationLink {
             NowLayoutSettingsView()
           } label: {

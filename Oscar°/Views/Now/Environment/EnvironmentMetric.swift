@@ -20,7 +20,7 @@ struct EnvironmentMetric: Identifiable {
     private static let pollenColorStops: [(location: Double, color: Color)] = [
         (0.0,  Color(light: Color(hex: 0x2A9D4B), dark: .green)),
         (0.25, .scaleYellow),
-        (0.5,  Color(light: Color(hex: 0xD97A00), dark: .orange)),
+        (0.5,  .scaleOrange),
         (0.75, .red),
         (1.0,  .purple),
     ]
@@ -170,6 +170,7 @@ private extension Color {
 
 extension Color {
     static let scaleYellow = Color(light: Color(hex: 0xAD9200), dark: .yellow)
+    static let scaleOrange = Color(light: Color(hex: 0xD97A00), dark: .orange)
 
     init(light: Color, dark: Color) {
         self.init(uiColor: UIColor { traits in
