@@ -18,7 +18,10 @@ final class ClimateModel {
     private var inFlightKey: String?
     private var loadGeneration = 0
 
-    func load(latitude: Double, longitude: Double, todayHigh: Double?, identity: String) async {
+    func load(
+        latitude: Double, longitude: Double, elevation: Double?, timezone: String?, utcOffsetSeconds: Int?,
+        todayHigh: Double?, identity: String
+    ) async {
         guard latitude != 0 || longitude != 0 else { return }
 
         if (identity == loadedKey && summary != nil) || identity == inFlightKey { return }
@@ -37,6 +40,9 @@ final class ClimateModel {
             let result = try await ClimateArchiveStore.shared.summary(
                 latitude: latitude,
                 longitude: longitude,
+                elevation: elevation,
+                timezone: timezone,
+                utcOffsetSeconds: utcOffsetSeconds,
                 today: .now,
                 todayHigh: todayHigh
             ) { [weak self] in

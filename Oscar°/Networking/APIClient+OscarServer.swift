@@ -1,4 +1,5 @@
 import Foundation
+import HTTPTypes
 import OpenAPIRuntime
 
 extension APIClient {
@@ -198,6 +199,54 @@ extension APIClient {
     case .undocumented: throw URLError(.badServerResponse)
     }
   }
+
+  func getClimateTmax(_ query: Operations.getClimateTmax.Input.Query) async throws
+    -> Components.Schemas.ClimateTmaxResponse
+  {
+    let output: Operations.getClimateTmax.Output
+    do {
+      output = try await oscarServerClimate.getClimateTmax(.init(query: query))
+    } catch {
+      throw Self.climateProxyError(error)
+    }
+    switch output {
+    case .ok(let ok): return try ok.body.json
+    case .tooManyRequests(let busy):
+      let seconds = min(max(busy.headers.Retry_hyphen_After ?? 5, 1), 30)
+      throw ClimateProxyError.busy(retryAfter: TimeInterval(seconds))
+    case .badRequest: throw ClimateProxyError.invalid
+    case .undocumented(let statusCode, _):
+      throw statusCode == 404 || statusCode >= 500 ? ClimateProxyError.down : ClimateProxyError.invalid
+    }
+  }
+
+  static func climateProxyError(_ error: any Error) -> any Error {
+    if Task.isCancelled { return CancellationError() }
+    if (error as? ClientError)?.response?.status.code == 429 {
+      return ClimateProxyError.busy(retryAfter: 5)
+    }
+    let cause = (error as? ClientError)?.underlyingError ?? error
+    guard let code = (cause as? URLError)?.code else { return error }
+    switch code {
+    case .timedOut:
+      return ClimateProxyError.busy(retryAfter: 5)
+    case .cannotConnectToHost, .cannotFindHost, .secureConnectionFailed:
+      return ClimateProxyError.down
+    case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+      return ClimateProxyError.offline
+    case .cancelled:
+      return CancellationError()
+    default:
+      return error
+    }
+  }
+}
+
+enum ClimateProxyError: Error, Equatable {
+  case busy(retryAfter: TimeInterval)
+  case invalid
+  case down
+  case offline
 }
 
 struct OscarServerDateTranscoder: DateTranscoder {

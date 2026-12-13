@@ -1,4 +1,4 @@
-// Persisted daily-high history cache and rate limiter for the expensive archive fetch.
+// Persisted daily-high history cache, filled from oscar-server with the hosted archive as fallback.
 
 import Foundation
 import OSLog
@@ -16,6 +16,7 @@ actor ClimateArchiveStore {
         var tmax: [Double?]
         var lastFetchDay: String
         var elevation: Double?
+        var utcOffsetSeconds: Int?
     }
 
     private struct CellRef: Codable {
@@ -25,13 +26,40 @@ actor ClimateArchiveStore {
         let timezone: String
     }
 
+    private struct Request {
+        let placeKey: String
+        let query: Operations.getClimateTmax.Input.Query
+        let timezone: String
+        let today: String
+        let recent: String
+    }
+
+    typealias Proxy = @Sendable (Operations.getClimateTmax.Input.Query) async throws
+        -> Components.Schemas.ClimateTmaxResponse
+    typealias Hosted = @Sendable (
+        _ latitude: Double, _ longitude: Double, _ startDate: String, _ endDate: String,
+        _ timezone: String, _ elevation: String?
+    ) async throws -> Components.Schemas.ArchiveResponse
+
     private let earliestDate = "1940-01-01"
+    private let busyPatience: TimeInterval = 120
     private let fileManager = FileManager.default
     private let cacheDirectory: URL
+    private let proxy: Proxy
+    private let hosted: Hosted
+    private let clock: @Sendable () -> Date
+    private let sleep: @Sendable (TimeInterval) async throws -> Void
     private var memory: [String: CacheEntry] = [:]
+    private var refreshes: [String: Task<Void, Never>] = [:]
 
     func dropMemory() {
         memory.removeAll()
+    }
+
+    func waitForRefresh() async {
+        for task in refreshes.values {
+            await task.value
+        }
     }
 
     private var fullCallTimestamps: [Date] = []
@@ -42,13 +70,26 @@ actor ClimateArchiveStore {
         ?? FileManager.default.temporaryDirectory)
         .appendingPathComponent("ClimateArchiveCache", isDirectory: true)
 
-    private static let sharedDirectory = FileManager.default
+    static let sharedDirectory = FileManager.default
         .containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier)?
         .appendingPathComponent("Library/Caches/ClimateArchiveCache", isDirectory: true)
 
-    private init() {
-        cacheDirectory = Self.sharedDirectory ?? Self.sandboxDirectory
-        if let sharedDirectory = Self.sharedDirectory, !Bundle.main.bundlePath.hasSuffix(".appex") {
+    init(
+        directory: URL? = nil,
+        proxy: @escaping Proxy = { try await APIClient.shared.getClimateTmax($0) },
+        hosted: @escaping Hosted = {
+            try await APIClient.shared.getArchive(
+                latitude: $0, longitude: $1, startDate: $2, endDate: $3, timezone: $4, elevation: $5)
+        },
+        clock: @escaping @Sendable () -> Date = { Date() },
+        sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+    ) {
+        cacheDirectory = directory ?? Self.sharedDirectory ?? Self.sandboxDirectory
+        self.proxy = proxy
+        self.hosted = hosted
+        self.clock = clock
+        self.sleep = sleep
+        if directory == nil, let sharedDirectory = Self.sharedDirectory, !Bundle.main.bundlePath.hasSuffix(".appex") {
             Self.migrate(from: Self.sandboxDirectory, to: sharedDirectory)
         }
     }
@@ -80,13 +121,11 @@ actor ClimateArchiveStore {
         latitude: Double,
         longitude: Double,
         today: Date,
-        todayHigh: Double?
+        todayHigh: Double?,
+        in directory: URL? = ClimateArchiveStore.sharedDirectory
     ) -> ClimateSummary? {
-        guard let directory = sharedDirectory else { return nil }
+        guard let directory else { return nil }
         let placeKey = locationKey(latitude: latitude, longitude: longitude)
-        if let entry = read(CacheEntry.self, placeKey, in: directory) {
-            return makeSummary(entry, cell: nil, today: today, todayHigh: todayHigh)
-        }
         guard let cell = read(CellRef.self, refKey(placeKey), in: directory),
               let entry = read(CacheEntry.self, cellKey(cell), in: directory)
         else { return nil }
@@ -96,58 +135,40 @@ actor ClimateArchiveStore {
     func summary(
         latitude: Double,
         longitude: Double,
+        elevation: Double?,
+        timezone: String?,
+        utcOffsetSeconds: Int?,
         today: Date,
         todayHigh: Double?,
         onWaiting: @Sendable () -> Void
     ) async throws -> ClimateSummary? {
-        let placeKey = Self.locationKey(latitude: latitude, longitude: longitude)
-        var cell: CellRef?
-        if loadEntry(key: placeKey) == nil {
-            cell = try await cellRef(placeKey: placeKey, latitude: latitude, longitude: longitude)
-        }
-        let key = cell.map(Self.cellKey) ?? placeKey
-        let todayStr = Self.dayString(today)
-        var entry = loadEntry(key: key)
+        let request = Request(
+            placeKey: Self.locationKey(latitude: latitude, longitude: longitude),
+            query: .init(
+                latitude: latitude, longitude: longitude,
+                utc_offset_seconds: utcOffsetSeconds ?? TimeZone.current.secondsFromGMT(for: today),
+                elevation: elevation),
+            timezone: timezone ?? TimeZone.current.identifier,
+            today: Self.dayString(today),
+            recent: Self.dayString(Calendar.current.date(byAdding: .day, value: -90, to: today) ?? today))
+        let refKey = Self.refKey(request.placeKey)
 
-        if entry?.lastFetchDay != todayStr {
-            if var existing = entry {
-                let lastDay = existing.time.last ?? earliestDate
-                let refreshStart = Self.dayString(
-                    Calendar.current.date(byAdding: .day, value: -90, to: today) ?? today)
-                let start = min(lastDay, refreshStart)
-                do {
-                    let fetched = try await fetch(
-                        latitude: latitude, longitude: longitude, cell: cell, start: start, end: todayStr)
-                    merge(into: &existing, time: fetched.time, tmax: fetched.tmax)
-                    existing.lastFetchDay = todayStr
-                    save(entry: existing, key: key)
-                    entry = existing
-                } catch {
-                    Self.logger.error(
-                        "Climate delta fetch failed: \(error.localizedDescription, privacy: .public)")
-                }
-            } else {
-                try await acquireFullCallSlot(onWaiting: onWaiting)
-                let fetched = try await fetch(
-                    latitude: latitude, longitude: longitude, cell: cell, start: earliestDate, end: todayStr)
-                var fresh = CacheEntry(
-                    time: fetched.time, tmax: fetched.tmax, lastFetchDay: todayStr, elevation: fetched.elevation)
-                trimTrailingNils(&fresh)
-                save(entry: fresh, key: key)
-                entry = fresh
-            }
+        if let cell = Self.read(CellRef.self, refKey, in: cacheDirectory),
+           let entry = loadEntry(key: Self.cellKey(cell)) {
+            startRefresh(entry, cell: cell, request: request)
+            return Self.makeSummary(entry, cell: cell, today: today, todayHigh: todayHigh)
         }
 
-        guard let entry else { return nil }
+        let (cell, entry) = try await lookUp(request, onWaiting: onWaiting)
         return Self.makeSummary(entry, cell: cell, today: today, todayHigh: todayHigh)
     }
 
     private static func makeSummary(
-        _ entry: CacheEntry, cell: CellRef?, today: Date, todayHigh: Double?
+        _ entry: CacheEntry, cell: CellRef, today: Date, todayHigh: Double?
     ) -> ClimateSummary? {
         guard !entry.time.isEmpty else { return nil }
         var tmax = entry.tmax
-        if let cell, let cellElevation = entry.elevation {
+        if let cellElevation = entry.elevation {
             let shift = (cellElevation - cell.elevation) * 0.0065
             tmax = tmax.map { value in value.map { (($0 + shift) * 10).rounded() / 10 } }
         }
@@ -155,25 +176,123 @@ actor ClimateArchiveStore {
             time: entry.time, tmax: tmax, referenceDate: today, todayOverride: todayHigh)
     }
 
-    private func fetch(
-        latitude: Double, longitude: Double, cell: CellRef?, start: String, end: String
-    ) async throws -> (time: [String], tmax: [Double?], elevation: Double?) {
-        let payload = try await APIClient.shared.getArchive(
-            latitude: cell?.latitude ?? latitude,
-            longitude: cell?.longitude ?? longitude,
-            startDate: start,
-            endDate: end,
-            timezone: cell?.timezone ?? "auto",
-            elevation: cell == nil ? nil : "nan"
-        )
-        return (payload.daily?.time ?? [], payload.daily?.temperature_2m_max ?? [], payload.elevation)
+    private func startRefresh(_ entry: CacheEntry, cell: CellRef, request: Request) {
+        let key = Self.cellKey(cell)
+        guard entry.lastFetchDay != request.today, refreshes[key] == nil else { return }
+        refreshes[key] = Task {
+            if await refresh(entry, cell: cell, request: request) == nil {
+                try? fileManager.removeItem(at: Self.fileURL(Self.refKey(request.placeKey), in: cacheDirectory))
+            }
+            refreshes[key] = nil
+        }
     }
 
-    private func cellRef(placeKey: String, latitude: Double, longitude: Double) async throws -> CellRef {
-        let key = Self.refKey(placeKey)
+    private func refresh(
+        _ entry: CacheEntry, cell: CellRef, request: Request,
+        probe: Components.Schemas.ClimateTmaxResponse? = nil
+    ) async -> CacheEntry? {
+        guard entry.lastFetchDay != request.today else { return entry }
+        var entry = entry
+        var query = request.query
+        query.utc_offset_seconds = entry.utcOffsetSeconds ?? query.utc_offset_seconds
+        query.since = min(entry.time.last ?? earliestDate, request.recent)
+        do {
+            let response: Components.Schemas.ClimateTmaxResponse
+            if let probe, query.since == request.recent {
+                response = probe
+            } else {
+                response = try await proxy(query)
+            }
+            guard Self.locationKey(latitude: response.latitude, longitude: response.longitude)
+                == Self.locationKey(latitude: cell.latitude, longitude: cell.longitude)
+            else { return nil }
+            let tmax = response.temperature_2m_max
+            let time = try Self.days(from: response.start, count: tmax.count)
+            merge(into: &entry, time: time, tmax: tmax)
+            entry.lastFetchDay = request.today
+            save(entry: entry, key: Self.cellKey(cell))
+        } catch {
+            Self.logger.error(
+                "Climate delta fetch failed: \(error.localizedDescription, privacy: .public)")
+        }
+        return entry
+    }
+
+    private func lookUp(
+        _ request: Request, onWaiting: @Sendable () -> Void
+    ) async throws -> (CellRef, CacheEntry) {
+        let deadline = clock().addingTimeInterval(busyPatience)
+        var query = request.query
+        query.since = request.recent
+        var notified = false
+        while true {
+            do {
+                let response = try await proxy(query)
+                let cell = CellRef(
+                    latitude: response.latitude, longitude: response.longitude,
+                    elevation: query.elevation ?? response.elevation, timezone: request.timezone)
+                let key = Self.cellKey(cell)
+                let offset = response.utc_offset_seconds ?? query.utc_offset_seconds
+                if query.since == nil {
+                    let tmax = response.temperature_2m_max
+                    let time = try Self.days(from: response.start, count: tmax.count)
+                    var fresh = CacheEntry(
+                        time: time, tmax: tmax, lastFetchDay: request.today, elevation: response.elevation,
+                        utcOffsetSeconds: offset)
+                    trimTrailingNils(&fresh)
+                    guard !fresh.time.isEmpty else { throw URLError(.cannotParseResponse) }
+                    save(entry: fresh, key: key)
+                    write(cell, key: Self.refKey(request.placeKey))
+                    return (cell, fresh)
+                }
+                if let existing = loadEntry(key: key) {
+                    write(cell, key: Self.refKey(request.placeKey))
+                    let sameOffset = existing.utcOffsetSeconds == nil || existing.utcOffsetSeconds == offset
+                    let refreshed = await refresh(
+                        existing, cell: cell, request: request, probe: sameOffset ? response : nil)
+                    return (cell, refreshed ?? existing)
+                }
+                query.since = nil
+            } catch let error as ClimateProxyError {
+                try Task.checkCancellation()
+                switch error {
+                case .busy(let retryAfter) where clock() < deadline:
+                    if !notified {
+                        onWaiting()
+                        notified = true
+                    }
+                    try await sleep(retryAfter)
+                case .busy, .down:
+                    return try await hostedEntry(request, onWaiting: onWaiting)
+                case .invalid, .offline:
+                    throw error
+                }
+            }
+        }
+    }
+
+    private func hostedEntry(
+        _ request: Request, onWaiting: @Sendable () -> Void
+    ) async throws -> (CellRef, CacheEntry) {
+        let cell = try await hostedCellRef(request)
+        let key = Self.cellKey(cell)
+        if let existing = loadEntry(key: key) { return (cell, existing) }
+        try await acquireFullCallSlot(onWaiting: onWaiting)
+        let payload = try await hosted(
+            cell.latitude, cell.longitude, earliestDate, request.today, cell.timezone, "nan")
+        var fresh = CacheEntry(
+            time: payload.daily?.time ?? [], tmax: payload.daily?.temperature_2m_max ?? [],
+            lastFetchDay: request.today, elevation: payload.elevation)
+        trimTrailingNils(&fresh)
+        save(entry: fresh, key: key)
+        return (cell, fresh)
+    }
+
+    private func hostedCellRef(_ request: Request) async throws -> CellRef {
+        let key = Self.refKey(request.placeKey)
         if let cell = Self.read(CellRef.self, key, in: cacheDirectory) { return cell }
-        let payload = try await APIClient.shared.getArchive(
-            latitude: latitude, longitude: longitude, startDate: earliestDate, endDate: earliestDate)
+        let payload = try await hosted(
+            request.query.latitude, request.query.longitude, earliestDate, earliestDate, "auto", nil)
         guard let cellLatitude = payload.latitude,
               let cellLongitude = payload.longitude,
               let elevation = payload.elevation,
@@ -187,7 +306,7 @@ actor ClimateArchiveStore {
     private func acquireFullCallSlot(onWaiting: @Sendable () -> Void) async throws {
         var notified = false
         while true {
-            let now = Date()
+            let now = clock()
             fullCallTimestamps.removeAll { now.timeIntervalSince($0) >= window }
             if fullCallTimestamps.count < maxFullCallsPerMinute {
                 fullCallTimestamps.append(now)
@@ -199,7 +318,7 @@ actor ClimateArchiveStore {
             }
             let oldest = fullCallTimestamps.min() ?? now
             let wait = max(window - now.timeIntervalSince(oldest) + 0.05, 0.1)
-            try await Task.sleep(for: .seconds(wait))
+            try await sleep(wait)
         }
     }
 
@@ -272,12 +391,22 @@ actor ClimateArchiveStore {
         "era5|" + locationKey(latitude: cell.latitude, longitude: cell.longitude) + "|" + cell.timezone
     }
 
-    private static func dayString(_ date: Date) -> String {
+    private static func dayFormatter(_ timeZone: TimeZone) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = .current
+        formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
+        return formatter
+    }
+
+    private static func dayString(_ date: Date) -> String {
+        dayFormatter(.current).string(from: date)
+    }
+
+    private static func days(from start: String, count: Int) throws -> [String] {
+        let formatter = dayFormatter(.gmt)
+        guard let first = formatter.date(from: start) else { throw URLError(.cannotParseResponse) }
+        return (0..<count).map { formatter.string(from: first.addingTimeInterval(Double($0) * 86_400)) }
     }
 }

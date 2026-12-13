@@ -92,6 +92,9 @@ final class ScreenshotFixtureServer: URLProtocol {
         if path.hasPrefix("/stations/nearby") {
             return json { _ in ScreenshotFixtures.stationsJSON() }
         }
+        if path.hasPrefix("/climate/tmax") {
+            return json { url in ScreenshotFixtures.climateTmaxJSON(for: url) }
+        }
         if path.hasPrefix("/webcams") {
             return json { _ in ["webcams": [Any]()] }
         }

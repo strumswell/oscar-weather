@@ -49,6 +49,7 @@
 		18A686917B2A850FE184591B /* CatNeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DCA011A92E9A4DD937B784 /* CatNeeds.swift */; };
 		19FC7A4E079FE61E119881FC /* Color-Custom.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91533016F01F5E16D887773 /* Color-Custom.swift */; };
 		1A9549C284CE56F4073EA801 /* ScreenshotFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8E13CE76082B4E17FA53BE /* ScreenshotFixtures.swift */; };
+		1BBF9F82E80DE814FD46ACE9 /* ClimateArchiveStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2AA4FB69C807AA89F1DF80 /* ClimateArchiveStoreTests.swift */; };
 		1C7CB7C571034CB8B433A801 /* HourlyPlaceholderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734BBABC1E39450CA3239943 /* HourlyPlaceholderCard.swift */; };
 		1C9D14C7FB95F2A1A742C863 /* MemberCardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30BC2AE7808401B9482F622D /* MemberCardEditor.swift */; };
 		1DB2E5F4430BD9756BDD2DDB /* WebcamSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FB747B80DB45D5A8F22D1F /* WebcamSheet.swift */; };
@@ -1201,6 +1202,7 @@
 		CD12334375916999C7D784A6 /* ProviderAttributionPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProviderAttributionPage.swift; sourceTree = "<group>"; };
 		CD944F52E47BCA38A12AEC00 /* DataProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DataProvider.swift; sourceTree = "<group>"; };
 		CED2BCCCF0243AB0BB4B163E /* Meteor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Meteor.swift; sourceTree = "<group>"; };
+		CF2AA4FB69C807AA89F1DF80 /* ClimateArchiveStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClimateArchiveStoreTests.swift; sourceTree = "<group>"; };
 		D08D9611BA7C6C64CFE83873 /* MeteorShower.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MeteorShower.swift; sourceTree = "<group>"; };
 		D142E8BB89E0C2E762FD6DF1 /* ServerPalettes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServerPalettes.swift; sourceTree = "<group>"; };
 		D29496E33E7B1C262C512115 /* WarmingStripesRibbon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WarmingStripesRibbon.swift; sourceTree = "<group>"; };
@@ -1816,6 +1818,7 @@
 				D2B31ADDE75634CC0510F461 /* WidgetCityTests.swift */,
 				8DE6DE2FAFEAF24BF3F97C2E /* SyntheticRadarTests.swift */,
 				5207E06B93297531B3BDDEDE /* WindParticleSimulationTests.swift */,
+				CF2AA4FB69C807AA89F1DF80 /* ClimateArchiveStoreTests.swift */,
 			);
 			path = "Oscar°Tests";
 			sourceTree = "<group>";
@@ -3337,6 +3340,7 @@
 				B1D0BF4C056BAA01851FC627 /* WidgetCityTests.swift in Sources */,
 				AFA12C2AB28FEDFE21A5D10F /* SyntheticRadarTests.swift in Sources */,
 				E4DE9A23ADACCAFF5EFF1B15 /* WindParticleSimulationTests.swift in Sources */,
+				1BBF9F82E80DE814FD46ACE9 /* ClimateArchiveStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

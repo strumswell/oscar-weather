@@ -69,6 +69,7 @@ struct ServicesChart: View {
         case let key where key.hasSuffix("/alerts"): String(localized: "Warnungen")
         case let key where key.hasSuffix("/stations"): String(localized: "Messstationen")
         case let key where key.hasSuffix("/webcams"): String(localized: "Webcams")
+        case let key where key.hasSuffix("/climate"): String(localized: "Klimaarchiv")
         case let key where key.hasSuffix("/notifications"): String(localized: "Mitteilungen")
         case let key where key.hasSuffix("oscars.love"): String(localized: "Ohne Aufschlüsselung")
         case let key where key.contains("weather.gc.ca"): String(localized: "Warnungen")

@@ -1448,6 +1448,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WebcamsResponse"
+  /climate/tmax:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: getClimateTmax
+      tags:
+        - Oscar Server
+      summary: Daily maximum temperature since 1940 for the ERA5 cell of a place
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: longitude
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: utc_offset_seconds
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: elevation
+          in: query
+          description: Elevation of the place in metres. Without it the nearest cell is used.
+          schema:
+            type: number
+        - name: since
+          in: query
+          description: "Return only days on or after this date (yyyy-MM-dd)"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Raw cell values in °C, one per day from `start`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClimateTmaxResponse"
+        "400":
+          description: Invalid parameters
+        "429":
+          description: The cell is not ready yet or the server is busy. Ask again after `Retry-After` seconds.
+          headers:
+            Retry-After:
+              description: Seconds to wait before asking again
+              schema:
+                type: integer
   /notifications/register:
     servers:
       - url: https://server.oscars.love
@@ -1722,6 +1772,26 @@ components:
             type: [number, null]
       required:
         - time
+    ClimateTmaxResponse:
+      type: object
+      required: [latitude, longitude, elevation, start, temperature_2m_max]
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+        elevation:
+          type: number
+          description: Elevation of the chosen ERA5 cell, 0 for a sea cell
+        utc_offset_seconds:
+          type: integer
+        start:
+          type: string
+          description: First day of the series (yyyy-MM-dd)
+        temperature_2m_max:
+          type: array
+          items:
+            type: [number, null]
     EnsembleForecastResponse:
       type: object
       properties:

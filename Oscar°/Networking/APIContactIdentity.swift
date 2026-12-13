@@ -53,6 +53,7 @@ nonisolated struct UsageCountingMiddleware: ClientMiddleware {
       case "getOscarPointAlerts": "alerts"
       case "getNearbyStations": "stations"
       case "getWebcams": "webcams"
+      case "getClimateTmax": "climate"
       case let id where id.contains("otification") || id.contains("LiveActivity"): "notifications"
       default: "other"
       }

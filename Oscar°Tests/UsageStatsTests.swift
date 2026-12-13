@@ -79,6 +79,7 @@ struct UsageStatsTests {
     func oscarServerCallsAreGroupedByArea() {
         #expect(UsageCountingMiddleware.key(host: "server.oscars.love", operationID: "getRadarGrid") == "server.oscars.love/radar")
         #expect(UsageCountingMiddleware.key(host: "server.oscars.love", operationID: "getModelTile") == "server.oscars.love/layers")
+        #expect(UsageCountingMiddleware.key(host: "server.oscars.love", operationID: "getClimateTmax") == "server.oscars.love/climate")
         #expect(UsageCountingMiddleware.key(host: "server.oscars.love", operationID: "patchLiveActivityToken") == "server.oscars.love/notifications")
         #expect(UsageCountingMiddleware.key(host: "api.open-meteo.com", operationID: "getForecast") == "api.open-meteo.com")
     }

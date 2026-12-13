@@ -453,9 +453,34 @@ enum ScreenshotFixtures {
                   let parsed = dayFormatter.date(from: raw) else { return fallback }
             return parsed
         }
+        let series = archiveSeries(
+            from: date("start_date", fallback: dayFormatter.date(from: "1940-01-01")!),
+            to: date("end_date", fallback: .now))
+        return [
+            "latitude": latitude,
+            "longitude": longitude,
+            "elevation": 113.0,
+            "timezone": "Europe/Berlin",
+            "daily": ["time": series.times, "temperature_2m_max": series.values] as [String: Any],
+            "daily_units": ["time": "iso8601", "temperature_2m_max": "°C"],
+        ]
+    }
+
+    static func climateTmaxJSON(for url: URL) -> [String: Any] {
+        let since = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "since" }?.value ?? "1940-01-01"
+        return [
+            "latitude": latitude,
+            "longitude": longitude,
+            "elevation": 113.0,
+            "utc_offset_seconds": 3600,
+            "start": since,
+            "temperature_2m_max": archiveSeries(from: dayFormatter.date(from: since) ?? .now, to: .now).values,
+        ]
+    }
+
+    private static func archiveSeries(from start: Date, to end: Date) -> (times: [String], values: [Double]) {
         let calendar = Calendar(identifier: .gregorian)
-        let start = date("start_date", fallback: dayFormatter.date(from: "1940-01-01")!)
-        let end = date("end_date", fallback: .now)
         let firstYear = 1940
         let lastYear = calendar.component(.year, from: .now)
 
@@ -474,15 +499,7 @@ enum ScreenshotFixtures {
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
-
-        return [
-            "latitude": latitude,
-            "longitude": longitude,
-            "elevation": 113.0,
-            "timezone": "Europe/Berlin",
-            "daily": ["time": times, "temperature_2m_max": values] as [String: Any],
-            "daily_units": ["time": "iso8601", "temperature_2m_max": "°C"],
-        ]
+        return (times, values)
     }
 
     static func ensembleJSON() -> [String: Any] {

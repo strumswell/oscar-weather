@@ -46,14 +46,10 @@ struct ClimateView: View {
             }
         }
         .task(id: loadIdentity) {
-            await model.load(
-                latitude: latitude, longitude: longitude,
-                todayHigh: todayHighCelsius, identity: loadIdentity)
+            await load()
         }
         .task(id: weather.lastUpdated) {
-            await model.load(
-                latitude: latitude, longitude: longitude,
-                todayHigh: todayHighCelsius, identity: loadIdentity)
+            await load()
         }
     }
 
@@ -73,6 +69,14 @@ struct ClimateView: View {
         } else {
             ClimatePlaceholder(isThrottled: model.phase == .throttled)
         }
+    }
+
+    private func load() async {
+        let forecast = weather.forecast
+        await model.load(
+            latitude: latitude, longitude: longitude, elevation: forecast.elevation,
+            timezone: forecast.timezone, utcOffsetSeconds: forecast.utc_offset_seconds,
+            todayHigh: todayHighCelsius, identity: loadIdentity)
     }
 
     private var showDetail: (() -> Void)? {

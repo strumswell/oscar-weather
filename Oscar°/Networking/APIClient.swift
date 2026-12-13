@@ -23,6 +23,7 @@ final class APIClient: Sendable {
   let canadaWeather: Client
   let oscarServer: Client
   let oscarServerSnapshot: Client
+  let oscarServerClimate: Client
 
   init() {
     openMeteo = APIClient.get(
@@ -55,6 +56,23 @@ final class APIClient: Sendable {
       transport: URLSessionTransport(
         configuration: .init(session: URLSession(configuration: snapshotConfiguration))),
       middlewares: Self.stagingMiddlewares + [ContactIdentityMiddleware()]
+    )
+    let climateConfiguration = URLSessionConfiguration.default
+    climateConfiguration.timeoutIntervalForRequest = 12
+    oscarServerClimate = Client(
+      serverURL: URL(string: radarBaseURL) ?? Self.serverURL(Servers.Server6.url),
+      configuration: Self.oscarServerConfiguration,
+      transport: URLSessionTransport(
+        configuration: .init(session: URLSession(configuration: climateConfiguration))),
+      middlewares: Self.stagingMiddlewares + [
+        UsageCountingMiddleware(),
+        ContactIdentityMiddleware(),
+        RetryingMiddleware(
+          signals: [.range(500..<600), .errorThrown],
+          policy: .upToAttempts(count: 3),
+          delay: .exponentialWithJitter(base: 0.5, maxSeconds: 8)
+        ),
+      ]
     )
   }
 
