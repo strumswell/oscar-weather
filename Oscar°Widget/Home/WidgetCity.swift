@@ -118,6 +118,10 @@ extension URL {
         oscarLink("radar", cityID)
     }
 
+    static func oscarAlerts(_ cityID: String?) -> URL {
+        oscarLink("alerts", cityID)
+    }
+
     var oscarCityID: String? {
         URLComponents(url: self, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "id" }?.value
     }

@@ -207,6 +207,7 @@ struct WeatherMapView: UIViewRepresentable {
         var isTornDown = false
         nonisolated(unsafe) private var reduceMotionObserver: NSObjectProtocol?
         nonisolated(unsafe) private var centerOnUserObserver: NSObjectProtocol?
+        nonisolated(unsafe) private var centerOnPlaceObserver: NSObjectProtocol?
         nonisolated(unsafe) private var interactionEndWorkItem: DispatchWorkItem?
         nonisolated(unsafe) var userDotPulseTimer: Timer?
         private var isMapInteractionActive = false
@@ -229,6 +230,11 @@ struct WeatherMapView: UIViewRepresentable {
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.centerOnUserLocation() }
             }
+            centerOnPlaceObserver = NotificationCenter.default.addObserver(
+                forName: .mapCenterOnPlace, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.centerOnPlace() }
+            }
         }
 
         deinit {
@@ -240,6 +246,9 @@ struct WeatherMapView: UIViewRepresentable {
             if let centerOnUserObserver {
                 NotificationCenter.default.removeObserver(centerOnUserObserver)
             }
+            if let centerOnPlaceObserver {
+                NotificationCenter.default.removeObserver(centerOnPlaceObserver)
+            }
         }
 
         private func centerOnUserLocation() {
@@ -247,6 +256,12 @@ struct WeatherMapView: UIViewRepresentable {
                   let coordinate = LocationService.shared.getGPSCoordinates(),
                   CLLocationCoordinate2DIsValid(coordinate) else { return }
             mapView.setCenter(coordinate, zoomLevel: max(mapView.zoomLevel, 9), animated: true)
+        }
+
+        private func centerOnPlace() {
+            guard let mapView else { return }
+            centeredCoordinates = parent.coordinates
+            mapView.setCenter(parent.coordinates, animated: false)
         }
 
         func recenterIfPlaceChanged() {

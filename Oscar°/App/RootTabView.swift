@@ -8,7 +8,9 @@ struct RootTabView: View {
     @Environment(Weather.self) private var weather: Weather
     @Environment(Location.self) private var location: Location
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @State private var presentation = NowPresentationCoordinator()
+    @State private var pendingLink: URL?
     @State private var modelFallbackToast: String?
 
     var body: some View {
@@ -62,7 +64,10 @@ struct RootTabView: View {
         }
         .sheet(item: $presentation.sheet, content: NowSheetView.init)
         .preferredColorScheme(windowScheme)
-        .onOpenURL(perform: openDeepLink)
+        .onOpenURL { pendingLink = $0 }
+        .onChange(of: pendingLink) { openPendingLinks() }
+        .onChange(of: NotificationSettingsManager.shared.openedLink, initial: true) { openPendingLinks() }
+        .onChange(of: scenePhase) { openPendingLinks() }
         .environment(presentation)
         .focusedSceneValue(presentation)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
@@ -92,28 +97,60 @@ struct RootTabView: View {
         return presentation.selectedTab == .places ? chosen : .dark
     }
 
-    private func openDeepLink(_ url: URL) {
-        guard url.scheme == "oscar" else { return }
-        switch url.host {
-        case "place": presentation.selectedTab = .forecast
-        case "radar": presentation.selectedTab = .maps
-        default: return
+    private func openPendingLinks() {
+        guard scenePhase == .active else { return }
+        if let link = pendingLink {
+            pendingLink = nil
+            openDeepLink(link)
         }
+        if let link = NotificationSettingsManager.shared.openedLink {
+            NotificationSettingsManager.shared.openedLink = nil
+            openDeepLink(link)
+        }
+    }
+
+    private func openDeepLink(_ url: URL) {
+        guard url.scheme == "oscar", let host = url.host, ["place", "radar", "alerts"].contains(host) else { return }
+        let placeChanged = selectPlace(of: url)
+        presentation.sheet = nil
+        switch host {
+        case "radar":
+            settingsService.showRadarLayer()
+            presentation.selectedTab = .maps
+            NotificationCenter.default.post(name: .mapCenterOnPlace, object: nil)
+        case "alerts":
+            presentation.selectedTab = .forecast
+            let generation = placeChanged ? weather.refreshGeneration : weather.alertsGeneration
+            let place = CityService.shared.getSelectedCity()
+            if !placeChanged { Task { await weather.refresh(location: location, onlyIfStale: true) } }
+            Task {
+                guard await weather.awaitAlerts(newerThan: generation, timeout: .seconds(30)),
+                      !weather.alerts.displayInfos.isEmpty,
+                      presentation.selectedTab == .forecast,
+                      presentation.sheet == nil,
+                      CityService.shared.getSelectedCity() == place else { return }
+                presentation.present(.alerts)
+            }
+        default:
+            presentation.selectedTab = .forecast
+        }
+    }
+
+    private func selectPlace(of url: URL) -> Bool {
         guard let id = url.oscarCityID,
-              let target = WidgetCity(id: id) else { return }
+              let target = WidgetCity(id: id) else { return false }
         let cityService = CityService.shared
         if target.isCurrentLocation {
-            if LocationService.shared.gpsAuthorized, cityService.getSelectedCity() != nil {
-                cityService.disableAllCities()
-            }
-            return
+            guard LocationService.shared.gpsAuthorized, cityService.getSelectedCity() != nil else { return false }
+            cityService.disableAllCities()
+            return true
         }
         let city = cityService.cities.first {
             abs($0.lat - target.latitude) < 0.0001 && abs($0.lon - target.longitude) < 0.0001
         }
-        if let city, !city.selected {
-            cityService.toggleActiveCity(city: city)
-        }
+        guard let city, !city.selected else { return false }
+        cityService.toggleActiveCity(city: city)
+        return true
     }
 
     private func recordUsageConditions() {

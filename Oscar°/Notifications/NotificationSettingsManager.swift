@@ -21,6 +21,7 @@ final class NotificationSettingsManager: NSObject {
     private(set) var liveRainStatusEnabled: Bool
     private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
     private(set) var notificationPlace: CLLocationCoordinate2D? = nil
+    var openedLink: URL?
 
     private let baseURL = URL(string: radarBaseURL)!
     let keychain = KeychainStore(service: (Bundle.main.bundleIdentifier ?? "Oscar") + ".notifications")

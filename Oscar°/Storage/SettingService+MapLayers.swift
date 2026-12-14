@@ -28,6 +28,13 @@ extension SettingService {
         set { UserDefaults.standard.set(newValue, forKey: "radarAutoPickPlace") }
     }
 
+    func showRadarLayer() {
+        if !oscarRadarLayer { radarAutoPickPlace = nil }
+        activeTileLayer = nil
+        cloudLayerActive = false
+        oscarRadarLayer = true
+    }
+
     func autoSelectRadarSource(latitude: Double, longitude: Double) {
         let radarIntent = oscarRadarLayer
             || (activeTileLayer == .ecmwfPrecip && radarAutoFallbackActive)

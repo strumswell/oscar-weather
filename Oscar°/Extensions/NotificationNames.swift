@@ -6,4 +6,5 @@ extension Notification.Name {
     static let cityToggle = Notification.Name("CityToggle")
     static let forecastModelFallback = Notification.Name("ForecastModelFallback")
     static let mapCenterOnUser = Notification.Name("MapCenterOnUser")
+    static let mapCenterOnPlace = Notification.Name("MapCenterOnPlace")
 }

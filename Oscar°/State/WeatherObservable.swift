@@ -56,6 +56,8 @@ final class Weather {
     var cloudSeries: CloudSeriesResponse?
     var stations: [Components.Schemas.NearbyStation] = []
     @ObservationIgnored private var heldDataCoordinates: CLLocationCoordinate2D?
+    @ObservationIgnored private(set) var refreshGeneration = 0
+    @ObservationIgnored private(set) var alertsGeneration = 0
     var error: String = ""
     var lastUpdated: Date?
     var debug = false
@@ -131,6 +133,8 @@ extension Weather {
             return
         }
         isRefreshing = true
+        refreshGeneration += 1
+        let generation = refreshGeneration
         defer {
             if refreshRequestedWhileBusy {
                 let queuedOnlyIfStale = queuedRefreshOnlyIfStale
@@ -183,7 +187,8 @@ extension Weather {
                 #endif
             }
             try await loadAlertsAndStations(
-                coordinates: coordinates, location: location, client: client, locationService: locationService)
+                coordinates: coordinates, location: location, client: client, locationService: locationService,
+                generation: generation)
         } catch is CancellationError {
         } catch let error as URLError where error.code == .cancelled {
         } catch {
@@ -321,6 +326,19 @@ extension Weather {
         }
     }
 
+    func awaitAlerts(newerThan generation: Int, timeout: Duration) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while alertsGeneration <= generation {
+            guard ContinuousClock.now < deadline else { return false }
+            do {
+                try await Task.sleep(for: .milliseconds(250))
+            } catch {
+                return false
+            }
+        }
+        return true
+    }
+
     private func holdsData(for coordinates: CLLocationCoordinate2D) -> Bool {
         heldDataCoordinates.map {
             CLLocation(latitude: $0.latitude, longitude: $0.longitude)
@@ -332,7 +350,8 @@ extension Weather {
         coordinates: CLLocationCoordinate2D,
         location: Location,
         client: APIClient,
-        locationService: LocationService
+        locationService: LocationService,
+        generation: Int
     ) async throws {
         markLoading(.alerts)
         var countryCode = location.countryCode
@@ -344,6 +363,7 @@ extension Weather {
                 coordinates: coordinates,
                 countryCode: countryCode
             )
+            alertsGeneration = generation
         } catch is CancellationError {
             throw CancellationError()
         } catch {}
