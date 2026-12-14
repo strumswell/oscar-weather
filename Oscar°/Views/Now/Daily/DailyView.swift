@@ -38,8 +38,10 @@ struct DailyView: View {
         } else {
           ForEach(0..<dayNumber, id: \.self) { dayPos in
             let isExpanded = expandsDays && expandedDay == dayPos
+            let canOpen = opensDetails(dayPos)
             if dayPos > 0 { Divider() }
             Button {
+              guard canOpen else { return }
               if expandsDays {
                 withAnimation(.snappy) { expandedDay = isExpanded ? nil : dayPos }
               } else {
@@ -56,7 +58,7 @@ struct DailyView: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(dayAccessibilityLabel(dayPos, units: units))
-            .accessibilityHint(rowHint(isExpanded: isExpanded))
+            .accessibilityHint(canOpen ? rowHint(isExpanded: isExpanded) : Text(verbatim: ""))
 
             if isExpanded, let day = dayRange(dayPos) {
               DayDetailView(day: day, startTime: dayPos == 0 ? Date.now.timeIntervalSince1970 : day.lowerBound + 12 * 3_600)
@@ -126,6 +128,7 @@ extension DailyView {
         .font(.caption2.weight(.bold))
         .foregroundStyle(.secondary)
         .rotationEffect(.degrees(isExpanded ? 180 : 0))
+        .opacity(opensDetails(dayPos) ? 1 : 0)
         .accessibilityHidden(true)
     }
     return Group {
@@ -340,6 +343,12 @@ extension DailyView {
     guard let times = weather.forecast.daily?.time, times.indices.contains(day) else { return nil }
     let end = times.indices.contains(day + 1) ? times[day + 1] : times[day] + 86_400
     return times[day]...end
+  }
+
+  private func opensDetails(_ day: Int) -> Bool {
+    guard let lastHour = weather.forecast.hourly?.time.last,
+          let dayStart = dailyTemperature(weather.forecast.daily?.time, at: day) else { return false }
+    return dayStart + 12 * 3_600 <= lastHour
   }
 
   private func presentDetails(day: Int) {

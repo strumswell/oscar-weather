@@ -26,7 +26,7 @@ struct ClimateView: View {
     var body: some View {
         Group {
             if (latitude == 0 && longitude == 0) || model.phase == .failed {
-                EmptyView()
+                Color.clear.frame(height: 0)
             } else {
                 VStack(alignment: .leading) {
                     NowSectionHeader(showMore: showDetail) {

@@ -74,6 +74,7 @@ enum AppLaunch {
     private static var started = false
     private static var servicesStarted = false
     private static var notedLoadError = false
+    private static var failedLoads = 0
     private static let loadErrorURL = URL.cachesDirectory.appending(path: "store-load-error.txt")
 
     @discardableResult
@@ -86,9 +87,11 @@ enum AppLaunch {
         }
         let persistence = PersistenceController.shared
         let loaded = persistence.load()
+        if !loaded { failedLoads += 1 }
         if !loaded, !notedLoadError, let note = PersistenceController.loadErrorNote {
             notedLoadError = true
-            let text = "\(note)\n\(Date.now)"
+            let protectedData = didFinishLaunching ? "\(UIApplication.shared.isProtectedDataAvailable)" : "-"
+            let text = "\(note)\nreadable \(persistence.isFileReadable) protectedData \(protectedData)\n\(Date.now)"
             try? Data(text.utf8).write(to: loadErrorURL, options: .noFileProtection)
         }
         if loaded || persistence.isFileReadable {
@@ -104,6 +107,9 @@ enum AppLaunch {
         }
         guard loaded else { return false }
         started = true
+        if failedLoads > 0, PersistenceController.loadErrorNote != nil, SentrySDK.isEnabled {
+            SentrySDK.capture(message: "Persistent store loaded after \(failedLoads + 1) tries")
+        }
         UsageCountingMiddleware.onRequest = { host in
             Task { @MainActor in
                 UsageStatsStore.shared.record { $0.apiCalls[host, default: 0] += 1 }

@@ -18,7 +18,7 @@ struct TemperatureLockScreenEntry: TimelineEntry {
 }
 
 func nowcastEntryDates(refreshMinutes: Int, now: Date = WidgetClock.now()) -> [Date] {
-    stride(from: 0, to: refreshMinutes, by: 5).map { now.addingTimeInterval(Double($0) * 60) }
+    stride(from: 0, to: refreshMinutes + 15, by: 5).map { now.addingTimeInterval(Double($0) * 60) }
 }
 
 func minutesFromNow(_ minutes: Int) -> Date {

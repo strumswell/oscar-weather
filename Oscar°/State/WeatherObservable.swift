@@ -44,7 +44,9 @@ final class Weather {
     @ObservationIgnored private var refreshRequestedWhileBusy = false
     @ObservationIgnored private var queuedRefreshOnlyIfStale = true
     @ObservationIgnored private var forecastFetchedAt: Date?
+    @ObservationIgnored private var forecastModel: ForecastModelPreference?
     @ObservationIgnored private var airFetchedAt: Date?
+    @ObservationIgnored private var nameIsFromGPS = true
     var loadingQueries: Set<WeatherLoadingQuery> = []
     var forecast: Operations.getForecast.Output.Ok.Body.jsonPayload
     var alerts: AlertResponse
@@ -147,14 +149,16 @@ extension Weather {
             clearLoadingQueries()
         }
 
-        await resolvePlace(of: location, locationService: locationService)
+        let newPlace = await resolvePlace(of: location, locationService: locationService)
         let coordinates = location.coordinates
         if !onlyIfStale {
             forecastFetchedAt = nil
             airFetchedAt = nil
         }
+        let model = SettingService.resolvedForecastModelPreference
         let samePlace = onlyIfStale && holdsData(for: coordinates)
-        let reuseForecast = samePlace && forecastFetchedAt.map { Date.now.timeIntervalSince($0) < 10 * 60 } == true
+        let reuseForecast = samePlace && model == forecastModel
+            && forecastFetchedAt.map { Date.now.timeIntervalSince($0) < 10 * 60 } == true
         let reuseAir = samePlace && airFetchedAt.map { Date.now.timeIntervalSince($0) < 3 * 3600 } == true
 
         do {
@@ -166,7 +170,10 @@ extension Weather {
             )
             applyFetched(fetched, coordinates: coordinates, location: location, locationService: locationService)
             let fresh = fetched.forecast.isFresh
-            if !reuseForecast { forecastFetchedAt = fresh ? .now : nil }
+            if !reuseForecast {
+                forecastFetchedAt = fresh ? .now : nil
+                forecastModel = model
+            }
             if !reuseAir {
                 airFetchedAt = fresh && fetched.air != nil ? .now : nil
                 #if os(iOS)
@@ -175,23 +182,30 @@ extension Weather {
                 }
                 #endif
             }
-            try await loadAlertsAndStations(coordinates: coordinates, location: location, client: client)
+            try await loadAlertsAndStations(
+                coordinates: coordinates, location: location, client: client, locationService: locationService)
         } catch is CancellationError {
         } catch let error as URLError where error.code == .cancelled {
         } catch {
             self.error = error.localizedDescription
+            if newPlace { lastUpdated = nil }
             if !hasContent { loadState = .failed }
         }
     }
 
-    private func resolvePlace(of location: Location, locationService: LocationService) async {
+    private func resolvePlace(of location: Location, locationService: LocationService) async -> Bool {
         locationService.update()
+        let isGPS = locationService.city.getSelectedCity() == nil
+        let previousName = location.name
         let info = await locationService.getPlacemarkInfo()
         location.coordinates = locationService.getCoordinates()
-        if !info.name.isEmpty || location.name.isEmpty {
+        if !info.name.isEmpty || location.name.isEmpty || (isGPS && !nameIsFromGPS) {
             location.name = info.name
         }
         location.countryCode = info.countryCode
+        let wasGPS = nameIsFromGPS
+        nameIsFromGPS = isGPS
+        return location.name != previousName && !(previousName.isEmpty && isGPS && wasGPS)
     }
 
     private func fetchAll(
@@ -281,6 +295,10 @@ extension Weather {
         } else if !samePlace {
             cloudSeries = nil
         }
+        if !samePlace {
+            alerts = .oscar(.empty)
+            stations = []
+        }
         heldDataCoordinates = coordinates
         updateTime()
         lastUpdated = .now
@@ -294,7 +312,8 @@ extension Weather {
                 precipSeries: precipSeries,
                 coordinates: CodableCoordinate(LocationService.outboundCoordinate(coordinates)),
                 locationName: location.name,
-                savedAt: lastUpdated ?? .now
+                savedAt: fetched.forecast.isFresh
+                    ? .now : Date(timeIntervalSince1970: fetched.forecast.current?.time ?? 0)
             )
             Task.detached {
                 WeatherSnapshotStore.save(snapshot)
@@ -312,28 +331,29 @@ extension Weather {
     private func loadAlertsAndStations(
         coordinates: CLLocationCoordinate2D,
         location: Location,
-        client: APIClient
+        client: APIClient,
+        locationService: LocationService
     ) async throws {
         markLoading(.alerts)
+        var countryCode = location.countryCode
+        if countryCode == nil {
+            countryCode = await locationService.countryCode(at: coordinates)
+        }
         do {
             alerts = try await client.getAlerts(
                 coordinates: coordinates,
-                countryCode: location.countryCode
+                countryCode: countryCode
             )
         } catch is CancellationError {
             throw CancellationError()
-        } catch {
-            alerts = .oscar(.empty)
-        }
+        } catch {}
         markFinished(.alerts)
 
         do {
             stations = try await client.getNearbyStations(coordinates: coordinates)
         } catch is CancellationError {
             throw CancellationError()
-        } catch {
-            stations = []
-        }
+        } catch {}
     }
 
     func apply(snapshot: WeatherSnapshot, location: Location) {

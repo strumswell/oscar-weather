@@ -155,7 +155,7 @@ extension HourlyTimelineModel {
         highsOnly: Bool = false,
         atLeast threshold: Double = -.infinity
     ) -> [ExtremeMark] {
-        let marks = Self.dailyExtremes(times: times, values: values, timeZone: timeZone)
+        let marks = Self.dailyExtremes(times: Array(times.prefix(values.count)), values: values, timeZone: timeZone)
         guard highsOnly else { return marks }
         return marks.filter { $0.isHigh && $0.value >= threshold }
     }

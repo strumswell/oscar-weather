@@ -168,14 +168,27 @@ struct ClimateArchiveStoreTests {
         #expect(stage.hostedCalls.count == 2)
     }
 
-    @Test(arguments: [ClimateProxyError.offline, .invalid])
-    func offlineAndRejectedRequestsFailWithoutFallback(_ error: ClimateProxyError) async {
-        let stage = Stage([.failure(error)])
+    @Test
+    func anOfflineRequestFailsWithoutFallback() async {
+        let stage = Stage([.failure(ClimateProxyError.offline)])
 
-        await #expect(throws: error) {
+        await #expect(throws: ClimateProxyError.offline) {
             _ = try await stage.load(stage.store())
         }
         #expect(stage.hostedCalls.isEmpty)
+    }
+
+    @Test
+    func anEmptyFullSeriesFallsBackToHosted() async throws {
+        let empty = Response(
+            latitude: 52.5, longitude: 13.5, elevation: 50, utc_offset_seconds: 3600, start: firstDay,
+            temperature_2m_max: [])
+        let stage = Stage([.success(series(from: recent)), .success(empty)])
+
+        let summary = try await stage.load(stage.store())
+        #expect(summary?.firstYear == 2015)
+        #expect(stage.sinces == [recent, nil])
+        #expect(stage.hostedCalls == ["resolve", "full"])
     }
 
     @Test
@@ -396,7 +409,7 @@ struct ClimateArchiveStoreTests {
     }
 
     @Test
-    func transportErrorsAreSortedIntoDownAndOffline() {
+    func everyFailureButNoNetworkOrCancellationIsDown() {
         func sorted(_ code: URLError.Code) -> ClimateProxyError? {
             let wrapped = ClientError(
                 operationID: "getClimateTmax", operationInput: "", causeDescription: "",
@@ -408,10 +421,17 @@ struct ClimateArchiveStoreTests {
         #expect(sorted(.cannotFindHost) == .down)
         #expect(sorted(.secureConnectionFailed) == .down)
         #expect(sorted(.notConnectedToInternet) == .offline)
-        #expect(sorted(.networkConnectionLost) == .offline)
+        #expect(sorted(.networkConnectionLost) == .down)
+        #expect(sorted(.serverCertificateUntrusted) == .down)
         #expect(sorted(.dataNotAllowed) == .offline)
         #expect(sorted(.internationalRoamingOff) == .offline)
-        #expect(sorted(.badServerResponse) == nil)
+        #expect(sorted(.badServerResponse) == .down)
+        #expect(sorted(.cancelled) == nil)
+
+        let undecodable = ClientError(
+            operationID: "getClimateTmax", operationInput: "", causeDescription: "",
+            underlyingError: CocoaError(.coderReadCorrupt))
+        #expect(APIClient.climateProxyError(undecodable) as? ClimateProxyError == .down)
 
         let unreadableBusy = ClientError(
             operationID: "getClimateTmax", operationInput: "", response: HTTPResponse(status: .tooManyRequests),

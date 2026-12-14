@@ -54,10 +54,11 @@ extension ClimateSummary {
         tmax: [Double?],
         referenceDate: Date,
         todayOverride: Double? = nil,
+        timeZone: TimeZone = .current,
         locale: Locale = .autoupdatingCurrent
     ) -> ClimateSummary? {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        calendar.timeZone = timeZone
 
         let reference = calendar.dateComponents([.month, .day], from: referenceDate)
         guard let refMonth = reference.month, let refDay = reference.day else { return nil }

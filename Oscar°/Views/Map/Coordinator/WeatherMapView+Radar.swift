@@ -22,7 +22,7 @@ extension WeatherMapView.Coordinator {
                 layer.purgeTextures()
                 style.removeLayer(layer)
                 radarLayer = nil
-                lastFrameKey = nil
+                lastFrameID = nil
                 lastRenderIndex = -1
                 lastBounds = nil
                 radarPaletteId = nil
@@ -50,7 +50,7 @@ extension WeatherMapView.Coordinator {
             radarPaletteId = paletteId
             layer.clearPalette()
             layer.purgeTextures()
-            lastFrameKey = nil
+            lastFrameID = nil
             lastSnowKey = nil
             lastRenderIndex = -1
         }
@@ -69,7 +69,7 @@ extension WeatherMapView.Coordinator {
         if lastBounds != bounds {
             layer.purgeTextures()
             lastBounds = bounds
-            lastFrameKey = nil
+            lastFrameID = nil
             lastSnowKey = nil
             lastRenderIndex = -1
             recenterIntoRadarBoundsIfNeeded(animated: true)
@@ -97,7 +97,7 @@ extension WeatherMapView.Coordinator {
                 scheduleSyncRetry()
             }
         }
-        guard lastFrameKey != frame.key || lastRenderIndex != renderedIndex else { return }
+        guard lastFrameID != frame.id || lastRenderIndex != renderedIndex else { return }
         blocked(nil)
 
         guard let textureA = layer.texture(for: frame) else {
@@ -115,7 +115,7 @@ extension WeatherMapView.Coordinator {
         }
         layer.display(frameA: textureA, frameB: textureB,
                       flowFieldIndex: flowFieldIndex, flowScale: flowScale)
-        lastFrameKey = frame.key
+        lastFrameID = frame.id
         lastRenderIndex = renderedIndex
     }
 
@@ -139,7 +139,7 @@ extension WeatherMapView.Coordinator {
         let desiredID: String?
         if let frame, !isPlaying, enabled, let motion = state.motion,
            let pair = motion.pairsByFrom[frame.key] {
-            desiredID = "\(state.region.pathComponent)-\(frame.key)-\(pair.fieldIndex)"
+            desiredID = "\(state.region.pathComponent)-\(frame.id)-\(pair.fieldIndex)"
         } else {
             desiredID = nil
         }

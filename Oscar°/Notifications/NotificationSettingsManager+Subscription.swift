@@ -37,15 +37,22 @@ extension NotificationSettingsManager {
         notificationLogger.info("Lifecycle: subscription sync started; forceRegister=\(forceRegister, privacy: .public) apnsEnvironment=\(apnsEnvironment.rawValue, privacy: .public) enabled=\(self.enabled, privacy: .public) rainAlerts=\(self.rainAlertsEnabled, privacy: .public) weatherAlerts=\(self.weatherAlertsEnabled, privacy: .public)")
 
         locationService.update()
+        let hadCityPlace = notificationPlace != nil
         guard let place = await resolveNotificationLocation() else {
-            notificationLogger.info("Lifecycle: subscription sync skipped; no notification place resolved")
+            let gpsRefused = locationService.authStatus == .denied || locationService.authStatus == .restricted
+            if CityService.shared.cities.isEmpty, !locationService.gpsAuthorized, hadCityPlace || gpsRefused {
+                notificationLogger.info("Lifecycle: no notification place left; deleting server subscription")
+                await deleteServerSubscription()
+            } else {
+                notificationLogger.info("Lifecycle: subscription sync skipped; no notification place resolved")
+            }
             return
         }
         let outboundCoordinates = LocationService.outboundCoordinate(place.coordinates)
-        let cityName = place.name.isEmpty ? "Current Location" : place.name
 
         let languageCode = Locale.current.language.languageCode?.identifier ?? "en"
         let language = languageCode.lowercased().hasPrefix("de") ? "de" : "en"
+        let cityName = place.name.isEmpty ? (language == "de" ? "deiner Nähe" : "your area") : place.name
 
         var patchBody: [String: any Sendable] = [
             "locationLat": outboundCoordinates.latitude,

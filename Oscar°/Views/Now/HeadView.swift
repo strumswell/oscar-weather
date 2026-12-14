@@ -66,6 +66,10 @@ struct HeadView: View {
     return text.isEmpty ? nil : text
   }
 
+  private var placeName: String {
+    location.name.isEmpty ? String(localized: "Mein Standort") : location.name
+  }
+
   private var gpsAuthorized: Bool {
     let status = LocationService.shared.authStatus
     return status == .authorizedWhenInUse || status == .authorizedAlways
@@ -136,7 +140,7 @@ struct HeadView: View {
             .font(.system(size: cityNameFontSize * 0.55, weight: .bold))
             .foregroundStyle(Color(uiColor: .label).opacity(0.75))
         }
-        Text(location.name)
+        Text(placeName)
           .font(.system(size: cityNameFontSize, weight: .bold))
           .lineSpacing(10)
           .multilineTextAlignment(.center)
@@ -169,7 +173,7 @@ struct HeadView: View {
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(.isButton)
       .accessibilityLabel(
-        Text("Ort ändern, aktuell \([eyebrowDescription, location.name].compactMap { $0 }.joined(separator: ", "))")
+        Text("Ort ändern, aktuell \([eyebrowDescription, placeName].compactMap { $0 }.joined(separator: ", "))")
       )
       .accessibilityAction {
         presentation.selectedTab = .places
@@ -259,11 +263,6 @@ struct HeadView: View {
 
 extension HeadView {
   func hasWeatherAlerts() -> Bool {
-    switch weather.alerts {
-    case .canadian(let canadianAlerts):
-      return canadianAlerts.contains { $0.alert?.alerts?.isEmpty == false }
-    case .oscar(let oscarAlerts):
-      return !oscarAlerts.alerts.isEmpty
-    }
+    !weather.alerts.displayInfos.isEmpty
   }
 }

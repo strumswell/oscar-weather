@@ -22,6 +22,7 @@ struct TimelineControlsChip: View {
                 TimelineScrubber(
                     timestamps: state.frameTimestamps,
                     selectedIndex: state.currentFrameIndex,
+                    nowIndex: state.nowFrameIndex ?? 0,
                     loadedIndices: state.loadedFrameIndices,
                     isForecast: isForecast,
                     forecastStartIndex: forecastStartIndex,
@@ -160,7 +161,7 @@ struct TimelineControlsChip: View {
             .padding(.vertical, 5)
             .glassEffect(in: Capsule())
         } else if let date = selectedDate {
-            if state.currentFrameIndex == closestIndexToNow(state.frameTimestamps) {
+            if state.currentFrameIndex == state.nowFrameIndex {
                 Text("Jetzt")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -179,7 +180,7 @@ struct TimelineControlsChip: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
-                    .foregroundStyle(delta > 0 && !isForecast && !isModelFrame
+                    .foregroundStyle(state.currentFrameIndex > (state.nowFrameIndex ?? .max) && !isForecast && !isModelFrame
                                      ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
@@ -202,8 +203,7 @@ struct TimelineControlsChip: View {
     }
 
     private func jumpToNow() {
-        guard let index = closestIndexToNow(state.frameTimestamps),
-              index != state.currentFrameIndex else { return }
+        guard let index = state.nowFrameIndex, index != state.currentFrameIndex else { return }
         state.currentFrameIndex = index
     }
 

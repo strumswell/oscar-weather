@@ -305,7 +305,12 @@ struct WeatherMapDetailView: View {
     private func activate(radar: RadarRegion? = nil, model: WeatherTileLayer? = nil) {
         let clouds = radar == nil && model == nil
         settingsService.radarAutoFallbackActive = false
-        if let radar { settingsService.oscarRadarRegion = radar } else { radarState.pause() }
+        if let radar {
+            settingsService.oscarRadarRegion = radar
+            settingsService.radarAutoPickPlace = [location.coordinates.latitude, location.coordinates.longitude]
+        } else {
+            radarState.pause()
+        }
         if model == nil { modelGridState.pause() }
         if !clouds { cloudLayerState.pause() }
         settingsService.oscarRadarLayer = radar != nil

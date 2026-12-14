@@ -23,10 +23,17 @@ extension SettingService {
         set { UserDefaults.standard.set(newValue, forKey: "radarAutoFallbackActive") }
     }
 
+    var radarAutoPickPlace: [Double]? {
+        get { UserDefaults.standard.array(forKey: "radarAutoPickPlace") as? [Double] }
+        set { UserDefaults.standard.set(newValue, forKey: "radarAutoPickPlace") }
+    }
+
     func autoSelectRadarSource(latitude: Double, longitude: Double) {
         let radarIntent = oscarRadarLayer
             || (activeTileLayer == .ecmwfPrecip && radarAutoFallbackActive)
-        guard radarIntent else { return }
+        guard radarIntent,
+              RadarRegion.isNewPlace(radarAutoPickPlace, latitude: latitude, longitude: longitude) else { return }
+        radarAutoPickPlace = [latitude, longitude]
 
         if let region = RadarRegion.bestSource(latitude: latitude, longitude: longitude) {
             radarAutoFallbackActive = false

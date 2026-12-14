@@ -173,7 +173,8 @@ actor ClimateArchiveStore {
             tmax = tmax.map { value in value.map { (($0 + shift) * 10).rounded() / 10 } }
         }
         return ClimateSummary.make(
-            time: entry.time, tmax: tmax, referenceDate: today, todayOverride: todayHigh)
+            time: entry.time, tmax: tmax, referenceDate: today, todayOverride: todayHigh,
+            timeZone: TimeZone(identifier: cell.timezone) ?? .current)
     }
 
     private func startRefresh(_ entry: CacheEntry, cell: CellRef, request: Request) {
@@ -240,7 +241,7 @@ actor ClimateArchiveStore {
                         time: time, tmax: tmax, lastFetchDay: request.today, elevation: response.elevation,
                         utcOffsetSeconds: offset)
                     trimTrailingNils(&fresh)
-                    guard !fresh.time.isEmpty else { throw URLError(.cannotParseResponse) }
+                    guard !fresh.time.isEmpty else { throw ClimateProxyError.down }
                     save(entry: fresh, key: key)
                     write(cell, key: Self.refKey(request.placeKey))
                     return (cell, fresh)
@@ -264,7 +265,7 @@ actor ClimateArchiveStore {
                     try await sleep(retryAfter)
                 case .busy, .down:
                     return try await hostedEntry(request, onWaiting: onWaiting)
-                case .invalid, .offline:
+                case .offline:
                     throw error
                 }
             }
@@ -406,7 +407,7 @@ actor ClimateArchiveStore {
 
     private static func days(from start: String, count: Int) throws -> [String] {
         let formatter = dayFormatter(.gmt)
-        guard let first = formatter.date(from: start) else { throw URLError(.cannotParseResponse) }
+        guard let first = formatter.date(from: start) else { throw ClimateProxyError.down }
         return (0..<count).map { formatter.string(from: first.addingTimeInterval(Double($0) * 86_400)) }
     }
 }

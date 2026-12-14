@@ -185,7 +185,7 @@ final class NotificationSettingsManager: NSObject {
     }
 
     func syncLocationUpdate() async {
-        guard enabled else {
+        guard enabled || hasStoredSubscriptionCredentials else {
             notificationLogger.info("Lifecycle: location sync skipped; notifications disabled")
             return
         }

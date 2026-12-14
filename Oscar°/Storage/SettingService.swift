@@ -115,7 +115,7 @@ final class SettingService {
     }
     var timeFormatPreference: TimeFormatPreference {
         didSet {
-            Self.defaults.set(timeFormatPreference.rawValue, forKey: Self.timeFormatPreferenceKey)
+            unitDidChange(key: Self.timeFormatPreferenceKey, value: timeFormatPreference.rawValue)
             nc.post(name: .weatherRefreshNeeded, object: nil)
         }
     }
@@ -162,7 +162,7 @@ final class SettingService {
     }
     var forecastModelPreference: ForecastModelPreference {
         didSet {
-            Self.defaults.set(forecastModelPreference.rawValue, forKey: Self.forecastModelPreferenceKey)
+            unitDidChange(key: Self.forecastModelPreferenceKey, value: forecastModelPreference.rawValue)
             nc.post(name: .weatherRefreshNeeded, object: nil)
         }
     }
@@ -325,6 +325,8 @@ final class SettingService {
             precipitationUnitKey: units.precipitation.rawValue,
             pressureUnitKey: units.pressure.rawValue,
             distanceUnitKey: units.distance.rawValue,
+            timeFormatPreferenceKey: resolvedTimeFormatPreference.rawValue,
+            forecastModelPreferenceKey: resolvedForecastModelPreference.rawValue,
         ]
     }
 
@@ -334,6 +336,8 @@ final class SettingService {
         if let unit = values[Self.precipitationUnitKey].flatMap(PrecipitationUnit.init), unit != precipitationUnit { precipitationUnit = unit }
         if let unit = values[Self.pressureUnitKey].flatMap(PressureUnit.init), unit != pressureUnit { pressureUnit = unit }
         if let unit = values[Self.distanceUnitKey].flatMap(DistanceUnit.init), unit != distanceUnit { distanceUnit = unit }
+        if let format = values[Self.timeFormatPreferenceKey].flatMap(TimeFormatPreference.init), format != timeFormatPreference { timeFormatPreference = format }
+        if let model = values[Self.forecastModelPreferenceKey].flatMap(ForecastModelPreference.init), model != forecastModelPreference { forecastModelPreference = model }
     }
 
     private static func clampedHour(_ hour: Int) -> Int {

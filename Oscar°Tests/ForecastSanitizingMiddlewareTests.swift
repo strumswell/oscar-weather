@@ -9,11 +9,11 @@ struct ForecastSanitizingMiddlewareTests {
     {"hourly":{"time":[1,2,3],"temperature_2m":[10.5,null,12.0]},"hourly_units":{"temperature_2m":"undefined"}}
     """
 
-    private func intercept(path: String) async throws -> [String: Any] {
+    private func respond(path: String, body: String) async throws -> (HTTPResponse, [String: Any]?) {
         let middleware = ForecastSanitizingMiddleware()
         let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: path)
         let baseURL = try #require(URL(string: "https://example.com"))
-        let (_, responseBody) = try await middleware.intercept(
+        let (response, responseBody) = try await middleware.intercept(
             request,
             body: nil,
             baseURL: baseURL,
@@ -21,8 +21,14 @@ struct ForecastSanitizingMiddlewareTests {
         ) { _, _, _ in
             (HTTPResponse(status: .ok), HTTPBody(Data(body.utf8)))
         }
-        let data = try await Data(collecting: #require(responseBody), upTo: 1_024 * 1_024)
-        return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        guard let responseBody else { return (response, nil) }
+        let data = try await Data(collecting: responseBody, upTo: 1_024 * 1_024)
+        return (response, try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func intercept(path: String) async throws -> [String: Any] {
+        let (_, json) = try await respond(path: path, body: body)
+        return try #require(json)
     }
 
     @Test
@@ -41,5 +47,24 @@ struct ForecastSanitizingMiddlewareTests {
         let hourly = try #require(root["hourly"] as? [String: Any])
         #expect((hourly["time"] as? [Any])?.count == 3)
         #expect((hourly["temperature_2m"] as? [Any])?.contains { $0 is NSNull } == true)
+    }
+
+    @Test
+    func lateSecondaryNullOnlyShortensThatField() async throws {
+        let (_, json) = try await respond(path: "/v1/forecast?models=ukmo_seamless", body: """
+        {"hourly":{"time":[1,2,3,4],"temperature_2m":[1.0,2.0,3.0,4.0],"et0_fao_evapotranspiration":[0.1,0.2,null,null]}}
+        """)
+        let hourly = try #require(json?["hourly"] as? [String: Any])
+        #expect((hourly["time"] as? [Any])?.count == 4)
+        #expect((hourly["temperature_2m"] as? [Any])?.count == 4)
+        #expect((hourly["et0_fao_evapotranspiration"] as? [Any])?.count == 2)
+    }
+
+    @Test
+    func allNullCurrentBecomesBadGateway() async throws {
+        let (response, _) = try await respond(path: "/v1/forecast?models=kma_seamless", body: """
+        {"current":{"time":1797192000,"cloudcover":null,"temperature":null,"wind_direction_10m":null,"weathercode":null,"windspeed":null,"precipitation":null,"is_day":0},"hourly":{"time":[1797188400,1797192000],"temperature_2m":[null,null],"weathercode":[null,null],"is_day":[0,0]}}
+        """)
+        #expect(response.status == .badGateway)
     }
 }

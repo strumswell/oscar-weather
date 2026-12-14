@@ -117,6 +117,9 @@ public final class CityService {
         for (index, city) in remainingCities.enumerated() {
             city.orderIndex = Int64(index)
         }
+        if deletesSelected, !LocationService.shared.gpsAuthorized {
+            (remainingCities.first(where: \.isDefault) ?? remainingCities.first)?.selected = true
+        }
         save(refreshWeather: deletesSelected)
     }
     
@@ -220,6 +223,13 @@ public final class CityService {
         } else if let defaultCity, defaultCity.selected == false {
             toggleActiveCity(city: defaultCity)
         }
+        selectSavedPlaceIfNoGPS()
+    }
+
+    func selectSavedPlaceIfNoGPS() {
+        guard !LocationService.shared.gpsAuthorized, getSelectedCity() == nil,
+              let city = defaultCity ?? cities.first else { return }
+        toggleActiveCity(city: city)
     }
 
     func getSelectedCity() -> Optional<City> {

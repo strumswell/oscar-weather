@@ -309,7 +309,9 @@ extension NowView {
     }
 
     private func openRadarMap() {
+        if !settingsService.oscarRadarLayer { settingsService.radarAutoPickPlace = nil }
         settingsService.activeTileLayer = nil
+        settingsService.cloudLayerActive = false
         settingsService.oscarRadarLayer = true
         Haptics.impact()
         presentation.selectedTab = .maps

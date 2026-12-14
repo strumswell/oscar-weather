@@ -85,6 +85,10 @@ final class ModelGridLayerState {
         return (frameKeys[nextIndex], payload)
     }
 
+    var nowFrameIndex: Int? {
+        frameTimestamps.isEmpty ? nil : closestTimestampIndex(in: frameTimestamps.map(parseFrameDate))
+    }
+
     var currentFrameTimestamp: String? {
         guard !frameTimestamps.isEmpty, frameTimestamps.indices.contains(currentFrameIndex) else { return nil }
         return frameTimestamps[currentFrameIndex]
@@ -297,8 +301,9 @@ final class ModelGridLayerState {
     private func startLoad(at index: Int) {
         guard let layer = currentLayer else { return }
         let sessionID = loadSessionID
-        let key = frameInfos[index].key
-        let cacheKey = "\(layer.rawValue)/\(key)"
+        let info = frameInfos[index]
+        let key = info.key
+        let cacheKey = "\(layer.rawValue)/\(info.modelRun ?? "")/\(key)"
         let model = layer.windFieldPrefix, variable = layer.variableSegment
         loadingFrameIndices.insert(index)
         loadTasks[index] = Task { [weak self] in
@@ -306,8 +311,9 @@ final class ModelGridLayerState {
             if let cached = Self.gridCache.object(forKey: cacheKey as NSString) {
                 payload = cached.payload
             } else {
-                payload = await Self.fetchGrid(model: model, key: key, variable: variable)
-                if let payload {
+                let fetched = await Self.fetchGrid(model: model, key: key, variable: variable)
+                payload = fetched.payload
+                if let payload, !fetched.missing {
                     Self.gridCache.setObject(GridPayloadBox(payload: payload), forKey: cacheKey as NSString,
                                              cost: payload.width * payload.height)
                 }
@@ -316,15 +322,16 @@ final class ModelGridLayerState {
         }
     }
 
-    private static func fetchGrid(model: String, key: String, variable: String) async -> RadarGridPayload? {
+    private static func fetchGrid(model: String, key: String, variable: String) async
+        -> (payload: RadarGridPayload?, missing: Bool) {
         let fetched: Data?
         do {
             fetched = try await APIClient.shared.modelGrid(model: model, key: key, variable: variable)
         } catch {
-            return nil
+            return (nil, false)
         }
-        guard let data = fetched else { return RadarGridPayload(indices: [0], width: 1, height: 1) }
-        return await RadarFrameDecodeLane.shared.decodeGrid(data)
+        guard let data = fetched else { return (RadarGridPayload(indices: [0], width: 1, height: 1), true) }
+        return (await RadarFrameDecodeLane.shared.decodeGrid(data), false)
     }
 
     private func finishLoad(at index: Int, key: String, payload: RadarGridPayload?, sessionID: UUID) {

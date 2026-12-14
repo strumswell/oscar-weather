@@ -143,6 +143,7 @@ extension APIClient {
     switch output {
     case .ok(let ok):
       return try await Data(collecting: ok.body.image_webp, upTo: Self.assetByteLimit)
+    case .undocumented(204, _): return Data()
     case .undocumented: throw URLError(.badServerResponse)
     }
   }
@@ -156,6 +157,7 @@ extension APIClient {
     switch output {
     case .ok(let ok):
       return try await Data(collecting: ok.body.image_webp, upTo: Self.assetByteLimit)
+    case .undocumented(204, _): return Data()
     case .undocumented: throw URLError(.badServerResponse)
     }
   }
@@ -214,9 +216,7 @@ extension APIClient {
     case .tooManyRequests(let busy):
       let seconds = min(max(busy.headers.Retry_hyphen_After ?? 5, 1), 30)
       throw ClimateProxyError.busy(retryAfter: TimeInterval(seconds))
-    case .badRequest: throw ClimateProxyError.invalid
-    case .undocumented(let statusCode, _):
-      throw statusCode == 404 || statusCode >= 500 ? ClimateProxyError.down : ClimateProxyError.invalid
+    case .badRequest, .undocumented: throw ClimateProxyError.down
     }
   }
 
@@ -226,25 +226,23 @@ extension APIClient {
       return ClimateProxyError.busy(retryAfter: 5)
     }
     let cause = (error as? ClientError)?.underlyingError ?? error
-    guard let code = (cause as? URLError)?.code else { return error }
+    if cause is CancellationError { return cause }
+    guard let code = (cause as? URLError)?.code else { return ClimateProxyError.down }
     switch code {
     case .timedOut:
       return ClimateProxyError.busy(retryAfter: 5)
-    case .cannotConnectToHost, .cannotFindHost, .secureConnectionFailed:
-      return ClimateProxyError.down
-    case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+    case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff:
       return ClimateProxyError.offline
     case .cancelled:
       return CancellationError()
     default:
-      return error
+      return ClimateProxyError.down
     }
   }
 }
 
 enum ClimateProxyError: Error, Equatable {
   case busy(retryAfter: TimeInterval)
-  case invalid
   case down
   case offline
 }

@@ -57,6 +57,7 @@ final class OscarRadarState {
     @ObservationIgnored private var tapTerrain: (id: String, grid: RadarGridPayload)?
 
     private(set) var frameTimestamps: [String] = []
+    private(set) var nowFrameIndex: Int?
 
     var bounds: OscarRadarBounds?
     private(set) var motion: RadarMotionData?
@@ -80,7 +81,6 @@ final class OscarRadarState {
 
     @ObservationIgnored private let playback = PlaybackTicker()
     @ObservationIgnored private var frameInfos: [RadarFrameInfo] = []
-    @ObservationIgnored private var frameDates: [Date?] = []
     @ObservationIgnored private var loadSessionID = UUID()
     @ObservationIgnored private var suppressSelectionSideEffects = false
     @ObservationIgnored private var bootstrapTask: Task<Void, Never>?
@@ -113,8 +113,7 @@ final class OscarRadarState {
     }
 
     var isCurrentFrameLive: Bool {
-        guard !frameDates.isEmpty else { return false }
-        return currentFrameIndex == closestTimestampIndex(in: frameDates)
+        currentFrameIndex == nowFrameIndex
     }
 
     var hasAnyLoadedFrame: Bool {
@@ -134,8 +133,8 @@ final class OscarRadarState {
             .max() ?? 4_000_000
         var resident = residencyWindow(count: frames.count, center: center,
                                        bytesPerFrame: bytesPerFrame, budget: Self.gridResidencyBudget)
-        if !frameDates.isEmpty {
-            resident.insert(closestTimestampIndex(in: frameDates))
+        if let nowFrameIndex {
+            resident.insert(nowFrameIndex)
         }
         if let renderFrameIndex {
             resident.insert(renderFrameIndex)
@@ -181,7 +180,7 @@ final class OscarRadarState {
         frames = []
         frameInfos = []
         frameTimestamps = []
-        frameDates = []
+        nowFrameIndex = nil
         bounds = nil
         motion = nil
         coverage = nil
@@ -211,10 +210,10 @@ final class OscarRadarState {
         self.bounds = bounds
         self.motion = motion
         frameTimestamps = staged.map(\.timestamp)
-        frameDates = dates
+        nowFrameIndex = closestTimestampIndex(in: dates)
         frames = staged
         loadedFrameIndices = Set(staged.indices)
-        currentFrameIndex = closestTimestampIndex(in: dates)
+        currentFrameIndex = nowFrameIndex ?? 0
         suppressSelectionSideEffects = false
         lastMetadataLoad = Date()
     }
@@ -294,28 +293,22 @@ final class OscarRadarState {
                 guard !Task.isCancelled, self.loadSessionID == sessionID else { return }
                 self.snowInfo = snowInfo
                 self.refreshSnow()
-                let pastCutoff = Date().addingTimeInterval(-25 * 60)
-                let fetchedFrameInfos = allFrameInfos.filter { info in
-                    guard let date = parseFrameDate(info.timestamp) else { return true }
-                    return date >= pastCutoff
-                }
+                let fetchedFrameInfos = recentRadarFrames(allFrameInfos)
                 guard !fetchedFrameInfos.isEmpty else {
                     self.isLoading = false
                     return
                 }
 
-                let timestamps = fetchedFrameInfos.map(\.timestamp)
-                let dates = timestamps.map(parseFrameDate)
-                let closest = closestTimestampIndex(in: dates)
+                let live = liveFrameIndex(fetchedFrameInfos)
 
                 self.suppressSelectionSideEffects = true
                 self.bounds = boundsInfo.asDomain
                 self.frameInfos = fetchedFrameInfos
-                self.frameTimestamps = timestamps
-                self.frameDates = dates
+                self.frameTimestamps = fetchedFrameInfos.map(\.timestamp)
+                self.nowFrameIndex = live
                 self.frames = Array(repeating: nil, count: fetchedFrameInfos.count)
                 self.loadedFrameIndices = []
-                self.currentFrameIndex = closest
+                self.currentFrameIndex = live ?? 0
                 self.suppressSelectionSideEffects = false
                 self.lastMetadataLoad = Date()
 
@@ -326,7 +319,12 @@ final class OscarRadarState {
                     self.motion = data
                 }
                 Task { [weak self] in
-                    let data = try? await APIClient.shared.radarCoverage(region: motionRegion.pathComponent)
+                    let data: Data?
+                    do {
+                        data = try await APIClient.shared.radarCoverage(region: motionRegion.pathComponent)
+                    } catch {
+                        return
+                    }
                     guard let self, self.loadSessionID == sessionID, data != self.coverageData else { return }
                     var grid: RadarGridPayload?
                     if let data { grid = await RadarFrameDecodeLane.shared.decodeRawGrid(data) }
@@ -389,16 +387,21 @@ final class OscarRadarState {
         let region = self.region
         loadingFrameIndices.insert(index)
         loadTasks[index] = Task { [weak self] in
-            let grid = await Self.loadGridIndices(for: info, region: region)
-            self?.finishLoad(at: index, info: info, grid: grid, sessionID: sessionID)
+            let (grid, missing) = await Self.loadGridIndices(for: info, region: region)
+            self?.finishLoad(at: index, info: info, grid: grid, missing: missing, sessionID: sessionID)
         }
     }
 
-    private func finishLoad(at index: Int, info: RadarFrameInfo, grid: RadarGridPayload?, sessionID: UUID) {
+    private func finishLoad(at index: Int, info: RadarFrameInfo, grid: RadarGridPayload?, missing: Bool,
+                            sessionID: UUID) {
         guard loadSessionID == sessionID else { return }
         loadingFrameIndices.remove(index)
         loadTasks[index] = nil
 
+        var grid = grid
+        if missing, let lastMetadataLoad, Date().timeIntervalSince(lastMetadataLoad) < 60 {
+            grid = RadarGridPayload(indices: [0], width: 1, height: 1)
+        }
         if let grid {
             if frameInfos.indices.contains(index), frameInfos[index].key == info.key, frames.indices.contains(index),
                residentFrameIndices(around: currentFrameIndex).contains(index) {
@@ -409,6 +412,10 @@ final class OscarRadarState {
             }
         } else {
             failedFrameIndices.insert(index)
+            if missing, lastMetadataLoad != nil {
+                lastMetadataLoad = nil
+                Task { [weak self] in await self?.loadFrames() }
+            }
         }
 
         pumpLoads()
@@ -665,19 +672,18 @@ final class OscarRadarState {
         }
     }
 
-    private static func loadGridIndices(for frameInfo: RadarFrameInfo, region: RadarRegion) async -> RadarGridPayload? {
+    private static func loadGridIndices(for frameInfo: RadarFrameInfo, region: RadarRegion) async
+        -> (grid: RadarGridPayload?, missing: Bool) {
         let fetched: Data?
         do {
             fetched = try await APIClient.shared.radarGrid(
                 region: region.pathComponent,
                 key: frameInfo.key)
         } catch {
-            return nil
+            return (nil, false)
         }
-        guard let data = fetched else {
-            return RadarGridPayload(indices: [0], width: 1, height: 1)
-        }
-        return await RadarFrameDecodeLane.shared.decodeRawGrid(data)
+        guard let data = fetched else { return (nil, true) }
+        return (await RadarFrameDecodeLane.shared.decodeRawGrid(data), false)
     }
 
     nonisolated static func minutesBetween(_ from: String, _ to: String) -> Int? {

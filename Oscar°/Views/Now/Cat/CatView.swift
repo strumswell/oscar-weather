@@ -46,7 +46,7 @@ private struct HeadCat: View {
             }
         }
         .onChange(of: weather.isLoading) { wasLoading, isLoading in
-            if wasLoading, !isLoading { CatModel.shared.hop() }
+            if isEnabled, wasLoading, !isLoading { CatModel.shared.hop() }
         }
     }
 

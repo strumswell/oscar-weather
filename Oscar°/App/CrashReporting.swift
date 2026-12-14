@@ -33,6 +33,8 @@ enum CrashReporting {
             options.attachViewHierarchy = true
             options.enableMetricKit = true
             options.swiftAsyncStacktraces = true
+            options.enableAppHangTracking = false
+            options.enableCaptureFailedRequests = false
 
             options.beforeBreadcrumb = { crumb in
                 for case let (key, text as String) in crumb.data ?? [:] {

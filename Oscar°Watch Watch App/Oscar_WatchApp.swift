@@ -38,6 +38,10 @@ struct Oscar_Watch_Watch_AppApp: App {
             WatchRootView()
                 .environment(weather)
                 .environment(location)
+                .onReceive(NotificationCenter.default.publisher(for: .weatherRefreshNeeded)) { _ in
+                    lastRefreshStart = nil
+                    refresh()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -46,7 +50,8 @@ struct Oscar_Watch_Watch_AppApp: App {
     }
 
     private func refresh() {
-        if !ScreenshotMode.active, !weather.hasContent, let snapshot = WeatherSnapshotStore.load() {
+        if !ScreenshotMode.active, !weather.hasContent, weather.loadState != .failed,
+           let snapshot = WeatherSnapshotStore.load() {
             weather.apply(snapshot: snapshot, location: location)
         }
 

@@ -79,3 +79,56 @@ struct TimelineScrubberAxisTests {
         #expect(try axisLabels(times) == ["Fri 00:00 day", "Fri 12:00", "Sat 00:00 day", "Sun 00:00 day", "Mon 00:00 day"])
     }
 }
+
+struct RadarFrameSelectionTests {
+    private func frames(start: String, count: Int, observed: Int?) throws -> [RadarFrameInfo] {
+        let first = try Date(start, strategy: .iso8601)
+        let formatter = ISO8601DateFormatter()
+        let items = (0..<count).map { index in
+            let stamp = formatter.string(from: first.addingTimeInterval(Double(index) * 300))
+            let flag = observed.map { #","is_forecast":\#(index >= $0)"# } ?? ""
+            return #"{"key":"k\#(index)","timestamp":"\#(stamp)"\#(flag)}"#
+        }
+        let json = #"{"bounds":{"north":1,"south":0,"west":0,"east":1},"frames":["# + items.joined(separator: ",") + "]}"
+        return try JSONDecoder().decode(RadarFramesResponse.self, from: Data(json.utf8)).frames
+    }
+
+    @Test
+    func liveIsTheLastObservedFrame() throws {
+        let europe = try frames(start: "2026-12-14T13:45:00Z", count: 25, observed: 7)
+        let now = try Date("2026-12-14T14:38:00Z", strategy: .iso8601)
+        let kept = recentRadarFrames(europe, now: now)
+        #expect(kept.first?.key == "k1")
+        #expect(kept.count == 24)
+        #expect(liveFrameIndex(kept, now: now).map { kept[$0].key } == "k6")
+    }
+
+    @Test
+    func stalledIngestFallsBackToTheClock() throws {
+        let europe = try frames(start: "2026-12-14T13:45:00Z", count: 25, observed: 7)
+        let now = try Date("2026-12-14T15:30:00Z", strategy: .iso8601)
+        let kept = recentRadarFrames(europe, now: now)
+        #expect(kept.first?.key == "k16")
+        #expect(liveFrameIndex(kept, now: now).map { kept[$0].key } == "k21")
+    }
+
+    @Test
+    func withoutFlagsLiveFallsBackToTheClock() throws {
+        let old = try frames(start: "2020-01-01T12:00:00Z", count: 4, observed: nil)
+        #expect(recentRadarFrames(old).isEmpty)
+        #expect(liveFrameIndex(old) == 3)
+        #expect(liveFrameIndex([]) == nil)
+    }
+
+    @Test
+    func radarSourceIsPickedPerPlace() {
+        #expect(RadarRegion.bestSource(latitude: 52.52, longitude: 13.40) == .germany)
+        #expect(RadarRegion.bestSource(latitude: 47.27, longitude: 10.18) == .germany)
+        #expect(RadarRegion.bestSource(latitude: 48.85, longitude: 2.35) == .europe)
+        #expect(RadarRegion.bestSource(latitude: 48.21, longitude: 16.37) == .europe)
+        let berlin = [52.52, 13.40]
+        #expect(RadarRegion.isNewPlace(nil, latitude: 52.52, longitude: 13.40))
+        #expect(!RadarRegion.isNewPlace(berlin, latitude: 52.56, longitude: 13.34))
+        #expect(RadarRegion.isNewPlace(berlin, latitude: 48.85, longitude: 2.35))
+    }
+}

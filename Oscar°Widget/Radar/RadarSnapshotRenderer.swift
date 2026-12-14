@@ -55,7 +55,7 @@ enum RadarSnapshotRenderer {
             cells = await stormCells(region: region, cull: frame.bounds(scaledBy: 1.6))
         }
 
-        let tiles = await fetchOverlayTiles(plan: plan, frame: frame)
+        guard let tiles = try? await fetchOverlayTiles(plan: plan, frame: frame) else { return nil }
         let basemap = await basemapRequest
 
         var smoothed: UIImage?
@@ -250,7 +250,7 @@ enum RadarSnapshotRenderer {
         let ty: Int
     }
 
-    private static func fetchOverlayTiles(plan: RadarOverlayPlan, frame: MercatorFrame) async -> [OverlayTile] {
+    private static func fetchOverlayTiles(plan: RadarOverlayPlan, frame: MercatorFrame) async throws -> [OverlayTile] {
         guard let source = plan.tileSource else { return [] }
         let worldWidth = frame.x1 - frame.x0
         guard worldWidth > 0 else { return [] }
@@ -270,22 +270,23 @@ enum RadarSnapshotRenderer {
             }
         }
 
-        return await withTaskGroup(of: OverlayTile?.self) { group in
+        return try await withThrowingTaskGroup(of: OverlayTile?.self) { group in
             for request in requests {
                 group.addTask {
                     let wrappedX = (request.tx % Int(n) + Int(n)) % Int(n)
-                    let data: Data?
+                    let data: Data
                     switch source {
                     case .radar(let region, let key):
-                        data = try? await APIClient.shared.radarTile(
+                        data = try await APIClient.shared.radarTile(
                             region: region.pathComponent, key: key, z: zoom, x: wrappedX, y: request.ty,
                             profile: .snapshot)
                     case .ecmwfModel(let key):
-                        data = try? await APIClient.shared.modelTile(
+                        data = try await APIClient.shared.modelTile(
                             model: "ecmwf", key: key, variable: "precipitation",
                             z: zoom, x: wrappedX, y: request.ty, profile: .snapshot)
                     }
-                    guard let data, let image = UIImage(data: data) else { return nil }
+                    guard !data.isEmpty else { return nil }
+                    guard let image = UIImage(data: data) else { throw URLError(.cannotDecodeContentData) }
                     let tx = request.tx
                     let ty = request.ty
                 let origin = frame.point(forWorldX: Double(tx) / n, worldY: Double(ty) / n)
@@ -298,7 +299,7 @@ enum RadarSnapshotRenderer {
                 }
             }
             var tiles: [OverlayTile] = []
-            for await tile in group {
+            for try await tile in group {
                 if let tile { tiles.append(tile) }
             }
             return tiles

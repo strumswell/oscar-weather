@@ -4,6 +4,7 @@ import UIKit
 struct TimelineScrubber: View {
     let timestamps: [String]
     let selectedIndex: Int
+    let nowIndex: Int
     let loadedIndices: Set<Int>
     let isForecast: Bool
     var forecastStartIndex: Int? = nil
@@ -27,7 +28,6 @@ struct TimelineScrubber: View {
             let dates = cachedDates.count == timestamps.count
                 ? cachedDates
                 : timestamps.map(parseFrameDate)
-            let nowIndex = closestTimestampIndex(in: dates)
             let runs = loadedRuns()
             let nowCenter = thumbRadius + xOffset(for: nowIndex, width: trackWidth)
             let nowLabelX = min(max(nowCenter - nowLabelWidth / 2, 0), width - nowLabelWidth)

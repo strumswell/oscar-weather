@@ -171,7 +171,7 @@ extension APIClient {
         return .canadian(result)
       }
     case .undocumented:
-      return .canadian([])
+      throw URLError(.badServerResponse)
     }
   }
 

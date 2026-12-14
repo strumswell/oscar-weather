@@ -84,10 +84,30 @@ func parseFrameDate(_ timestamp: String) -> Date? {
     PrecipSeriesDate.parse(timestamp)
 }
 
-func closestTimestampIndex(in dates: [Date?]) -> Int {
-    let now = Date()
+func closestTimestampIndex(in dates: [Date?], now: Date = Date()) -> Int {
     let diffs = dates.map { $0.map { abs(now.timeIntervalSince($0)) } ?? .infinity }
     return diffs.indices.min { diffs[$0] < diffs[$1] } ?? 0
+}
+
+private func lastObservedFrame(_ infos: [RadarFrameInfo], now: Date) -> (index: Int, date: Date)? {
+    guard let index = infos.lastIndex(where: { $0.is_forecast == false }),
+          let date = parseFrameDate(infos[index].timestamp),
+          now.timeIntervalSince(date) <= 60 * 60 else { return nil }
+    return (index, date)
+}
+
+func recentRadarFrames(_ infos: [RadarFrameInfo], now: Date = Date()) -> [RadarFrameInfo] {
+    let cutoff = (lastObservedFrame(infos, now: now)?.date ?? now).addingTimeInterval(-25 * 60)
+    return infos.filter { info in
+        guard let date = parseFrameDate(info.timestamp) else { return true }
+        return date >= cutoff
+    }
+}
+
+func liveFrameIndex(_ infos: [RadarFrameInfo], now: Date = Date()) -> Int? {
+    guard !infos.isEmpty else { return nil }
+    return lastObservedFrame(infos, now: now)?.index
+        ?? closestTimestampIndex(in: infos.map { parseFrameDate($0.timestamp) }, now: now)
 }
 
 func prioritizedFrameIndices(count: Int, around center: Int) -> [Int] {

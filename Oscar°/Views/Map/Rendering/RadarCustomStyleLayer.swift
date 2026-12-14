@@ -198,6 +198,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     nonisolated(unsafe) private var depthStencilState: MTLDepthStencilState?
 
     private var textures: [String: MTLTexture] = [:]
+    private var textureVersions: [String: String] = [:]
     private var textureLRU: [String] = []
     private var textureBytes = 0
     @MainActor private static let sharedTextureBudget = adaptiveCacheBudget(
@@ -566,21 +567,26 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
 
     @MainActor
     func texture(for frame: OscarRadarFrame) -> MTLTexture? {
-        texture(key: frame.key, payload: frame.gridPayload)
+        texture(key: frame.key, version: frame.id.uuidString, payload: frame.gridPayload)
     }
 
     @MainActor
-    func texture(key: String, payload: RadarGridPayload) -> MTLTexture? {
-        if let cached = textures[key] {
+    func texture(key: String, version: String = "", payload: RadarGridPayload) -> MTLTexture? {
+        if let cached = textures[key], textureVersions[key] == version {
             if let index = textureLRU.firstIndex(of: key) {
                 textureLRU.remove(at: index)
                 textureLRU.append(key)
             }
             return cached
         }
+        if let stale = textures.removeValue(forKey: key) {
+            textureLRU.removeAll { $0 == key }
+            textureBytes -= stale.width * stale.height
+        }
         let device = stateLock.withLock { self.device }
         guard let device, let texture = Self.r8Texture(payload, device: device) else { return nil }
         textures[key] = texture
+        textureVersions[key] = version
         textureLRU.append(key)
         textureBytes += payload.width * payload.height
         Self.enforceSharedTextureBudget()
@@ -599,6 +605,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     @MainActor
     private func evictOldestTexture() {
         let evicted = textureLRU.removeFirst()
+        textureVersions[evicted] = nil
         if let old = textures.removeValue(forKey: evicted) {
             textureBytes -= old.width * old.height
         }
@@ -655,6 +662,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
     @MainActor
     func purgeTextures() {
         textures.removeAll()
+        textureVersions.removeAll()
         textureLRU.removeAll()
         textureBytes = 0
         flowTextures.removeAll()
@@ -692,6 +700,7 @@ final class RadarCustomStyleLayer: MLNCustomStyleLayer, @unchecked Sendable {
             keptBytes += texture.width * texture.height
         }
         textures = kept
+        textureVersions = textureVersions.filter { kept[$0.key] != nil }
         textureLRU = keptLRU
         textureBytes = keptBytes
         flowTextures.removeAll()

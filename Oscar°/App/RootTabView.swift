@@ -72,7 +72,10 @@ struct RootTabView: View {
             refreshWeatherData()
         }
         .onChange(of: weather.lastUpdated) { _, updated in
-            if updated != nil { recordUsageConditions() }
+            if updated != nil, LocationService.shared.knownCoordinates() != nil { recordUsageConditions() }
+        }
+        .onChange(of: LocationService.shared.gpsAuthorized) { _, authorized in
+            if !authorized { CityService.shared.selectSavedPlaceIfNoGPS() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .forecastModelFallback)) { _ in
             withAnimation(.spring(duration: 0.4)) {
@@ -100,7 +103,7 @@ struct RootTabView: View {
               let target = WidgetCity(id: id) else { return }
         let cityService = CityService.shared
         if target.isCurrentLocation {
-            if cityService.getSelectedCity() != nil {
+            if LocationService.shared.gpsAuthorized, cityService.getSelectedCity() != nil {
                 cityService.disableAllCities()
             }
             return

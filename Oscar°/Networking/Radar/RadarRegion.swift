@@ -34,7 +34,7 @@ enum RadarRegion: String, CaseIterable, Equatable, Sendable {
 
     private var coverage: (north: Double, south: Double, west: Double, east: Double) {
         switch self {
-        case .germany:  return (north: 55.86, south: 45.68, west: 1.46, east: 18.73)
+        case .germany:  return (north: 55.1, south: 47.2, west: 5.8, east: 15.1)
         case .europe:   return (north: 71.0, south: 34.5, west: -25.0, east: 45.0)
         case .usa:      return (north: 54.99, south: 20.01, west: -129.99, east: -60.01)
         case .taiwan:   return (north: 26.5, south: 20.5, west: 118.0, east: 124.0)
@@ -53,5 +53,10 @@ enum RadarRegion: String, CaseIterable, Equatable, Sendable {
         [RadarRegion.germany, .europe, .usa, .taiwan, .brasil, .canarias].first {
             $0.covers(latitude: latitude, longitude: longitude)
         }
+    }
+
+    static func isNewPlace(_ last: [Double]?, latitude: Double, longitude: Double) -> Bool {
+        guard let last, last.count == 2 else { return true }
+        return abs(last[0] - latitude) > 0.1 || abs(last[1] - longitude) > 0.1
     }
 }

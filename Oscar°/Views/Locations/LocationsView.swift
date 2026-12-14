@@ -7,7 +7,8 @@ struct LocationsView: View {
     @Environment(NowPresentationCoordinator.self) private var presentation
     @State private var searchText = ""
     @State private var searchResult: Components.Schemas.SearchResponse = .init()
-    @State private var searchError: String?
+    @State private var searchFailed = false
+    @State private var searchRetries = 0
     @State private var isSearchInFlight = false
     @State private var isMapPresented = false
     @State private var isSearchPresented = false
@@ -110,8 +111,8 @@ struct LocationsView: View {
         .task(id: conditionsKey) {
             await conditionsStore.refresh(coordinates: conditionCoordinates)
         }
-        .task(id: searchText) {
-            searchError = nil
+        .task(id: "\(searchRetries)|\(searchText)") {
+            searchFailed = false
             guard !searchText.isEmpty else {
                 searchResult = .init()
                 isSearchInFlight = false
@@ -124,7 +125,7 @@ struct LocationsView: View {
             } catch {
                 guard !Task.isCancelled else { return }
                 searchResult = .init()
-                searchError = error.localizedDescription
+                searchFailed = true
             }
             isSearchInFlight = false
         }
@@ -231,12 +232,14 @@ struct LocationsView: View {
     @ViewBuilder
     private var searchStatusOverlay: some View {
         if isSearching {
-            if let searchError {
-                ContentUnavailableView(
-                    "Suche fehlgeschlagen",
-                    systemImage: "wifi.exclamationmark",
-                    description: Text(searchError)
-                )
+            if searchFailed {
+                ContentUnavailableView {
+                    Label("Suche fehlgeschlagen", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text("Prüfe deine Verbindung und versuche es erneut.")
+                } actions: {
+                    Button("Erneut versuchen") { searchRetries += 1 }
+                }
             } else if searchResult.results?.isEmpty ?? true {
                 if isSearchInFlight {
                     ProgressView()

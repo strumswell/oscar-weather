@@ -2098,6 +2098,8 @@ components:
           type: string
         timestamp:
           type: string
+        is_forecast:
+          type: boolean
     RadarFramesResponse:
       type: object
       required: [frames, bounds]
@@ -2148,6 +2150,8 @@ components:
         key:
           type: string
         validTime:
+          type: string
+        modelRun:
           type: string
     ModelFramesResponse:
       type: object

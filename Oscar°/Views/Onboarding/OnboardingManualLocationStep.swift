@@ -8,7 +8,7 @@ struct OnboardingManualLocationStep: View {
 
     @State private var searchText = ""
     @State private var results: [Components.Schemas.Location] = []
-    @State private var searchError: String?
+    @State private var searchFailed = false
     @State private var appeared = false
     @FocusState private var searchFocused: Bool
 
@@ -99,11 +99,11 @@ struct OnboardingManualLocationStep: View {
     }
 
     @ViewBuilder private var resultsList: some View {
-        if let searchError {
+        if searchFailed {
             ContentUnavailableView {
                 Label("Suche fehlgeschlagen", systemImage: "wifi.exclamationmark")
             } description: {
-                Text(searchError)
+                Text("Prüfe deine Verbindung und versuche es erneut.")
             } actions: {
                 Button("Erneut versuchen") {
                     Task { await search() }
@@ -145,7 +145,7 @@ struct OnboardingManualLocationStep: View {
         let query = searchText.trimmingCharacters(in: .whitespaces)
         guard query.count >= 2 else {
             results = []
-            searchError = nil
+            searchFailed = false
             return
         }
 
@@ -155,14 +155,14 @@ struct OnboardingManualLocationStep: View {
         do {
             let response = try await client.getGeocodeSearchResult(name: query)
             guard !Task.isCancelled else { return }
-            searchError = nil
+            searchFailed = false
             results = response.results ?? []
         } catch is CancellationError {
             return
         } catch {
             guard !Task.isCancelled else { return }
             results = []
-            searchError = error.localizedDescription
+            searchFailed = true
         }
     }
 

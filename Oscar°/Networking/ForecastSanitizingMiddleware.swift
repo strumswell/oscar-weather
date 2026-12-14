@@ -11,6 +11,12 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
     "soil_moisture_9_27cm", "soil_moisture_27_81cm",
   ]
   private static let nullableDaily: Set<String> = ["precipitation_probability_max"]
+  private static let coreHourly: Set<String> = [
+    "temperature_2m", "weathercode", "precipitation", "snowfall", "is_day",
+  ]
+  private static let coreDaily: Set<String> = [
+    "temperature_2m_max", "temperature_2m_min", "weathercode", "precipitation_sum",
+  ]
   private static let requiredCurrent: Set<String> = [
     "cloudcover", "time", "temperature", "windspeed", "wind_direction_10m", "weathercode",
   ]
@@ -37,10 +43,12 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
 
     let models = queryParameters(from: request)["models"]
     if let models, models != "best_match" {
-      sanitizeSeries(&root, key: "hourly", nullableFields: Self.nullableHourly)
-      sanitizeSeries(&root, key: "daily", nullableFields: Self.nullableDaily)
+      sanitizeSeries(&root, key: "hourly", coreFields: Self.coreHourly, nullableFields: Self.nullableHourly)
+      sanitizeSeries(&root, key: "daily", coreFields: Self.coreDaily, nullableFields: Self.nullableDaily)
     }
-    sanitizeCurrent(&root)
+    guard sanitizeCurrent(&root) else {
+      return (HTTPResponse(status: .badGateway), nil)
+    }
     sanitizeUnits(&root, request: request)
 
     guard let cleaned = try? JSONSerialization.data(withJSONObject: root) else {
@@ -49,7 +57,9 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
     return (response, HTTPBody(cleaned))
   }
 
-  private func sanitizeSeries(_ root: inout [String: Any], key: String, nullableFields: Set<String>) {
+  private func sanitizeSeries(
+    _ root: inout [String: Any], key: String, coreFields: Set<String>, nullableFields: Set<String>
+  ) {
     guard var block = root[key] as? [String: Any],
       let time = block["time"] as? [Any]
     else { return }
@@ -62,12 +72,14 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
         validLength = min(validLength, array.count)
         continue
       }
-      if array.isEmpty || (array.first as? NSNull) != nil {
-        block.removeValue(forKey: field)
-        continue
-      }
       let firstNull = array.firstIndex { $0 is NSNull } ?? array.count
-      validLength = min(validLength, firstNull)
+      if firstNull == 0 {
+        block.removeValue(forKey: field)
+      } else if coreFields.contains(field) {
+        validLength = min(validLength, firstNull)
+      } else {
+        block[field] = Array(array.prefix(firstNull))
+      }
     }
 
     validLength = max(0, validLength)
@@ -90,8 +102,8 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
     "is_day": "is_day",
   ]
 
-  private func sanitizeCurrent(_ root: inout [String: Any]) {
-    guard var current = root["current"] as? [String: Any] else { return }
+  private func sanitizeCurrent(_ root: inout [String: Any]) -> Bool {
+    guard var current = root["current"] as? [String: Any] else { return true }
 
     let hourly = root["hourly"] as? [String: Any]
     let hourlyTime = hourly?["time"] as? [Any]
@@ -106,6 +118,8 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
     for field in fieldsToFill {
       if let value = hourlyValue(for: field, at: index, hourly: hourly) {
         current[field] = value
+      } else if field == "temperature" {
+        return false
       } else if Self.requiredCurrent.contains(field) {
         current[field] = 0
       } else {
@@ -113,6 +127,7 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
       }
     }
     root["current"] = current
+    return true
   }
 
   private func sanitizeUnits(_ root: inout [String: Any], request: HTTPRequest) {

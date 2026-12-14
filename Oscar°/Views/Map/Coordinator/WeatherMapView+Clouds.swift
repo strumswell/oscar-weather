@@ -64,13 +64,14 @@ extension WeatherMapView.Coordinator {
         }
         guard let current = state.currentFrameKeyed else { return }
         let next = state.nextFrameKeyed
-        let pairKey = "\(current.key)|\(next?.key ?? "-")"
+        let version = String(state.loadGeneration)
+        let pairKey = "\(version)|\(current.key)|\(next?.key ?? "-")"
         guard lastCloudsPairKey != pairKey else { return }
-        guard let textureA = layer.texture(key: current.key, payload: current.payload) else {
+        guard let textureA = layer.texture(key: current.key, version: version, payload: current.payload) else {
             scheduleSyncRetry()
             return
         }
-        let textureB = next.flatMap { layer.texture(key: $0.key, payload: $0.payload) }
+        let textureB = next.flatMap { layer.texture(key: $0.key, version: version, payload: $0.payload) }
         var flowFieldIndex: Int?
         var flowScale: Float = 0
         if let motion = state.motion, let next,

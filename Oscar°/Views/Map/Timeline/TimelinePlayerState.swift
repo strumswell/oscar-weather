@@ -4,6 +4,7 @@ import Observation
 @MainActor
 protocol TimelinePlayerState: AnyObject, Observable {
     var frameTimestamps: [String] { get }
+    var nowFrameIndex: Int? { get }
     var currentFrameIndex: Int { get set }
     var isPlaying: Bool { get }
     var isLoading: Bool { get }
@@ -67,6 +68,8 @@ final class CombinedTimelineState: TimelinePlayerState {
         isShowingModel ? model.currentFrameTimestamp : radar.currentFrameTimestamp
     }
 
+    var nowFrameIndex: Int? { radar.nowFrameIndex }
+
     var isCurrentFrameLive: Bool { !isShowingModel && radar.isCurrentFrameLive }
 
     var isPlaying: Bool { radar.isPlaying || model.isPlaying }
@@ -114,11 +117,6 @@ final class CombinedTimelineState: TimelinePlayerState {
         radar.cancelInternalTimer()
         model.cancelInternalTimer()
     }
-}
-
-func closestIndexToNow(_ timestamps: [String]) -> Int? {
-    guard !timestamps.isEmpty else { return nil }
-    return closestTimestampIndex(in: timestamps.map(parseFrameDate))
 }
 
 enum TimelineFormatters {

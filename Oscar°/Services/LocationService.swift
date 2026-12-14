@@ -22,6 +22,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         name: String,
         countryCode: String?
     )?
+    @ObservationIgnored private var countryCodes: [String: String] = [:]
 
     private override init() {
         super.init()
@@ -189,6 +190,18 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         }
 
         return ("", nil)
+    }
+
+    func countryCode(at coordinate: CLLocationCoordinate2D) async -> String? {
+        let key = String(format: "%.2f,%.2f", coordinate.latitude, coordinate.longitude)
+        if let code = countryCodes[key] { return code }
+        let latitude = coordinate.latitude
+        let longitude = coordinate.longitude
+        let code = try? await withTimeout(seconds: 6) {
+            try await mapKitReverseGeocode(CLLocation(latitude: latitude, longitude: longitude)).countryCode
+        }
+        if let code { countryCodes[key] = code }
+        return code
     }
     
     private func applyManagerAuthorizationStatus() {

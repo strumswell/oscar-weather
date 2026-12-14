@@ -12,9 +12,11 @@ final class CloudLayerState {
 
     private(set) var frameKeys: [String] = []
     private(set) var frameTimestamps: [String] = []
+    private(set) var nowFrameIndex: Int?
     private(set) var bounds: OscarRadarBounds?
     private(set) var motion: RadarMotionData?
     private(set) var loadRevision = 0
+    private(set) var loadGeneration = 0
     private(set) var isActive = false
 
     var currentFrameIndex: Int = 0 {
@@ -33,7 +35,6 @@ final class CloudLayerState {
     @ObservationIgnored private let playback = PlaybackTicker()
     @ObservationIgnored private var suppressSelectionSideEffects = false
 
-    @ObservationIgnored private var frameDates: [Date?] = []
     @ObservationIgnored private var indexByKey: [String: Int] = [:]
     @ObservationIgnored private var payloads: [String: RadarGridPayload] = [:]
     @ObservationIgnored private var loadingKeys: Set<String> = []
@@ -177,8 +178,7 @@ final class CloudLayerState {
     }
 
     var isCurrentFrameLive: Bool {
-        guard !frameKeys.isEmpty else { return false }
-        return currentFrameIndex == closestTimestampIndex(in: frameDates)
+        currentFrameIndex == nowFrameIndex
     }
 
     private func handleSelectionChanged() {
@@ -248,21 +248,21 @@ final class CloudLayerState {
         error = nil
 
         let keys = decoded.frames.map(\.key)
-        let timestamps = decoded.frames.map(\.timestamp)
         suppressSelectionSideEffects = true
         frameKeys = keys
-        frameTimestamps = timestamps
-        frameDates = timestamps.map(parseFrameDate)
+        frameTimestamps = decoded.frames.map(\.timestamp)
+        nowFrameIndex = liveFrameIndex(decoded.frames)
         indexByKey = Dictionary(uniqueKeysWithValues: keys.enumerated().map { ($1, $0) })
         bounds = (decoded.image_bounds ?? decoded.bounds).asDomain
         lastMetadataLoad = Date()
-        payloads = payloads.filter { indexByKey[$0.key] != nil }
-        loadedFrameIndices = Set(payloads.keys.compactMap { indexByKey[$0] })
+        loadGeneration += 1
+        payloads.removeAll()
+        loadedFrameIndices = []
         loadingFrameIndices = Set(loadingKeys.compactMap { indexByKey[$0] })
-        currentFrameIndex = closestTimestampIndex(in: frameDates)
-        renderFrameIndex = loadedFrameIndices.contains(currentFrameIndex) ? currentFrameIndex : nil
+        currentFrameIndex = nowFrameIndex ?? 0
+        renderFrameIndex = nil
         suppressSelectionSideEffects = false
-        isLoading = payloads.isEmpty
+        isLoading = true
         loadRevision += 1
         handleSelectionChanged()
 

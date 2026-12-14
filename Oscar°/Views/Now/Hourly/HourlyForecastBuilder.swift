@@ -26,16 +26,17 @@ enum HourlyForecastBuilder {
     let timeZone = forecast.locationTimeZone
     let sunEvents = SunEventIndex(daily: forecast.daily, timeZone: timeZone)
 
+    let anchor = max(forecast.current?.time ?? 0, Date.now.timeIntervalSince1970)
     if let current = forecast.current,
-       let firstFutureIndex = hourly.time.firstIndex(where: { $0 > current.time }),
+       let firstFutureIndex = hourly.time.firstIndex(where: { $0 > anchor }),
        firstFutureIndex < availableCount {
-      var items: [HourlyTimelineItem] = [
-        .forecast(nowItem(current: current, precipSeries: precipSeries, units: units))
-      ]
+      var items: [HourlyTimelineItem] = forecast.isFresh
+        ? [.forecast(nowItem(current: current, precipSeries: precipSeries, units: units))]
+        : []
 
       if !isLoading, firstFutureIndex > 0,
          let sunEvent = sunEvents.item(forHourAt: hourly.time[firstFutureIndex - 1]),
-         sunEvent.timestamp > current.time {
+         sunEvent.timestamp > anchor {
         items.append(.sunEvent(sunEvent))
       }
 

@@ -15834,6 +15834,28 @@
         }
       }
     },
+    "Prüfe deine Verbindung und versuche es erneut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantınızı kontrol edip yeniden deneyin."
+          }
+        }
+      }
+    },
     "Qourses sticker" : {
       "localizations" : {
         "de" : {
