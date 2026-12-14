@@ -97,7 +97,8 @@ extension WeatherMapView.Coordinator {
                 scheduleSyncRetry()
             }
         }
-        guard lastFrameID != frame.id || lastRenderIndex != renderedIndex else { return }
+        let frameID = frame.id.uuidString
+        guard lastFrameID != frameID || lastRenderIndex != renderedIndex else { return }
         blocked(nil)
 
         guard let textureA = layer.texture(for: frame) else {
@@ -115,7 +116,7 @@ extension WeatherMapView.Coordinator {
         }
         layer.display(frameA: textureA, frameB: textureB,
                       flowFieldIndex: flowFieldIndex, flowScale: flowScale)
-        lastFrameID = frame.id
+        lastFrameID = frameID
         lastRenderIndex = renderedIndex
     }
 

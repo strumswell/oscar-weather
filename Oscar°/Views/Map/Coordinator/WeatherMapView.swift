@@ -136,7 +136,7 @@ struct WeatherMapView: UIViewRepresentable {
         weak var mapView: MLNMapView?
 
         var radarLayer: RadarCustomStyleLayer?
-        var lastFrameID: UUID?
+        var lastFrameID: String?
         var lastSnowKey: String?
         var lastRenderIndex = -1
         var lastBounds: OscarRadarBounds?
