@@ -12,6 +12,14 @@ struct ClassicPlace: Identifiable, Hashable {
 
     static func == (lhs: ClassicPlace, rhs: ClassicPlace) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    @MainActor
+    func displayTitle(locationName: String) -> String {
+        guard isCurrentLocation, CityService.shared.getSelectedCity() == nil, !locationName.isEmpty else {
+            return title
+        }
+        return locationName
+    }
 }
 
 struct ClassicForecast {
@@ -33,7 +41,7 @@ final class ClassicForecastStore {
 
     private init() {}
 
-    func refresh(onlyMissing: Bool = false) async {
+    func refresh(onlyMissing: Bool = false, limit: Int = .max) async {
         var next: [ClassicPlace] = []
         if let gps = LocationService.shared.getGPSCoordinates() {
             next.append(ClassicPlace(
@@ -54,7 +62,7 @@ final class ClassicForecastStore {
         places = next
 
         let payloads = await withTaskGroup(of: (ClassicPlace.ID, Payload?, PrecipSeriesResponse?).self) { group in
-            for place in next where !onlyMissing || forecasts[place.id] == nil {
+            for place in next.prefix(limit) where !onlyMissing || forecasts[place.id] == nil {
                 group.addTask {
                     async let radar = try? APIClient.shared.getRadarSeries(coordinates: place.coordinate)
                     let payload = try? await APIClient.shared.getForecast(coordinates: place.coordinate)

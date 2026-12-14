@@ -40,6 +40,7 @@
 		11AB7657FC61D815E6DC1A03 /* EnsembleChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DED51F437DCE5750361298F /* EnsembleChart.swift */; };
 		11B6C5260E2737326C0A8A0C /* APIClient+RadarData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BABEFB2915EBC96E915BBB /* APIClient+RadarData.swift */; };
 		13AE922C349896A9D3FAF781 /* ClimateWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E268911F224C9794EAA477D /* ClimateWidget.swift */; };
+		14882E205BCEF1D6FE3837F8 /* ClassicSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E168C034564D0733D563D864 /* ClassicSettingsView.swift */; };
 		15BFF10EF3C312CCE00B7417 /* StationShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4F5901633D10371C2DDD37 /* StationShared.swift */; };
 		16BB70A71683597BF5FD8DF2 /* ClubCodesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233FEB9464644C51A5C6FC78 /* ClubCodesTests.swift */; };
 		17211F286BA17BF9DA55CD55 /* SupportProductTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664D08A7D00BDF6E4F8EB5C3 /* SupportProductTiles.swift */; };
@@ -582,6 +583,7 @@
 		BE72E2D7BE8795325FA4581B /* CatNeedsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48F5DE96E3A57F238BEA8542 /* CatNeedsTests.swift */; };
 		BE846FBFC121EA49950E86C0 /* FogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23B0144BDAC3A00DC84DD62 /* FogView.swift */; };
 		BEA10357D1324A079C4C8479 /* OpenSourceLicenses.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE5D371766DFC88C1111F273 /* OpenSourceLicenses.swift */; };
+		BF3DDF795D0A40E133CE3953 /* ClassicSettingsChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F46298E4D85071D7A07FF9F /* ClassicSettingsChrome.swift */; };
 		BF5B683C21E898BBBDC67BFD /* TimeFormatPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112C51735660563451F20167 /* TimeFormatPreference.swift */; };
 		C024451E48B1FEC72952DB75 /* AtmosphereSceneRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE8A3F552884DBA49329C66 /* AtmosphereSceneRules.swift */; };
 		C02A4F9B75F08330B963F3B1 /* CatSprites.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFB13E2E856812514D2AF4C4 /* CatSprites.swift */; };
@@ -983,6 +985,7 @@
 		5D114760B8E04C6F19057AA7 /* RainNowcastSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RainNowcastSummary.swift; sourceTree = "<group>"; };
 		5E223EB60364B75A5D4FB0A2 /* RadarInfoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RadarInfoView.swift; sourceTree = "<group>"; };
 		5E52FF0F2C14CE6D2B24FC8D /* SupportIntro.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SupportIntro.swift; sourceTree = "<group>"; };
+		5F46298E4D85071D7A07FF9F /* ClassicSettingsChrome.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClassicSettingsChrome.swift; sourceTree = "<group>"; };
 		5F4706AE2BE0FA73E1C548BD /* WindParticleSimulation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WindParticleSimulation.swift; sourceTree = "<group>"; };
 		5F48C77A80B6979CB14D1CCD /* CloudDeck.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudDeck.swift; sourceTree = "<group>"; };
 		5FB60FE9C813822CAA31F571 /* UVIndexCategoryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UVIndexCategoryTests.swift; sourceTree = "<group>"; };
@@ -1226,6 +1229,7 @@
 		DFD2E7F1BDD4CC4872488430 /* AtmosphereWeatherMapper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AtmosphereWeatherMapper.swift; sourceTree = "<group>"; };
 		DFDA11042FEE000000000001 /* DailyForecastWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyForecastWidget.swift; sourceTree = "<group>"; };
 		DFDA11052FEE000000000001 /* WidgetCityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCityIntent.swift; sourceTree = "<group>"; };
+		E168C034564D0733D563D864 /* ClassicSettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClassicSettingsView.swift; sourceTree = "<group>"; };
 		E17815524AAB84D6FD466426 /* PrecipFlag.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrecipFlag.swift; sourceTree = "<group>"; };
 		E1B02D185DE309AE3B759EA5 /* RadarCustomStyleLayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RadarCustomStyleLayer.swift; sourceTree = "<group>"; };
 		E1FCE03F96AE59391247B1BE /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
@@ -2106,6 +2110,7 @@
 				07B4EDAC2B93038FB976C3EA /* HeartSparkle.swift */,
 				CACB383110190B936EC394F4 /* CatSettingsView.swift */,
 				BE5D371766DFC88C1111F273 /* OpenSourceLicenses.swift */,
+				E168C034564D0733D563D864 /* ClassicSettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -2324,6 +2329,7 @@
 				15C5A90513BCBB1295CBA59C /* ClassicSearchView.swift */,
 				2D3854B6D98B89B8D600C9D2 /* ClassicHeroArt.swift */,
 				F2C86B1F7E357F44F5064FDB /* ClassicMapChrome.swift */,
+				5F46298E4D85071D7A07FF9F /* ClassicSettingsChrome.swift */,
 			);
 			path = Classic;
 			sourceTree = "<group>";
@@ -3188,6 +3194,8 @@
 				CA40C7663E0FB1237D3CEF8F /* WidgetForecast.swift in Sources */,
 				346B0F993698F425C7930732 /* PrecipFlag.swift in Sources */,
 				726D6C0335ACC624BAB28110 /* InfoSheet.swift in Sources */,
+				14882E205BCEF1D6FE3837F8 /* ClassicSettingsView.swift in Sources */,
+				BF3DDF795D0A40E133CE3953 /* ClassicSettingsChrome.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

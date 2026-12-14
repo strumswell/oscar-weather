@@ -77,7 +77,7 @@ struct ClassicWeatherView: View {
                     TabView(selection: $page) {
                         ForEach(store.places) { place in
                             ClassicWeatherCard(
-                                title: title(for: place),
+                                title: place.displayTitle(locationName: location.name),
                                 forecast: store.forecasts[place.id],
                                 updatedAt: store.updatedAt,
                                 scale: scale,
@@ -97,13 +97,6 @@ struct ClassicWeatherView: View {
             }
             .padding(.bottom, 6)
         }
-    }
-
-    private func title(for place: ClassicPlace) -> String {
-        guard place.isCurrentLocation, CityService.shared.getSelectedCity() == nil, !location.name.isEmpty else {
-            return place.title
-        }
-        return location.name
     }
 
     private var dots: some View {

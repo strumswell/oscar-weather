@@ -1,6 +1,116 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "AUS" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUS"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OFF"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KAPALI"
+          }
+        }
+      }
+    },
+    "Dein Wetter im Look von früher." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Wetter im Look von früher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weather, the way it used to look."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava durumunuz, eskiden olduğu gibi."
+          }
+        }
+      }
+    },
+    "Die Einstellungen findest du dann über ⓘ auf der Rückseite." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen findest du dann über ⓘ auf der Rückseite."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then tap ⓘ to find the settings on the back."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlara daha sonra ⓘ ile arka yüzden ulaşırsınız."
+          }
+        }
+      }
+    },
+    "EIN" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EIN"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ON"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AÇIK"
+          }
+        }
+      }
+    },
+    "Klassisch gibt es für Unterstützer:innen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassisch gibt es für Unterstützer:innen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic is available to supporters."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasik görünüm destekçilere özeldir."
+          }
+        }
+      }
+    },
     "%@ ab %@" : {
       "localizations" : {
         "de" : {

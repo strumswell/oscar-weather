@@ -144,24 +144,23 @@ struct SettingsView: View {
           }
           .accessibilityIdentifier("settings.cat")
 
-          if supporter.isSupporter || settingsService.classicTheme {
-            Toggle(isOn: $settingsService.classicTheme) {
+          NavigationLink {
+            ClassicSettingsView()
+          } label: {
+            LabeledContent {
+              if !settingsService.classicTheme {
+                if supporter.isSupporter {
+                  Text("Aus")
+                } else {
+                  Image(systemName: "lock.fill")
+                    .accessibilityLabel(Text("Für Unterstützer:innen"))
+                }
+              }
+            } label: {
               classicThemeLabel
             }
-            .accessibilityIdentifier("settings.classic")
-          } else {
-            NavigationLink {
-              SupportView()
-            } label: {
-              LabeledContent {
-                Image(systemName: "lock.fill")
-              } label: {
-                classicThemeLabel
-              }
-            }
-            .accessibilityValue(Text("Für Unterstützer:innen"))
-            .accessibilityIdentifier("settings.classic")
           }
+          .accessibilityIdentifier("settings.classic")
         }
 
         Section {
@@ -239,8 +238,21 @@ struct SettingsView: View {
   }
 
   private var classicThemeLabel: some View {
-    Label("Klassisch", systemImage: "clock.arrow.circlepath")
-      .labelStyle(.settingsIcon(.gray))
+    Label {
+      HStack(spacing: 6) {
+        Text("Klassisch")
+        Text(verbatim: "BETA")
+          .font(.caption2.weight(.semibold))
+          .tracking(0.5)
+          .foregroundStyle(.primary.opacity(0.8))
+          .padding(.horizontal, 6)
+          .padding(.vertical, 2)
+          .overlay { Capsule().strokeBorder(Color(.systemGray2), lineWidth: 1) }
+      }
+    } icon: {
+      Image(systemName: "clock.arrow.circlepath")
+    }
+    .labelStyle(.settingsIcon(.gray))
   }
 
   private var aboutFooter: some View {
