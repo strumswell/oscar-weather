@@ -32,9 +32,12 @@ struct ClassicSettingsView: View {
             }
             .scrollIndicators(.hidden)
         }
+        .ignoresSafeArea(.container, edges: .top)
         .background { ClassicPinstripes() }
         .navigationTitle("Klassisch")
-        .toolbarVisibility(.hidden, for: .navigationBar)
+        .toolbar(removing: .title)
+        .navigationBarBackButtonHidden()
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $showsSupport) { SupportView() }
         .task { await ClassicForecastStore.shared.refresh(onlyMissing: true, limit: 1) }
     }

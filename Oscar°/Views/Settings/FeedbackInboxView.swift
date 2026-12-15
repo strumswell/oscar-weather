@@ -280,7 +280,9 @@ struct FeedbackInboxView: View {
             .frame(maxWidth: .infinity)
         }
         ForEach(items.filter { $0.status == shown }, id: \.id) { item in
-          NavigationLink(value: item) {
+          NavigationLink {
+            FeedbackInboxDetail(inbox: inbox, item: item)
+          } label: {
             FeedbackInboxRow(inbox: inbox, item: item)
           }
           .swipeActions(edge: .trailing) {
@@ -313,9 +315,6 @@ struct FeedbackInboxView: View {
             .accessibilityLabel(Text(verbatim: "Mehr"))
         }
       }
-    }
-    .navigationDestination(for: FeedbackInbox.Item.self) { item in
-      FeedbackInboxDetail(inbox: inbox, item: item)
     }
     .refreshable { await inbox.load() }
     .task {
