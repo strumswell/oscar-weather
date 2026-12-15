@@ -77,7 +77,7 @@ final class APIClient: Sendable {
   }
 
 
-  private static func serverURL(_ make: () throws -> URL) -> URL {
+  static func serverURL(_ make: () throws -> URL) -> URL {
     do {
       return try make()
     } catch {

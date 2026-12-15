@@ -1600,6 +1600,166 @@ paths:
       responses:
         "204":
           description: Deleted
+  /feedback:
+    servers:
+      - url: https://server.oscars.love
+    post:
+      operationId: submitFeedback
+      tags:
+        - Oscar Server
+      summary: Send in-app feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackRequest"
+      responses:
+        "201":
+          description: Feedback stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+        "429":
+          description: Too many messages from this client. Send again after `Retry-After` seconds.
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending again
+              schema:
+                type: integer
+  /feedback/{id}/status:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: getFeedbackStatus
+      tags:
+        - Oscar Server
+      summary: Status of feedback sent from this device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The current status and nothing else
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackStatus"
+        "404":
+          description: Unknown or deleted feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackNotFound"
+  /admin/feedback:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: listFeedbackAdmin
+      tags:
+        - Oscar Server
+      summary: All feedback, newest first (owner only, `Authorization Bearer` token)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/FeedbackStatusValue"
+        - name: ref
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Feedback rows without image bytes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeedbackAdminItem"
+        "401":
+          description: Missing or wrong admin token
+  /admin/feedback/{id}/image:
+    servers:
+      - url: https://server.oscars.love
+    get:
+      operationId: getFeedbackImageAdmin
+      tags:
+        - Oscar Server
+      summary: The attached JPEG (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: JPEG image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Missing or wrong admin token
+        "404":
+          description: Unknown feedback or no image
+  /admin/feedback/{id}:
+    servers:
+      - url: https://server.oscars.love
+    patch:
+      operationId: updateFeedbackStatusAdmin
+      tags:
+        - Oscar Server
+      summary: Set the status (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackStatus"
+      responses:
+        "204":
+          description: Updated
+        "401":
+          description: Missing or wrong admin token
+        "404":
+          description: Unknown feedback
+    delete:
+      operationId: deleteFeedbackAdmin
+      tags:
+        - Oscar Server
+      summary: Delete feedback (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Missing or wrong admin token
+        "404":
+          description: Unknown feedback
 components:
   schemas:
     WeatherAlert:
@@ -2489,3 +2649,88 @@ components:
           type: string
         apiKey:
           type: string
+    FeedbackRequest:
+      type: object
+      required: [title, message, appVersion, osVersion, deviceModel, language]
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        email:
+          type: string
+        image:
+          type: string
+          format: byte
+          description: JPEG, at most 5 MiB before base64
+        appVersion:
+          type: string
+        osVersion:
+          type: string
+        deviceModel:
+          type: string
+        language:
+          type: string
+    FeedbackResponse:
+      type: object
+      required: [id, ref]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ref:
+          type: string
+          description: The number people see, e.g. K7QM-4XZ2
+    FeedbackStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/FeedbackStatusValue"
+    FeedbackStatusValue:
+      type: string
+      enum:
+        - new
+        - doing
+        - done
+    FeedbackAdminItem:
+      type: object
+      required: [id, ref, title, message, app_version, os_version, device_model, language, status, created_at, has_image]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ref:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        email:
+          type: string
+        app_version:
+          type: string
+        os_version:
+          type: string
+        device_model:
+          type: string
+        language:
+          type: string
+        status:
+          $ref: "#/components/schemas/FeedbackStatusValue"
+        done_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        has_image:
+          type: boolean
+    FeedbackNotFound:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum:
+            - unknown_feedback

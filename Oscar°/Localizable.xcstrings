@@ -5712,6 +5712,28 @@
         }
       }
     },
+    "Betreff" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konu"
+          }
+        }
+      }
+    },
     "Bewölkung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5731,6 +5753,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bulutluluk"
+          }
+        }
+      }
+    },
+    "Bild" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görsel"
+          }
+        }
+      }
+    },
+    "Bild hinzufügen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Image"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görsel ekle"
           }
         }
       }
@@ -6948,6 +7014,28 @@
       },
       "shouldTranslate" : false
     },
+    "Die Liste liegt nur auf diesem Gerät. Soll ich ein Feedback löschen, schreib mir die Nummer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste liegt nur auf diesem Gerät. Soll ich ein Feedback löschen, schreib mir die Nummer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list is only stored on this device. To have feedback deleted, email me its number."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu liste yalnızca bu cihazda saklanır. Bir geri bildirimin silinmesini istiyorsanız bana numarasını yazın."
+          }
+        }
+      }
+    },
     "Die nächste Folge läuft schon. Danke!" : {
       "localizations" : {
         "de" : {
@@ -7302,6 +7390,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "D"
+          }
+        }
+      }
+    },
+    "E-Mail (optional)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail (optional)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email (optional)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-posta (isteğe bağlı)"
           }
         }
       }
@@ -7915,6 +8025,50 @@
         }
       }
     },
+    "Erledigt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
+          }
+        }
+      }
+    },
+    "Erneut senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar gönder"
+          }
+        }
+      }
+    },
     "Erneut versuchen" : {
       "localizations" : {
         "de" : {
@@ -8441,6 +8595,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favori"
+          }
+        }
+      }
+    },
+    "Feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri Bildirim"
+          }
+        }
+      }
+    },
+    "Feedback gesendet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback gesendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback sent"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri bildirim gönderildi"
           }
         }
       }
@@ -9309,6 +9507,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydırılan mesafe"
+          }
+        }
+      }
+    },
+    "Gesendet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderilenler"
           }
         }
       }
@@ -10543,6 +10763,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Künye"
+          }
+        }
+      }
+    },
+    "In Arbeit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Arbeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Progress"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşleniyor"
           }
         }
       }
@@ -12811,6 +13053,28 @@
       },
       "shouldTranslate" : false
     },
+    "Metadaten wie der Aufnahmeort werden vor dem Senden entfernt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadaten wie der Aufnahmeort werden vor dem Senden entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata such as the location where it was taken is removed before sending."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çekildiği konum gibi meta veriler gönderilmeden önce kaldırılır."
+          }
+        }
+      }
+    },
     "Meteosat" : {
 
     },
@@ -13008,6 +13272,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patates kızartmasıyla. Teşekkürler!"
+          }
+        }
+      }
+    },
+    "Mitgesendet werden App-Version, iOS-Version, Gerätemodell und Sprache. Erledigtes Feedback lösche ich nach 6 Monaten." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitgesendet werden App-Version, iOS-Version, Gerätemodell und Sprache. Erledigtes Feedback lösche ich nach 6 Monaten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App version, iOS version, device model and language are sent along. I delete finished feedback after 6 months."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama sürümü, iOS sürümü, cihaz modeli ve dil de gönderilir. Tamamlanan geri bildirimleri 6 ay sonra siliyorum."
           }
         }
       }
@@ -13763,6 +14049,50 @@
         }
       }
     },
+    "Neu" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni"
+          }
+        }
+      }
+    },
+    "Neues Feedback schreiben" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Feedback schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write Feedback"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri bildirim yazın"
+          }
+        }
+      }
+    },
     "Nicht auf der Seite" : {
       "localizations" : {
         "de" : {
@@ -14117,6 +14447,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yalnızca model katmanlarında (radarda basınç verisi yok)"
+          }
+        }
+      }
+    },
+    "Nur für Rückfragen zu diesem Feedback." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für Rückfragen zu diesem Feedback."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only used for questions about this feedback."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu geri bildirimle ilgili sorular için."
           }
         }
       }
@@ -17323,6 +17675,50 @@
         }
       }
     },
+    "Senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönder"
+          }
+        }
+      }
+    },
+    "Senden hat nicht geklappt. Dein Text bleibt hier." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden hat nicht geklappt. Dein Text bleibt hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending failed. Your text is still here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderilemedi. Metniniz burada duruyor."
+          }
+        }
+      }
+    },
     "Series" : {
       "localizations" : {
         "de" : {
@@ -20413,6 +20809,28 @@
         }
       }
     },
+    "Was du schickst, erscheint hier. Die Liste liegt nur auf diesem Gerät." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du schickst, erscheint hier. Die Liste liegt nur auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback you send appears here. This list is only stored on this device."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderdiğiniz geri bildirimler burada görünür. Bu liste yalnızca bu cihazda saklanır."
+          }
+        }
+      }
+    },
     "Was genau gesendet wird" : {
       "localizations" : {
         "de" : {
@@ -20431,6 +20849,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tam olarak ne gönderiliyor"
+          }
+        }
+      }
+    },
+    "Was ist passiert, oder was wünschst du dir?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist passiert, oder was wünschst du dir?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened, or what would you like?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne oldu veya ne istersiniz?"
           }
         }
       }
@@ -21693,6 +22133,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pışş. İlk kutu çoktan açıldı."
+          }
+        }
+      }
+    },
+    "Zu viele Nachrichten in kurzer Zeit. Versuch es später noch einmal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Nachrichten in kurzer Zeit. Versuch es später noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many messages in a short time. Try again later."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa sürede çok fazla mesaj gönderildi. Lütfen daha sonra tekrar deneyin."
           }
         }
       }

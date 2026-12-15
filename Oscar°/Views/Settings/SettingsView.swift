@@ -164,6 +164,14 @@ struct SettingsView: View {
         }
 
         Section {
+          NavigationLink {
+            FeedbackView()
+          } label: {
+            Label("Feedback", systemImage: "exclamationmark.bubble.fill")
+              .labelStyle(.settingsIcon(.green))
+          }
+          .accessibilityIdentifier("settings.feedback")
+
           Button {
             dismiss()
             OnboardingCoordinator.shared.replay()

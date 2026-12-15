@@ -220,6 +220,26 @@ extension APIClient {
     }
   }
 
+  func submitFeedback(_ feedback: Components.Schemas.FeedbackRequest) async throws
+    -> Components.Schemas.FeedbackResponse
+  {
+    switch try await oscarServerSnapshot.submitFeedback(.init(body: .json(feedback))) {
+    case .created(let created): return try created.body.json
+    case .tooManyRequests: throw FeedbackError.rateLimited
+    case .undocumented: throw URLError(.badServerResponse)
+    }
+  }
+
+  func feedbackStatus(id: UUID) async throws -> Components.Schemas.FeedbackStatusValue? {
+    switch try await oscarServer.getFeedbackStatus(.init(path: .init(id: id.uuidString.lowercased()))) {
+    case .ok(let ok): return try ok.body.json.status
+    case .notFound(let notFound):
+      guard try notFound.body.json.reason == .unknown_feedback else { throw URLError(.badServerResponse) }
+      return nil
+    case .undocumented: throw URLError(.badServerResponse)
+    }
+  }
+
   static func climateProxyError(_ error: any Error) -> any Error {
     if Task.isCancelled { return CancellationError() }
     if (error as? ClientError)?.response?.status.code == 429 {
@@ -245,6 +265,11 @@ enum ClimateProxyError: Error, Equatable {
   case busy(retryAfter: TimeInterval)
   case down
   case offline
+}
+
+enum FeedbackError: Error {
+  case rateLimited
+  case unauthorized
 }
 
 struct OscarServerDateTranscoder: DateTranscoder {
