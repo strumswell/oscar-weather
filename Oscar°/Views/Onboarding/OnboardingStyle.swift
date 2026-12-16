@@ -5,6 +5,7 @@ enum OnboardingMetrics {
     static let edgePadding: CGFloat = 24
     static let contentMaxWidth: CGFloat = 480
     static let tourHeroShare: CGFloat = 0.5
+    static let slideOffset: CGFloat = 60
 
     static let navy = LinearGradient(
         colors: [
@@ -170,8 +171,8 @@ extension AnyTransition {
     static func onboardingSlide(reduceMotion: Bool) -> AnyTransition {
         guard !reduceMotion else { return .opacity }
         return .asymmetric(
-            insertion: .offset(x: 60).combined(with: .opacity),
-            removal: .offset(x: -60).combined(with: .opacity)
+            insertion: .offset(x: OnboardingMetrics.slideOffset).combined(with: .opacity),
+            removal: .offset(x: -OnboardingMetrics.slideOffset).combined(with: .opacity)
         )
     }
 }

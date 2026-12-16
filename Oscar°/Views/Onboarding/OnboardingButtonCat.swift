@@ -28,6 +28,7 @@ private final class ButtonCat {
     var burst: CatBurst?
     var nameShownAt: Date?
     var width: CGFloat = 300
+    private(set) var owner: UUID?
     private var busyUntil = Date.now.addingTimeInterval(.random(in: 4...8))
 
     static let size: CGFloat = 32
@@ -45,6 +46,15 @@ private final class ButtonCat {
             think()
             try? await Task.sleep(for: .seconds(min(max(busyUntil.timeIntervalSinceNow, 0.05), 0.5)))
         }
+    }
+
+    func claim(_ sprite: UUID) {
+        guard owner != sprite else { return }
+        if owner != nil {
+            nameShownAt = nil
+            burst = nil
+        }
+        owner = sprite
     }
 
     func tap() {
@@ -117,9 +127,27 @@ private final class ButtonCat {
 private struct ButtonCatSprite: View {
     let width: CGFloat
 
+    @State private var id = UUID()
     private var cat: ButtonCat { .shared }
 
     var body: some View {
+        ZStack {
+            if cat.owner == id {
+                sprite
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: ButtonCat.size)
+        .offset(y: -ButtonCat.size - 2)
+        .onAppear {
+            withTransaction(\.disablesAnimations, true) { cat.claim(id) }
+        }
+        .onChange(of: width, initial: true) { cat.width = width }
+        .task { await cat.run() }
+        .accessibilityHidden(true)
+    }
+
+    private var sprite: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { context in
             let date = context.date
             let x = cat.x(at: date)
@@ -165,11 +193,5 @@ private struct ButtonCatSprite: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: ButtonCat.size)
-        .offset(y: -ButtonCat.size - 2)
-        .onChange(of: width, initial: true) { cat.width = width }
-        .task { await cat.run() }
-        .accessibilityHidden(true)
     }
 }

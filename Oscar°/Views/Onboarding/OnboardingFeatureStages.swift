@@ -1,5 +1,34 @@
 import SwiftUI
 
+struct OnboardingTourStage: View {
+    let page: OnboardingTourPage
+    var radarGrids: Task<[[UInt8]], Never>?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var mapWarm = false
+
+    var body: some View {
+        ZStack {
+            if page == .map || (mapWarm && page == .forecast) {
+                OnboardingFeatureStage(page: .map, radarGrids: radarGrids)
+                    .opacity(page == .map ? 1 : 0)
+                    .offset(x: page == .map || reduceMotion ? 0 : OnboardingMetrics.slideOffset)
+                    .allowsHitTesting(page == .map)
+                    .transition(.onboardingSlide(reduceMotion: reduceMotion))
+            }
+            if page != .map {
+                OnboardingFeatureStage(page: page, radarGrids: radarGrids)
+                    .id(page)
+                    .transition(.onboardingSlide(reduceMotion: reduceMotion))
+            }
+        }
+        .task {
+            guard (try? await Task.sleep(for: .seconds(1.2))) != nil else { return }
+            mapWarm = true
+        }
+    }
+}
+
 struct OnboardingFeatureStage: View {
     let page: OnboardingTourPage
     var radarGrids: Task<[[UInt8]], Never>?

@@ -70,7 +70,7 @@ private struct MarqueeColumn<Content: View>: View {
     let speed: Double
     var initialOffset: CGFloat = 0
     var width: CGFloat = 230
-    var copies = 3
+    var copies = 2
     @ViewBuilder var content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -86,7 +86,10 @@ private struct MarqueeColumn<Content: View>: View {
             }
         }
         .frame(width: width)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stackHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            withTransaction(\.disablesAnimations, true) { stackHeight = height }
+        }
+        .padding(.top, copyStride)
         .offset(y: initialOffset - (rolling ? copyStride : 0))
         .onChange(of: stackHeight) { restart() }
         .onChange(of: reduceMotion) { restart() }

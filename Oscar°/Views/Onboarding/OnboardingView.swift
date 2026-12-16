@@ -6,6 +6,7 @@ struct OnboardingView: View {
     @State private var step: OnboardingStep = ScreenshotMode.onboardingStep ?? .welcome
     @State private var tourPage = OnboardingTourPage.staged ?? .forecast
     @State private var radarGrids: Task<[[UInt8]], Never>?
+    @State private var tourExit: OnboardingStep?
     private let coordinator = OnboardingCoordinator.shared
     private let locationService = LocationService.shared
 
@@ -15,6 +16,9 @@ struct OnboardingView: View {
         }
         .onChange(of: step, initial: true) { _, step in
             coordinator.frosted = step != .finale
+        }
+        .onChange(of: tourExit) { _, next in
+            if let next { advance(to: next) }
         }
         .onAppear {
             if radarGrids == nil {
@@ -42,9 +46,8 @@ struct OnboardingView: View {
 
             if showsSky {
                 OnboardingSky(layout: layout, isWindowed: showsStage, showsCard: layout.isPad && step != .welcome) {
-                    if showsStage {
-                        OnboardingFeatureStage(page: tourPage, radarGrids: radarGrids)
-                            .id(tourPage)
+                    if showsStage, tourExit == nil {
+                        OnboardingTourStage(page: tourPage, radarGrids: radarGrids)
                             .transition(.onboardingSlide(reduceMotion: reduceMotion))
                     }
                 }
@@ -71,7 +74,7 @@ struct OnboardingView: View {
             OnboardingWelcomeStep { advance(to: .tour) }
         case .tour:
             OnboardingTourStep(page: $tourPage) {
-                advance(to: .afterTour(locationService: locationService))
+                tourExit = .afterTour(locationService: locationService)
             }
         case .location:
             OnboardingLocationStep { granted in
