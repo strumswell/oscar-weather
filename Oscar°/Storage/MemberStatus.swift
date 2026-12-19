@@ -2,7 +2,7 @@ import Foundation
 import StoreKit
 
 enum MemberTier: String, CaseIterable, Comparable {
-    case member, supporter, founder, founderSupporter, atmosphere
+    case member, supporter, founder, founderSupporter, atmosphere, seasonOne
 
     static func < (lhs: MemberTier, rhs: MemberTier) -> Bool {
         allCases.firstIndex(of: lhs)! < allCases.firstIndex(of: rhs)!
@@ -17,6 +17,7 @@ enum MemberTier: String, CaseIterable, Comparable {
         case .supporter: "Supporter"
         case .founder, .founderSupporter: "Founder"
         case .atmosphere: "ATmosphere"
+        case .seasonOne: "Season One"
         }
     }
 
@@ -25,7 +26,7 @@ enum MemberTier: String, CaseIterable, Comparable {
     }
 
     func allows(_ style: MemberTier) -> Bool {
-        style != .atmosphere && (isFounder || !style.isFounder) && (isSupporter || !style.isSupporter)
+        style != .atmosphere && style != .seasonOne && (isFounder || !style.isFounder) && (isSupporter || !style.isSupporter)
     }
 
     var styles: [MemberTier] {
@@ -106,13 +107,14 @@ struct MemberStatus: Equatable {
     var earnedTitles: [String]
 
     init(stats: UsageStats, isSupporter: Bool, chosenTitle: String?, chosenStyle: MemberTier? = nil, unlocks: ClubUnlocks = .none, now: Date = .now) {
-        let tier: MemberTier = if stats.testFlightSince != nil || unlocks.founder {
+        let isFounder = unlocks.founder || stats.testFlightSince.map { $0 < TestFlightMembership.publicReleaseDate } == true
+        let tier: MemberTier = if isFounder {
             isSupporter ? .founderSupporter : .founder
         } else {
             isSupporter ? .supporter : .member
         }
         self.tier = tier
-        styles = tier.styles + (unlocks.styles.contains(MemberTier.atmosphere.rawValue) ? [.atmosphere] : [])
+        styles = tier.styles + [MemberTier.atmosphere, .seasonOne].filter { unlocks.styles.contains($0.rawValue) }
         style = chosenStyle.flatMap { [styles] in styles.contains($0) ? $0 : nil } ?? tier
         since = [stats.firstLaunch, stats.testFlightSince, stats.supporterSince].compactMap { $0 }.min() ?? now
         let natural = max(0, Calendar.current.dateComponents([.year], from: since, to: now).year ?? 0)
@@ -138,7 +140,10 @@ struct MemberStatus: Equatable {
 }
 
 enum TestFlightMembership {
-    static let publicReleaseDate: Date? = nil
+    static let publicReleaseDate = Date(timeIntervalSince1970: 1_798_416_000)
+
+    private static let keychain = KeychainStore(service: "oscar.member")
+    private static let keychainKey = "founderSince"
 
     @MainActor static var isTestFlight = false
 
@@ -152,13 +157,28 @@ enum TestFlightMembership {
 
     @MainActor
     static func stampIfNeeded() async {
+        pinFounder()
         guard case .verified(let transaction)? = try? await AppTransaction.shared,
               transaction.environment == .sandbox else { return }
         isTestFlight = true
-        if let publicReleaseDate, Date.now >= publicReleaseDate { return }
-        let joined = UsageStatsStore.shared.combined.firstLaunch
-        if let known = UsageStatsStore.shared.stats.testFlightSince, known <= joined { return }
-        UsageStatsStore.shared.record { $0.testFlightSince = joined }
-        UsageStatsStore.shared.flush()
+    }
+
+    @MainActor
+    static func pinFounder() {
+        let store = UsageStatsStore.shared
+        let combined = store.combined
+        let backup = keychain.load(key: keychainKey).flatMap(Double.init).map(Date.init(timeIntervalSinceReferenceDate:))
+        guard let since = founderSince(firstLaunch: combined.firstLaunch, stamped: combined.testFlightSince, backup: backup) else { return }
+        if store.stats.testFlightSince.map({ $0 > since }) ?? true {
+            store.record { $0.testFlightSince = since }
+            store.flush()
+        }
+        if backup.map({ $0 > since }) ?? true {
+            keychain.save(key: keychainKey, value: String(since.timeIntervalSinceReferenceDate))
+        }
+    }
+
+    static func founderSince(firstLaunch: Date, stamped: Date?, backup: Date?) -> Date? {
+        [firstLaunch, stamped, backup].compactMap { $0 }.min().flatMap { $0 < publicReleaseDate ? $0 : nil }
     }
 }

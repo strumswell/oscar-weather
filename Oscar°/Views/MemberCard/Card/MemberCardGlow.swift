@@ -7,6 +7,7 @@ extension MemberTier {
         case .supporter: Color(hex: 0xF49A5A)
         case .founder, .founderSupporter: Color(hex: 0xB69BFF)
         case .atmosphere: Color(hex: 0x3D9BFF)
+        case .seasonOne: Color(hex: 0xB887D6)
         }
     }
 }

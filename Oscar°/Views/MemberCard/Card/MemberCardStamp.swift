@@ -17,11 +17,19 @@ struct MemberCardStampSpec: Identifiable, Equatable {
     static func specs(tier: MemberTier, years: Int, seed: Double) -> [MemberCardStampSpec] {
         var specs: [MemberCardStampSpec] = []
         let jitter = (seed.truncatingRemainder(dividingBy: 1) - 0.5) * 8
+        let shifted = tier.isFounder || tier == .seasonOne
         if tier.isFounder {
             specs.append(MemberCardStampSpec(
                 id: "founder", shape: .rect,
                 top: caps(String(localized: "Vorabversion")), big: caps(String(localized: "Vor 1.0")), bottom: "TESTFLIGHT", ring: "",
                 rotation: -9 + jitter * 0.5, trailing: 18, bottomInset: 16, seed: 3
+            ))
+        }
+        if tier == .seasonOne {
+            specs.append(MemberCardStampSpec(
+                id: "launch", shape: .round,
+                top: "", big: "1.0", bottom: "START", ring: "OSCAR° CLUB · SEASON ONE · 2026/27 · ",
+                rotation: -10 + jitter, trailing: 18, bottomInset: 12, seed: 9
             ))
         }
         if years > 0 {
@@ -33,9 +41,9 @@ struct MemberCardStampSpec: Identifiable, Equatable {
                 big: String(years),
                 bottom: caps(years == 1 ? String(localized: "Jahr") : String(localized: "Jahre")),
                 ring: "OSCAR° CLUB · \(word) · OSCAR° CLUB · \(word) · ",
-                rotation: (tier.isFounder ? 14 : -10) + jitter,
-                trailing: tier.isFounder ? 112 : 18,
-                bottomInset: tier.isFounder ? 18 : 12,
+                rotation: (shifted ? 14 : -10) + jitter,
+                trailing: shifted ? 112 : 18,
+                bottomInset: shifted ? 18 : 12,
                 seed: Float(6 + years)
             ))
         }

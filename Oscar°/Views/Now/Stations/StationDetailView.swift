@@ -101,6 +101,7 @@ private struct StationChips: View {
             }
         }
         .scrollIndicators(.hidden)
+        .scrollClipDisabled()
     }
 }
 

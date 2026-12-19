@@ -36,7 +36,10 @@ final class UsageStatsStore {
             object: cloud,
             queue: .main
         ) { _ in
-            Task { @MainActor in UsageStatsStore.shared.loadOtherInstalls() }
+            Task { @MainActor in
+                UsageStatsStore.shared.loadOtherInstalls()
+                TestFlightMembership.pinFounder()
+            }
         }
     }
 

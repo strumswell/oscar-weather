@@ -16,6 +16,10 @@ enum MemberCardPalette {
         .white, Color(hex: 0xD6E9FF), Color(hex: 0xFFFFFF), Color(hex: 0xC9DCFF), Color(hex: 0xEDE4FF), .white
     ]
 
+    static let lilac: [Color] = [
+        .white, Color(hex: 0xEBD3F5), .white, Color(hex: 0xDDBDEB), .white
+    ]
+
     static let aspect: CGFloat = 1.7
 
     static func cornerRadius(for width: CGFloat) -> CGFloat {
@@ -76,6 +80,12 @@ struct MemberCardMaterial: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
+        case .seasonOne:
+            LinearGradient(
+                colors: [Color(hex: 0x3B204B), Color(hex: 0x2A1638)],
+                startPoint: mirrored ? .bottomTrailing : .topLeading,
+                endPoint: mirrored ? .topLeading : .bottomTrailing
+            )
         }
     }
 
@@ -93,7 +103,7 @@ struct MemberCardMaterial: View {
 
     private var kind: Float {
         switch tier {
-        case .member, .atmosphere: 0
+        case .member, .atmosphere, .seasonOne: 0
         case .supporter: 1
         case .founder, .founderSupporter: 2
         }
@@ -152,8 +162,17 @@ struct MemberCardSheen: View {
             startPoint: UnitPoint(x: -0.4 + shift, y: -0.2),
             endPoint: UnitPoint(x: 1.0 + shift, y: 1.2)
         )
-        .opacity(tier.isFounder ? 0.22 : tier == .supporter || tier == .atmosphere ? 0.14 : 0.07)
+        .opacity(opacity)
         .allowsHitTesting(false)
+    }
+
+    private var opacity: Double {
+        switch tier {
+        case .founder, .founderSupporter: 0.22
+        case .supporter, .atmosphere: 0.14
+        case .member: 0.07
+        case .seasonOne: 0.05
+        }
     }
 }
 
@@ -212,6 +231,48 @@ struct MemberCardSky: View {
                 .stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [0.1, 6]))
                 .scaleEffect(scale, anchor: .topLeading)
                 .offset(x: tilt.width * 4 * scale, y: tilt.height * 3 * scale)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+struct MemberCardBarograph: View {
+    private static let placeholder: [Double] = (0..<56).map { (index: Int) -> Double in
+        let hour = Double(index)
+        return 1015 + 5 * sin(hour / 9) + 1.5 * sin(hour / 2.3)
+    }
+
+    var body: some View {
+        let stored = ClubRewardStore.shared.seasonTrace
+        let trace = stored.count > 1 ? stored : Self.placeholder
+        Canvas { context, size in
+            context.scaleBy(x: size.width / 428, y: size.width / 428)
+            var rules = Path()
+            for y in stride(from: 12.0, to: 252, by: 12) {
+                rules.move(to: CGPoint(x: 0, y: y))
+                rules.addLine(to: CGPoint(x: 428, y: y))
+            }
+            var hours = Path()
+            var days = Path()
+            for index in 0...28 {
+                let x = CGFloat(index) * 428 / 28
+                var line = Path()
+                line.move(to: CGPoint(x: x + 6, y: 0))
+                line.addQuadCurve(to: CGPoint(x: x + 6, y: 252), control: CGPoint(x: x - 14, y: 126))
+                if index % 4 == 0 { days.addPath(line) } else { hours.addPath(line) }
+            }
+            context.stroke(rules, with: .color(.white.opacity(0.07)), lineWidth: 1)
+            context.stroke(hours, with: .color(.white.opacity(0.07)), lineWidth: 1)
+            context.stroke(days, with: .color(.white.opacity(0.17)), lineWidth: 1)
+            guard trace.count > 1, let lo = trace.min(), let hi = trace.max() else { return }
+            let span = max(hi - lo, 12)
+            let mid = (hi + lo) / 2
+            var pen = Path()
+            pen.addLines(trace.enumerated().map { index, value in
+                CGPoint(x: CGFloat(index) * 428 / 55, y: 79 - (value - mid) / span * 30)
+            })
+            context.stroke(pen, with: .color(Color(hex: 0xFFEEFF, alpha: 0.92)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

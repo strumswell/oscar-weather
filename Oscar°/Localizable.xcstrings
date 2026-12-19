@@ -6181,6 +6181,28 @@
         }
       }
     },
+    "Code abgelaufen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code abgelaufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code expired"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodun süresi doldu"
+          }
+        }
+      }
+    },
     "Code eintippen oder einsetzen" : {
       "localizations" : {
         "de" : {
@@ -8153,6 +8175,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renk Şeması"
+          }
+        }
+      }
+    },
+    "Erstausgabe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstausgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Edition"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk Baskı"
           }
         }
       }
@@ -17584,6 +17629,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GD"
+          }
+        }
+      }
+    },
+    "Season-One-Karte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season-One-Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season One card"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season One kartı"
           }
         }
       }

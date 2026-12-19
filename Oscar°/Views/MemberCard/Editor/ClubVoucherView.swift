@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ClubVoucherView: View {
     enum Phase: Equatable {
-        case entry, checking, invalid, duplicate, redeemed
+        case entry, checking, invalid, duplicate, expired, redeemed
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -64,7 +64,7 @@ struct ClubVoucherView: View {
         }
         .onChange(of: input) {
             if input != code { input = code }
-            if phase == .invalid || phase == .duplicate { phase = .entry }
+            if phase == .invalid || phase == .duplicate || phase == .expired { phase = .entry }
         }
     }
 
@@ -182,6 +182,7 @@ struct ClubVoucherView: View {
         case .checking: Text("Wird geprüft …").opacity(0.6)
         case .invalid: Text("Ungültiger Code").foregroundStyle(.red)
         case .duplicate: Text("Schon eingelöst").foregroundStyle(.red)
+        case .expired: Text("Code abgelaufen").foregroundStyle(.red)
         case .redeemed: Text(redeemedAt, format: .dateTime.day().month().year()).opacity(0.6)
         }
     }
@@ -235,8 +236,9 @@ struct ClubVoucherView: View {
         var lines: [String] = []
         if reward.tier == "founder" { lines.append(String(localized: "Founder-Karte")) }
         if reward.styles?.contains(MemberTier.atmosphere.rawValue) == true { lines.append(String(localized: "ATmosphere-Karte")) }
+        if reward.styles?.contains(MemberTier.seasonOne.rawValue) == true { lines.append(String(localized: "Season-One-Karte")) }
         if let years = reward.years { lines.append(String(localized: "Stempel: \(years) Jahre")) }
-        for title in reward.titles ?? [] { lines.append(String(localized: "Titel: \(title)")) }
+        for title in reward.titles ?? [] { lines.append(String(localized: "Titel: \(MemberTitle.displayName(for: title))")) }
         return lines
     }
 
@@ -281,6 +283,11 @@ struct ClubVoucherView: View {
                 phase = .duplicate
                 shake += 1
                 AccessibilityNotification.Announcement(String(localized: "Schon eingelöst")).post()
+            case .failure(ClubCodes.Failure.expired):
+                Haptics.error()
+                phase = .expired
+                shake += 1
+                AccessibilityNotification.Announcement(String(localized: "Code abgelaufen")).post()
             case .failure:
                 Haptics.error()
                 phase = .invalid

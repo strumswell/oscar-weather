@@ -8,6 +8,11 @@ struct ClubReward: Codable, Equatable {
     var years: Int?
     var titles: [String]?
     var redeemedAt: Date?
+    var until: Date?
+
+    func isExpired(at date: Date) -> Bool {
+        until.map { date > $0 } ?? false
+    }
 }
 
 struct ClubUnlocks: Equatable {
@@ -35,7 +40,7 @@ struct ClubUnlocks: Equatable {
 }
 
 enum ClubCodes {
-    enum Failure: Error { case unknown, alreadyRedeemed }
+    enum Failure: Error { case unknown, alreadyRedeemed, expired }
 
     static let length = 12
     private static let salt = Array("oscar.club.v1".utf8)
@@ -52,6 +57,7 @@ enum ClubCodes {
         "75f529720cbbde9999bb93224bc42355": "7hyCEGIVHqTM9cqWcyP625OD5H8HwYRH7aAeaBdwdDHTQ3IAiQIi",
         "6cf23d6ba72661ab5b81c2454787c1c1": "tPsLReNE78dp39gpiucgHTOMurDbBtkSYOYZU3pmPsFQ6GjkXl+1",
         "c579ea33954cf534193fcce6a118d50e": "2s35mXvjgzVFadLwdEjL4mVHR7eZ9U/qxh9gBFSujtVNmKFo6CNiA50gNCC7TqLFEXom07fg2eePN3B8qe6lcolR0IRaNebsUljk",
+        "053f46b18b23085ce78c137fd580c657": "DVU1UIw8dbwp5iJaSmI4/LZn5D9upT2HvxnbQoyGyXuCdFoLXuVI/6LcLWfHIqODL5CXxB4iXm0bjFiwGsR1/axXIdXidyrjWafiBhYG5VxJIiW1ePdwW6piLrOMNww=",
     ]
 
     static func normalized(_ input: String) -> String {
@@ -101,8 +107,10 @@ final class ClubRewardStore {
     static let shared = ClubRewardStore()
 
     private(set) var redeemed: [String: ClubReward] = [:]
+    private(set) var seasonTrace: [Double] = []
 
     private static let key = "clubRewards"
+    private static let traceKey = "clubSeasonTrace"
     @ObservationIgnored private let cloud = NSUbiquitousKeyValueStore.default
 
     var unlocks: ClubUnlocks {
@@ -111,6 +119,7 @@ final class ClubRewardStore {
 
     private init() {
         merge(AppGroup.defaults.data(forKey: Self.key))
+        seasonTrace = AppGroup.defaults.array(forKey: Self.traceKey) as? [Double] ?? []
         mergeCloud()
         NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
@@ -123,6 +132,10 @@ final class ClubRewardStore {
 
     private func mergeCloud() {
         merge(cloud.data(forKey: Self.key))
+        if seasonTrace.isEmpty, let trace = cloud.array(forKey: Self.traceKey) as? [Double], !trace.isEmpty {
+            seasonTrace = trace
+            AppGroup.defaults.set(trace, forKey: Self.traceKey)
+        }
     }
 
     private func merge(_ data: Data?) {
@@ -133,6 +146,7 @@ final class ClubRewardStore {
     func redeem(_ code: String) async throws -> ClubReward {
         let result = try await Task.detached(priority: .userInitiated) { try ClubCodes.open(code) }.value
         mergeCloud()
+        if redeemed[result.id] == nil, result.reward.isExpired(at: .now) { throw ClubCodes.Failure.expired }
         var reward = result.reward
         reward.redeemedAt = redeemed[result.id]?.redeemedAt ?? .now
         guard redeemed[result.id] != reward else { throw ClubCodes.Failure.alreadyRedeemed }
@@ -141,5 +155,19 @@ final class ClubRewardStore {
         AppGroup.defaults.set(data, forKey: Self.key)
         cloud.set(data, forKey: Self.key)
         return reward
+    }
+
+    func captureSeasonTrace(times: [Double], pressure: [Double], now: Date = .now) {
+        guard unlocks.styles.contains(MemberTier.seasonOne.rawValue), seasonTrace.isEmpty,
+              let trace = Self.seasonSamples(times: times, pressure: pressure, now: now) else { return }
+        seasonTrace = trace
+        AppGroup.defaults.set(trace, forKey: Self.traceKey)
+        cloud.set(trace, forKey: Self.traceKey)
+    }
+
+    nonisolated static func seasonSamples(times: [Double], pressure: [Double], now: Date) -> [Double]? {
+        let upcoming = zip(times, pressure).filter { $0.0 >= now.timeIntervalSince1970 }.map { $0.1 }
+        guard upcoming.count >= 72 else { return nil }
+        return upcoming.prefix(168).enumerated().filter { $0.offset % 3 == 0 }.map { $0.element }
     }
 }

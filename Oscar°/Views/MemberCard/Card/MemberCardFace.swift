@@ -16,6 +16,8 @@ struct MemberCardFace: View {
             MemberCardMaterial(tier: tier)
             if tier == .atmosphere {
                 MemberCardSky(motion: motion, scale: s)
+            } else if tier == .seasonOne {
+                MemberCardBarograph()
             }
             MemberCardSheen(motion: motion, tier: tier)
             wordmark(s)
@@ -92,6 +94,10 @@ struct MemberCardFace: View {
         } else if tier == .atmosphere {
             text.foregroundStyle(.clear).overlay {
                 MemberCardFoil(colors: MemberCardPalette.pearl, motion: motion).mask { text }
+            }
+        } else if tier == .seasonOne {
+            text.foregroundStyle(.clear).overlay {
+                MemberCardFoil(colors: MemberCardPalette.lilac, motion: motion).mask { text }
             }
         } else {
             text

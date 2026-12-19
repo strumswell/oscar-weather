@@ -78,7 +78,7 @@ struct StationTemperatureChart: View {
             StationChart.Line(points: points(history) { $0.temperature_c.map(unit.value(fromCelsius:)) }, color: .orange,
                               label: String(localized: "Temperatur")),
         ]
-        StationChartCard(title: "Temperatur und Taupunkt", legend: lines) {
+        StationChartCard(title: "Temperatur und Taupunkt", summary: symbol, legend: lines) {
             StationChart(
                 frame: frame, lines: lines, yDomain: paddedDomain(lines),
                 valueFormat: { "\(units.number($0, digits: 1))\(symbol)" },

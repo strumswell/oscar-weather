@@ -8,7 +8,8 @@ guard let json = arguments.first, let payload = json.data(using: .utf8),
       (try? JSONSerialization.jsonObject(with: payload)) != nil else {
     print("""
     usage: bin/club-code.swift '<reward json>' [CODE]
-      reward keys: tier ("founder"), years (Int), titles ([String]), styles (["atmosphere"]); paid perks (supporter, stickers, icons, pet) stay IAP-only
+      reward keys: tier ("founder"), years (Int), titles ([String]), styles (["atmosphere"], ["seasonOne"]); paid perks (supporter, stickers, icons, pet) stay IAP-only
+      until (seconds since 2001-01-01 UTC): last moment the code can be redeemed, e.g. 838814400 = 2027-08-01 12:00 UTC; redeemed rewards never expire
       example: bin/club-code.swift '{"tier":"founder","titles":["Wetterfrosch"]}'
     """)
     exit(1)

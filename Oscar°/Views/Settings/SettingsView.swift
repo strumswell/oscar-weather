@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(Weather.self) private var weather
   @Bindable private var settingsService = SettingService.shared
   private let supporter = SupporterStore.shared
   @State private var showsMemory = false
@@ -243,6 +244,10 @@ struct SettingsView: View {
         Task { await NotificationSettingsManager.shared.reloadNotificationStatus() }
       }
     }
+    .task(id: ClubRewardStore.shared.unlocks.styles) {
+      guard !ScreenshotMode.active, let hourly = weather.forecast.hourly else { return }
+      ClubRewardStore.shared.captureSeasonTrace(times: hourly.time, pressure: hourly.pressure_msl ?? [])
+    }
   }
 
   private var classicThemeLabel: some View {
@@ -298,4 +303,5 @@ struct SettingsView: View {
 
 #Preview {
   SettingsView()
+    .environment(Weather())
 }
