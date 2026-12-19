@@ -80,7 +80,7 @@ struct MemberCardMaterial: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-        case .seasonOne:
+        case .pioneer:
             LinearGradient(
                 colors: [Color(hex: 0x3B204B), Color(hex: 0x2A1638)],
                 startPoint: mirrored ? .bottomTrailing : .topLeading,
@@ -103,7 +103,7 @@ struct MemberCardMaterial: View {
 
     private var kind: Float {
         switch tier {
-        case .member, .atmosphere, .seasonOne: 0
+        case .member, .atmosphere, .pioneer: 0
         case .supporter: 1
         case .founder, .founderSupporter: 2
         }
@@ -171,7 +171,7 @@ struct MemberCardSheen: View {
         case .founder, .founderSupporter: 0.22
         case .supporter, .atmosphere: 0.14
         case .member: 0.07
-        case .seasonOne: 0.05
+        case .pioneer: 0.05
         }
     }
 }
@@ -244,7 +244,7 @@ struct MemberCardBarograph: View {
     }
 
     var body: some View {
-        let stored = ClubRewardStore.shared.seasonTrace
+        let stored = ClubRewardStore.shared.pioneerTrace
         let trace = stored.count > 1 ? stored : Self.placeholder
         Canvas { context, size in
             context.scaleBy(x: size.width / 428, y: size.width / 428)

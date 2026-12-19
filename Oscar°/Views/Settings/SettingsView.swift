@@ -246,7 +246,7 @@ struct SettingsView: View {
     }
     .task(id: ClubRewardStore.shared.unlocks.styles) {
       guard !ScreenshotMode.active, let hourly = weather.forecast.hourly else { return }
-      ClubRewardStore.shared.captureSeasonTrace(times: hourly.time, pressure: hourly.pressure_msl ?? [])
+      ClubRewardStore.shared.capturePioneerTrace(times: hourly.time, pressure: hourly.pressure_msl ?? [])
     }
   }
 

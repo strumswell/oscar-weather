@@ -236,7 +236,7 @@ struct ClubVoucherView: View {
         var lines: [String] = []
         if reward.tier == "founder" { lines.append(String(localized: "Founder-Karte")) }
         if reward.styles?.contains(MemberTier.atmosphere.rawValue) == true { lines.append(String(localized: "ATmosphere-Karte")) }
-        if reward.styles?.contains(MemberTier.seasonOne.rawValue) == true { lines.append(String(localized: "Season-One-Karte")) }
+        if reward.styles?.contains(MemberTier.pioneer.rawValue) == true { lines.append(String(localized: "Pioneer-Karte")) }
         if let years = reward.years { lines.append(String(localized: "Stempel: \(years) Jahre")) }
         for title in reward.titles ?? [] { lines.append(String(localized: "Titel: \(MemberTitle.displayName(for: title))")) }
         return lines

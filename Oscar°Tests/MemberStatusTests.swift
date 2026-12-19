@@ -101,22 +101,22 @@ struct MemberStatusTests {
         #expect(open.title == "@a.bsky.social")
     }
 
-    @Test func seasonOneStyleNeedsCode() {
+    @Test func pioneerStyleNeedsCode() {
         let stats = stats()
-        #expect(!MemberTier.founderSupporter.styles.contains(.seasonOne))
-        let locked = MemberStatus(stats: stats, isSupporter: false, chosenTitle: nil, chosenStyle: .seasonOne, now: now)
+        #expect(!MemberTier.founderSupporter.styles.contains(.pioneer))
+        let locked = MemberStatus(stats: stats, isSupporter: false, chosenTitle: nil, chosenStyle: .pioneer, now: now)
         #expect(locked.styles == [.member])
         #expect(locked.style == .member)
 
         var unlocks = ClubUnlocks()
-        unlocks.styles = [MemberTier.seasonOne.rawValue]
-        let open = MemberStatus(stats: stats, isSupporter: false, chosenTitle: "@a.bsky.social", chosenStyle: .seasonOne, unlocks: unlocks, now: now)
-        #expect(open.styles == [.member, .seasonOne])
-        #expect(open.style == .seasonOne)
+        unlocks.styles = [MemberTier.pioneer.rawValue]
+        let open = MemberStatus(stats: stats, isSupporter: false, chosenTitle: "@a.bsky.social", chosenStyle: .pioneer, unlocks: unlocks, now: now)
+        #expect(open.styles == [.member, .pioneer])
+        #expect(open.style == .pioneer)
         #expect(open.title == nil)
 
         unlocks.styles.insert(MemberTier.atmosphere.rawValue)
-        #expect(MemberStatus(stats: stats, isSupporter: false, chosenTitle: nil, unlocks: unlocks, now: now).styles == [.member, .atmosphere, .seasonOne])
+        #expect(MemberStatus(stats: stats, isSupporter: false, chosenTitle: nil, unlocks: unlocks, now: now).styles == [.member, .atmosphere, .pioneer])
     }
 
     @Test func stampsPerTierAndYears() {
@@ -126,14 +126,14 @@ struct MemberStatusTests {
         #expect(MemberCardStampSpec.specs(tier: .founderSupporter, years: 12, seed: 0).map(\.shape) == [.rect, .double])
     }
 
-    @Test func seasonOneAddsLaunchStampBesideYears() {
+    @Test func pioneerAddsLaunchStampBesideYears() {
         var unlocks = ClubUnlocks()
-        unlocks.styles = [MemberTier.seasonOne.rawValue]
+        unlocks.styles = [MemberTier.pioneer.rawValue]
         unlocks.years = 2
-        let status = MemberStatus(stats: stats(), isSupporter: false, chosenTitle: nil, chosenStyle: .seasonOne, unlocks: unlocks, now: now)
+        let status = MemberStatus(stats: stats(), isSupporter: false, chosenTitle: nil, chosenStyle: .pioneer, unlocks: unlocks, now: now)
         #expect(status.stamps.map(\.id) == ["launch", "years"])
         #expect(status.stamps.map(\.trailing) == [18, 112])
-        #expect(MemberCardStampSpec.specs(tier: .seasonOne, years: 0, seed: 0).map(\.id) == ["launch"])
+        #expect(MemberCardStampSpec.specs(tier: .pioneer, years: 0, seed: 0).map(\.id) == ["launch"])
         #expect(MemberCardStampSpec.specs(tier: .member, years: 2, seed: 0).map(\.trailing) == [18])
     }
 }

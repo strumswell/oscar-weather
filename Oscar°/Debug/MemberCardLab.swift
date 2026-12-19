@@ -237,7 +237,7 @@ struct MemberCardLab: View {
     private static var stampGallery: [MemberCardStampSpec] {
         [1, 2, 3, 5, 10].compactMap { MemberCardStampSpec.specs(tier: .member, years: $0, seed: Double($0) * 0.29).last }
             + MemberCardStampSpec.specs(tier: .founder, years: 0, seed: 0.5)
-            + MemberCardStampSpec.specs(tier: .seasonOne, years: 0, seed: 0.5)
+            + MemberCardStampSpec.specs(tier: .pioneer, years: 0, seed: 0.5)
     }
 
     private static func sampleStats(founder: Bool) -> [MemberCardBackStat] {

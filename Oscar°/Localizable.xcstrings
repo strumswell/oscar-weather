@@ -16101,6 +16101,28 @@
         }
       }
     },
+    "Pioneer-Karte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pioneer-Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pioneer card"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pioneer kartı"
+          }
+        }
+      }
+    },
     "Pollen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17629,28 +17651,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GD"
-          }
-        }
-      }
-    },
-    "Season-One-Karte" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Season-One-Karte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Season One card"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Season One kartı"
           }
         }
       }

@@ -2,7 +2,7 @@ import Foundation
 import StoreKit
 
 enum MemberTier: String, CaseIterable, Comparable {
-    case member, supporter, founder, founderSupporter, atmosphere, seasonOne
+    case member, supporter, founder, founderSupporter, atmosphere, pioneer
 
     static func < (lhs: MemberTier, rhs: MemberTier) -> Bool {
         allCases.firstIndex(of: lhs)! < allCases.firstIndex(of: rhs)!
@@ -17,7 +17,7 @@ enum MemberTier: String, CaseIterable, Comparable {
         case .supporter: "Supporter"
         case .founder, .founderSupporter: "Founder"
         case .atmosphere: "ATmosphere"
-        case .seasonOne: "Season One"
+        case .pioneer: "Pioneer"
         }
     }
 
@@ -26,7 +26,7 @@ enum MemberTier: String, CaseIterable, Comparable {
     }
 
     func allows(_ style: MemberTier) -> Bool {
-        style != .atmosphere && style != .seasonOne && (isFounder || !style.isFounder) && (isSupporter || !style.isSupporter)
+        style != .atmosphere && style != .pioneer && (isFounder || !style.isFounder) && (isSupporter || !style.isSupporter)
     }
 
     var styles: [MemberTier] {
@@ -114,7 +114,7 @@ struct MemberStatus: Equatable {
             isSupporter ? .supporter : .member
         }
         self.tier = tier
-        styles = tier.styles + [MemberTier.atmosphere, .seasonOne].filter { unlocks.styles.contains($0.rawValue) }
+        styles = tier.styles + [MemberTier.atmosphere, .pioneer].filter { unlocks.styles.contains($0.rawValue) }
         style = chosenStyle.flatMap { [styles] in styles.contains($0) ? $0 : nil } ?? tier
         since = [stats.firstLaunch, stats.testFlightSince, stats.supporterSince].compactMap { $0 }.min() ?? now
         let natural = max(0, Calendar.current.dateComponents([.year], from: since, to: now).year ?? 0)

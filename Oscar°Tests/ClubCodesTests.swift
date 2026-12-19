@@ -12,35 +12,35 @@ struct ClubCodesTests {
     }
 
     @Test func untilDecodesAndExpiresAfterCutoff() throws {
-        let reward = try JSONDecoder().decode(ClubReward.self, from: Data(#"{"styles":["seasonOne"],"until":838814400}"#.utf8))
+        let reward = try JSONDecoder().decode(ClubReward.self, from: Data(#"{"styles":["pioneer"],"until":838814400}"#.utf8))
         let cutoff = try Date("2027-08-01T12:00:00Z", strategy: .iso8601)
-        #expect(reward.styles == ["seasonOne"])
+        #expect(reward.styles == ["pioneer"])
         #expect(reward.until == cutoff)
         #expect(!reward.isExpired(at: cutoff.addingTimeInterval(-1)))
         #expect(reward.isExpired(at: cutoff.addingTimeInterval(1)))
-        #expect(ClubUnlocks([reward], now: cutoff.addingTimeInterval(86_400)).styles == ["seasonOne"])
-        #expect(!ClubReward(styles: ["seasonOne"]).isExpired(at: .distantFuture))
+        #expect(ClubUnlocks([reward], now: cutoff.addingTimeInterval(86_400)).styles == ["pioneer"])
+        #expect(!ClubReward(styles: ["pioneer"]).isExpired(at: .distantFuture))
     }
 
     @Test func sealedRewardKeepsUntil() throws {
-        let reward = ClubReward(styles: ["seasonOne"], titles: ["Erstausgabe"], until: Date(timeIntervalSinceReferenceDate: 838_814_400))
+        let reward = ClubReward(styles: ["pioneer"], titles: ["Erstausgabe"], until: Date(timeIntervalSinceReferenceDate: 838_814_400))
         let sealed = try ClubCodes.seal(reward, code: "1a2b-3c4d-5e6f")
         let opened = try ClubCodes.open("1A2B3C4D5E6F", in: [sealed.id: sealed.box]).reward
         #expect(opened.until == reward.until)
         #expect(opened == reward)
     }
 
-    @Test func seasonSamplesTakeTheComingWeekEveryThirdHour() {
+    @Test func pioneerSamplesTakeTheComingWeekEveryThirdHour() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let times = (-5..<200).map { now.timeIntervalSince1970 + Double($0) * 3600 }
         let pressure = times.indices.map { Double($0) }
-        let week = ClubRewardStore.seasonSamples(times: times, pressure: pressure, now: now)
+        let week = ClubRewardStore.pioneerSamples(times: times, pressure: pressure, now: now)
         #expect(week?.count == 56)
         #expect(week?.first == 5)
         #expect(week?[1] == 8)
         #expect(week?.last == 170)
-        #expect(ClubRewardStore.seasonSamples(times: Array(times.prefix(76)), pressure: pressure, now: now) == nil)
-        #expect(ClubRewardStore.seasonSamples(times: Array(times.prefix(77)), pressure: pressure, now: now)?.count == 24)
+        #expect(ClubRewardStore.pioneerSamples(times: Array(times.prefix(76)), pressure: pressure, now: now) == nil)
+        #expect(ClubRewardStore.pioneerSamples(times: Array(times.prefix(77)), pressure: pressure, now: now)?.count == 24)
     }
 
     @Test func unlocksMerge() {

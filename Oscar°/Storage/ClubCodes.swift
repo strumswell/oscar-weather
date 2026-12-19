@@ -57,7 +57,7 @@ enum ClubCodes {
         "75f529720cbbde9999bb93224bc42355": "7hyCEGIVHqTM9cqWcyP625OD5H8HwYRH7aAeaBdwdDHTQ3IAiQIi",
         "6cf23d6ba72661ab5b81c2454787c1c1": "tPsLReNE78dp39gpiucgHTOMurDbBtkSYOYZU3pmPsFQ6GjkXl+1",
         "c579ea33954cf534193fcce6a118d50e": "2s35mXvjgzVFadLwdEjL4mVHR7eZ9U/qxh9gBFSujtVNmKFo6CNiA50gNCC7TqLFEXom07fg2eePN3B8qe6lcolR0IRaNebsUljk",
-        "053f46b18b23085ce78c137fd580c657": "DVU1UIw8dbwp5iJaSmI4/LZn5D9upT2HvxnbQoyGyXuCdFoLXuVI/6LcLWfHIqODL5CXxB4iXm0bjFiwGsR1/axXIdXidyrjWafiBhYG5VxJIiW1ePdwW6piLrOMNww=",
+        "053f46b18b23085ce78c137fd580c657": "k+yjfAGwask5uYU4FS/8T3zHtC6eH3oE9S/GUn8iy1R+fTzFawCqxmGMrhzmz9oPD70r7lX0H/ZlEzj8pmGnwomumGKeTYH3w3t56C7B+t74h9bZxs4VHuIZPL+7",
     ]
 
     static func normalized(_ input: String) -> String {
@@ -107,10 +107,10 @@ final class ClubRewardStore {
     static let shared = ClubRewardStore()
 
     private(set) var redeemed: [String: ClubReward] = [:]
-    private(set) var seasonTrace: [Double] = []
+    private(set) var pioneerTrace: [Double] = []
 
     private static let key = "clubRewards"
-    private static let traceKey = "clubSeasonTrace"
+    private static let traceKey = "clubPioneerTrace"
     @ObservationIgnored private let cloud = NSUbiquitousKeyValueStore.default
 
     var unlocks: ClubUnlocks {
@@ -119,7 +119,7 @@ final class ClubRewardStore {
 
     private init() {
         merge(AppGroup.defaults.data(forKey: Self.key))
-        seasonTrace = AppGroup.defaults.array(forKey: Self.traceKey) as? [Double] ?? []
+        pioneerTrace = AppGroup.defaults.array(forKey: Self.traceKey) as? [Double] ?? []
         mergeCloud()
         NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
@@ -132,8 +132,8 @@ final class ClubRewardStore {
 
     private func mergeCloud() {
         merge(cloud.data(forKey: Self.key))
-        if seasonTrace.isEmpty, let trace = cloud.array(forKey: Self.traceKey) as? [Double], !trace.isEmpty {
-            seasonTrace = trace
+        if pioneerTrace.isEmpty, let trace = cloud.array(forKey: Self.traceKey) as? [Double], !trace.isEmpty {
+            pioneerTrace = trace
             AppGroup.defaults.set(trace, forKey: Self.traceKey)
         }
     }
@@ -157,15 +157,15 @@ final class ClubRewardStore {
         return reward
     }
 
-    func captureSeasonTrace(times: [Double], pressure: [Double], now: Date = .now) {
-        guard unlocks.styles.contains(MemberTier.seasonOne.rawValue), seasonTrace.isEmpty,
-              let trace = Self.seasonSamples(times: times, pressure: pressure, now: now) else { return }
-        seasonTrace = trace
+    func capturePioneerTrace(times: [Double], pressure: [Double], now: Date = .now) {
+        guard unlocks.styles.contains(MemberTier.pioneer.rawValue), pioneerTrace.isEmpty,
+              let trace = Self.pioneerSamples(times: times, pressure: pressure, now: now) else { return }
+        pioneerTrace = trace
         AppGroup.defaults.set(trace, forKey: Self.traceKey)
         cloud.set(trace, forKey: Self.traceKey)
     }
 
-    nonisolated static func seasonSamples(times: [Double], pressure: [Double], now: Date) -> [Double]? {
+    nonisolated static func pioneerSamples(times: [Double], pressure: [Double], now: Date) -> [Double]? {
         let upcoming = zip(times, pressure).filter { $0.0 >= now.timeIntervalSince1970 }.map { $0.1 }
         guard upcoming.count >= 72 else { return nil }
         return upcoming.prefix(168).enumerated().filter { $0.offset % 3 == 0 }.map { $0.element }
