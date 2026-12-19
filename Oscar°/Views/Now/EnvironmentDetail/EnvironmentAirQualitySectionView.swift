@@ -25,7 +25,7 @@ struct EnvironmentAirQualitySectionView: View {
             DetailCard {
                 EnvironmentDetailHeaderView(
                     title: "Luftqualität",
-                    value: currentAQI.map { String(Int($0)) } ?? "--",
+                    value: currentAQI.map { String(Int($0.rounded())) } ?? "--",
                     badge: currentAQIBadge,
                     color: currentAQIColor
                 )

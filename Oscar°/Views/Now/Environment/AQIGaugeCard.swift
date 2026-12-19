@@ -11,7 +11,7 @@ struct AQIGaugeCard: View {
             Gauge(value: metric.gaugeValue, in: 0...1) {
                 EmptyView()
             } currentValueLabel: {
-                Text("\(Int(metric.rawValue))")
+                Text("\(Int(metric.rawValue.rounded()))")
                     .foregroundStyle(metric.color)
             } minimumValueLabel: {
                 Text(metric.gaugeMinLabel)

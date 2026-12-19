@@ -69,7 +69,8 @@ struct StationTemperatureChart: View {
     let frame: StationChartFrame
 
     var body: some View {
-        let unit = SettingService.shared.temperatureUnit
+        let units = SettingService.shared.units
+        let unit = units.temperature
         let symbol = unit.symbol
         let lines = [
             StationChart.Line(points: points(history) { $0.dew_point_c.map(unit.value(fromCelsius:)) }, color: .mint, width: 1.5,
@@ -80,7 +81,7 @@ struct StationTemperatureChart: View {
         StationChartCard(title: "Temperatur und Taupunkt", legend: lines) {
             StationChart(
                 frame: frame, lines: lines, yDomain: paddedDomain(lines),
-                valueFormat: { "\($0.formatted(.number.precision(.fractionLength(1))))\(symbol)" },
+                valueFormat: { "\(units.number($0, digits: 1))\(symbol)" },
                 extremeFormat: { "\(Int($0.rounded()))°" }, showsExtremes: true)
         }
     }

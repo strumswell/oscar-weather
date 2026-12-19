@@ -2,6 +2,7 @@ import Foundation
 
 struct WidgetCity: Identifiable {
     static let currentLocationID = "current"
+    static let notificationPlaceID = "notification"
     private static let legacyCurrentLocationID = "__current__"
     private static let coordinateScale = 100_000.0
 

@@ -62,6 +62,7 @@ struct RootTabView: View {
                     }
             }
         }
+        .accessibilityHidden(OnboardingCoordinator.shared.isPresented)
         .sheet(item: $presentation.sheet, content: NowSheetView.init)
         .preferredColorScheme(windowScheme)
         .onOpenURL { pendingLink = $0 }
@@ -137,8 +138,9 @@ struct RootTabView: View {
     }
 
     private func selectPlace(of url: URL) -> Bool {
-        guard let id = url.oscarCityID,
-              let target = WidgetCity(id: id) else { return false }
+        guard let linkID = url.oscarCityID else { return false }
+        let id = linkID == WidgetCity.notificationPlaceID ? NotificationSettingsManager.shared.notificationPlaceID : linkID
+        guard let target = WidgetCity(id: id) else { return false }
         let cityService = CityService.shared
         if target.isCurrentLocation {
             guard LocationService.shared.gpsAuthorized, cityService.getSelectedCity() != nil else { return false }

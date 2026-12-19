@@ -189,7 +189,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir topluluk aynı tahmini birçok kez hesaplar. Her hesaplama biraz farklı değerlerle başlar. Burada %2$@ modelinden %1$lld hesaplama görüyorsunuz."
+            "value" : "Topluluk tahmininde aynı tahmin birçok kez hesaplanır. Her hesaplama biraz farklı değerlerle başlar. Burada %2$@ modelinden %1$lld hesaplama görüyorsunuz."
           }
         }
       }
@@ -269,7 +269,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hemfikir olmak doğru olmak anlamına gelmez. Tüm hesaplamalar aynı anda yanılıyor olabilir."
+            "value" : "Uyum, doğruluk anlamına gelmez. Tüm hesaplamalar aynı anda yanılıyor olabilir."
           }
         }
       }
@@ -285,7 +285,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hemfikir"
+            "value" : "Uyumlu"
           }
         }
       }
@@ -352,7 +352,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraki 90 dakika için radar tabanlı yağış"
+            "value" : "Önümüzdeki 90 dakika için radar tabanlı yağış"
           }
         }
       }
@@ -412,7 +412,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kısmen hemfikir"
+            "value" : "Kısmen uyumlu"
           }
         }
       }
@@ -428,7 +428,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hemfikir değil"
+            "value" : "Uyumsuz"
           }
         }
       }
@@ -476,7 +476,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hemfikir"
+            "value" : "uyumlu"
           }
         }
       }
@@ -492,7 +492,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kısmen hemfikir"
+            "value" : "kısmen uyumlu"
           }
         }
       }
@@ -508,7 +508,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hemfikir değil"
+            "value" : "uyumsuz"
           }
         }
       }
@@ -706,7 +706,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ ile %3$@ arası"
+            "value" : "%1$@: %2$@ ila %3$@"
           }
         }
       }
@@ -1470,7 +1470,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, %3$@. Bugün %4$@ ile %5$@ arası."
+            "value" : "%1$@: %2$@, %3$@. Bugün %4$@ ila %5$@."
           }
         }
       }
@@ -1655,7 +1655,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld-Day"
+            "value" : "%lld-Day Forecast"
           }
         },
         "tr" : {
@@ -2960,7 +2960,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Almanya ve sınır bölgelerini kapsayan 17 radar. Yaklaşık 2 saatlik kısa vadeli tahmini doğrudan DWD sağlar."
+            "value" : "Almanya ve sınır bölgelerini kapsayan 17 radar. Yaklaşık 2 saatlik anlık tahmini doğrudan DWD sağlar."
           }
         }
       }
@@ -3422,7 +3422,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bölüm ekleyin"
+            "value" : "Bölüm ekle"
           }
         }
       }
@@ -4091,7 +4091,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hava durumu servislerine istekler"
+            "value" : "Meteoroloji servislerine istekler"
           }
         }
       }
@@ -4179,7 +4179,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görünüm özelleştirme"
+            "value" : "Görünüm özelleştirildi"
           }
         }
       }
@@ -4223,7 +4223,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokunun"
+            "value" : "Dokun"
           }
         }
       }
@@ -4240,7 +4240,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All app icons except the original app icon were created with the help of AI tools. If you are a designer or just an enthusiast who would be willing to create a custom app icon, write me at design@bolte.id."
+            "value" : "All app icons except the original were made with the help of AI tools. If you are a designer or want to contribute an app icon, email me at design@bolte.id."
           }
         },
         "tr" : {
@@ -4429,7 +4429,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hava kalitesi indeksi %lld ile %lld arası, en yüksek %@"
+            "value" : "Hava kalitesi indeksi %lld ila %lld, en yüksek %@"
           }
         }
       }
@@ -4724,7 +4724,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yakında meteoroloji istasyonu yok"
+            "value" : "Yakınlarda meteoroloji istasyonu yok"
           }
         }
       }
@@ -4790,7 +4790,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ölçüm"
+            "value" : "ölçülen"
           }
         }
       }
@@ -5243,7 +5243,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outside model area, using auto."
+            "value" : "Outside the model area. Using Automatic."
           }
         },
         "tr" : {
@@ -5503,7 +5503,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications here"
+            "value" : "Use for Notifications"
           }
         },
         "tr" : {
@@ -5635,7 +5635,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place a bed, food bowl and scratching post from his menu. Press and hold, then drag to move them."
+            "value" : "Place a bed, food bowl and scratching post from his menu. Touch and hold, then drag to move them."
           }
         },
         "tr" : {
@@ -5968,7 +5968,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soil Temperature"
+            "value" : "Soil temperature"
           }
         },
         "tr" : {
@@ -6336,7 +6336,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlangıç"
+            "value" : "İlk açılış"
           }
         }
       }
@@ -6374,13 +6374,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thank you for trying out Oscar. So many years and so much heart went into this. I hope you like it at least as much as I do! Philipp"
+            "value" : "Thank you for trying out Oscar. So many years and so much heart went into this. I hope you like it as much as I do! Philipp. For Oscar, Daniela, Ursel, Werner, Reinhard and Sammy."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar'ı denediğiniz için teşekkür ederim. Buna uzun yıllar ve çok emek verdim. Umarım siz de en az benim kadar seversiniz! Philipp"
+            "value" : "Oscar'ı denediğiniz için teşekkür ederim. Buna uzun yıllar ve çok emek verdim. Umarım siz de benim kadar seversiniz! Philipp. Oscar, Daniela, Ursel, Werner, Reinhard ve Sammy için."
           }
         }
       }
@@ -6424,7 +6424,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O zaman Oscar hava durumunu tam burada gösterir ve yağmurdan önce haber verir."
+            "value" : "Böylece Oscar hava durumunu tam burada gösterir ve yağmurdan önce haber verir."
           }
         }
       }
@@ -6919,7 +6919,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The place name stays visible as a subtitle."
+            "value" : "The location name stays visible as a subtitle."
           }
         },
         "tr" : {
@@ -7025,7 +7025,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This list is only stored on this device. To have feedback deleted, email me its number."
+            "value" : "This list is only stored on this device. To have feedback deleted, send me its number."
           }
         },
         "tr" : {
@@ -7092,13 +7092,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The World Health Organization (WHO) recommends staying indoors between 11 a.m. and 4 p.m. and seeking shade at all other times. A tightly woven shirt, long trousers, sunscreen, sunglasses, and a wide-brimmed hat remain essential even in the shade."
+            "value" : "The World Health Organization (WHO) recommends staying indoors between 11 AM and 4 PM and seeking shade at all other times. A tightly woven shirt, long pants, sunscreen, sunglasses, and a wide-brimmed hat remain essential even in the shade."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya Sağlık Örgütü (WHO), 11.00 ile 16.00 saatleri arasında kapalı bir yerde kalınmasını ve diğer saatlerde de mutlaka gölge aranmasını önerir. Sık dokulu bir gömlek, uzun pantolon, güneş kremi, güneş gözlüğü ve geniş kenarlı bir şapka gölgede bile vazgeçilmezdir."
+            "value" : "Dünya Sağlık Örgütü (DSÖ), 11.00 ile 16.00 saatleri arasında kapalı bir yerde kalınmasını ve diğer saatlerde de mutlaka gölge aranmasını önerir. Sık dokulu bir gömlek, uzun pantolon, güneş kremi, güneş gözlüğü ve geniş kenarlı bir şapka gölgede bile vazgeçilmezdir."
           }
         }
       }
@@ -7121,7 +7121,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya Sağlık Örgütü (WHO), öğle saatlerinde gölgeye geçmeyi önerir. Güneşte gömlek, güneş kremi, güneş gözlüğü ve şapka gerekir."
+            "value" : "Dünya Sağlık Örgütü (DSÖ), öğle saatlerinde gölgeye geçmeyi önerir. Güneşte gömlek, güneş kremi, güneş gözlüğü ve şapka gerekir."
           }
         }
       }
@@ -7138,13 +7138,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The World Health Organization (WHO) advises avoiding outdoor stays between 11 a.m. and 4 p.m. In the sun and even in the shade, tightly woven clothing, long trousers, sunscreen, sunglasses, and a wide-brimmed hat are recommended."
+            "value" : "The World Health Organization (WHO) advises avoiding outdoor stays between 11 AM and 4 PM. In the sun and even in the shade, tightly woven clothing, long pants, sunscreen, sunglasses, and a wide-brimmed hat are recommended."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya Sağlık Örgütü (WHO), 11.00 ile 16.00 saatleri arasında dışarıda kalmaktan kaçınılmasını önerir. Güneşte ve gölgede sık dokulu bir gömlek, uzun pantolon, güneş kremi, güneş gözlüğü ve geniş kenarlı bir şapka önerilir."
+            "value" : "Dünya Sağlık Örgütü (DSÖ), 11.00 ile 16.00 saatleri arasında dışarıda kalmaktan kaçınılmasını önerir. Güneşte ve gölgede sık dokulu bir gömlek, uzun pantolon, güneş kremi, güneş gözlüğü ve geniş kenarlı bir şapka önerilir."
           }
         }
       }
@@ -7210,7 +7210,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çift dokunun"
+            "value" : "Çift dokun"
           }
         }
       }
@@ -7613,7 +7613,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanıtımı yeniden izleyin"
+            "value" : "Tanıtımı yeniden izle"
           }
         }
       }
@@ -7833,7 +7833,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Topluluk"
+            "value" : "Topluluk tahmini"
           }
         }
       }
@@ -8240,7 +8240,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yaklaşık on beş dakika önce."
+            "value" : "Yaklaşık on beş dakika önceden."
           }
         }
       }
@@ -8566,7 +8566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Almost every calculation says the same"
+            "value" : "Almost all calculations agree"
           }
         },
         "tr" : {
@@ -9242,6 +9242,28 @@
         }
       }
     },
+    "Gefrierender Nieselregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefrierender Nieselregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freezing drizzle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donan çisenti"
+          }
+        }
+      }
+    },
     "Gefrierender Regen" : {
       "localizations" : {
         "de" : {
@@ -9259,7 +9281,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dondurucu yağmur"
+            "value" : "Donan yağmur"
           }
         }
       }
@@ -9438,7 +9460,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu anda yakında ölçüm yok."
+            "value" : "Şu anda yakınlarda ölçüm yok."
           }
         }
       }
@@ -9566,7 +9588,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pets"
+            "value" : "Times petted"
           }
         },
         "tr" : {
@@ -9639,7 +9661,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gök gürültülü fırtına"
+            "value" : "Gök gürültülü sağanak"
           }
         }
       }
@@ -9731,7 +9753,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avustralya hava durumu servisinin küresel modeli."
+            "value" : "Avustralya meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -9753,7 +9775,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çin hava durumu servisinin küresel modeli."
+            "value" : "Çin meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -10789,6 +10811,54 @@
         }
       }
     },
+    "isobar.high" : {
+      "comment" : "Letter on the map at a high pressure centre.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y"
+          }
+        }
+      }
+    },
+    "isobar.low" : {
+      "comment" : "Letter on the map at a low pressure centre.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A"
+          }
+        }
+      }
+    },
     "Isobaren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11176,7 +11246,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not now"
+            "value" : "Not Now"
           }
         },
         "tr" : {
@@ -11198,7 +11268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colder than %@ of all %@ since %@."
+            "value" : "Colder than %@ of all years on %@ since %@."
           }
         },
         "tr" : {
@@ -11736,7 +11806,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Topluluk Verisi Yok"
+            "value" : "Topluluk Tahmini Verisi Yok"
           }
         }
       }
@@ -11863,7 +11933,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECMWF'nin yapay zeka tabanlı hava durumu modeli."
+            "value" : "ECMWF'nin yapay zeka tabanlı hava modeli."
           }
         }
       }
@@ -12150,7 +12220,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kısa vadeli tahmin"
+            "value" : "Anlık tahmin"
           }
         }
       }
@@ -12292,7 +12362,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last cold record"
+            "value" : "Latest cold record"
           }
         },
         "tr" : {
@@ -12314,7 +12384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last heat record"
+            "value" : "Latest heat record"
           }
         },
         "tr" : {
@@ -12409,7 +12479,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canlı ölçüm, kısa vadeli tahminle"
+            "value" : "Canlı ölçüm, anlık tahminle"
           }
         }
       }
@@ -12692,7 +12762,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belirgin Hava Uyarısı"
+            "value" : "Önemli Hava Uyarısı"
           }
         }
       }
@@ -12886,7 +12956,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usually here between 5 and 8 am"
+            "value" : "Usually here between 5 and 8 AM"
           }
         },
         "tr" : {
@@ -12908,7 +12978,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usually here between 10 pm and 2 am"
+            "value" : "Usually here between 10 PM and 2 AM"
           }
         },
         "tr" : {
@@ -12996,13 +13066,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weather stations, pollen, air quality, climate. Plus widgets and the Watch. Free, no ads."
+            "value" : "Weather stations, pollen, air quality, climate. Plus widgets and Apple Watch. Free, no ads."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meteoroloji istasyonları, polen, hava kalitesi, iklim. Ayrıca widget'lar ve Watch. Ücretsiz, reklamsız."
+            "value" : "Meteoroloji istasyonları, polen, hava kalitesi, iklim. Ayrıca widget'lar ve Apple Watch. Ücretsiz, reklamsız."
           }
         }
       }
@@ -13569,7 +13639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average Intensity"
+            "value" : "Average intensity"
           }
         },
         "tr" : {
@@ -13794,7 +13864,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To the left"
+            "value" : "Move left"
           }
         },
         "tr" : {
@@ -13838,7 +13908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To the right"
+            "value" : "Move right"
           }
         },
         "tr" : {
@@ -13977,7 +14047,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulusal hava durumu servisleri"
+            "value" : "Ulusal meteoroloji servisleri"
           }
         }
       }
@@ -14088,7 +14158,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri bildirim yazın"
+            "value" : "Geri bildirim yaz"
           }
         }
       }
@@ -14633,7 +14703,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the maps with the rain radar."
+            "value" : "Opens the map with the rain radar."
           }
         },
         "tr" : {
@@ -15244,7 +15314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search for a place"
+            "value" : "Search for a location"
           }
         },
         "tr" : {
@@ -15266,7 +15336,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search for a place…"
+            "value" : "Search for a location…"
           }
         },
         "tr" : {
@@ -15355,7 +15425,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place search"
+            "value" : "Location search"
           }
         },
         "tr" : {
@@ -15720,7 +15790,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar, haritadaki bulut katmanı için Avrupa Meteorolojik Uydu İşletim Örgütü EUMETSAT'ın uydu verilerini kullanır. Değiştirilmiş EUMETSAT Meteosat verileri içerir, 2026. Kullanım, EUMETSAT ile bir destek veya resmi bağlantı anlamına gelmez."
+            "value" : "Oscar, haritadaki bulut katmanı için Avrupa Meteoroloji Uyduları İşletme Teşkilatı EUMETSAT'ın uydu verilerini kullanır. Değiştirilmiş EUMETSAT Meteosat verileri içerir, 2026. Kullanım, EUMETSAT ile bir destek veya resmi bağlantı anlamına gelmez."
           }
         }
       }
@@ -16700,7 +16770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain and weather alerts are sent for this location."
+            "value" : "Rain alerts and weather warnings are sent for this location."
           }
         },
         "tr" : {
@@ -16716,7 +16786,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain and weather alerts are sent for this location. Choose another location to change this."
+            "value" : "Rain alerts and weather warnings are sent for this location. Choose another location to change this."
           }
         },
         "tr" : {
@@ -16760,7 +16830,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain radar"
+            "value" : "Rain Radar"
           }
         },
         "tr" : {
@@ -17484,7 +17554,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sulfur dioxide mainly results from burning sulfur-containing fuels in industry and power generation. It irritates the airways and is especially stressful for people with asthma."
+            "value" : "Sulfur dioxide mainly results from burning sulfur-containing fuels in industry and power generation. It irritates the airways and is especially harmful to people with asthma."
           }
         },
         "tr" : {
@@ -17818,13 +17888,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %@ was last this cool in %@ (%@)."
+            "value" : "%@ was last this cool in %@ (%@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir %@ en son %@ yılında bu kadar serindi (%@)."
+            "value" : "%@ en son %@ yılında bu kadar serindi (%@)."
           }
         }
       }
@@ -17840,7 +17910,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has never been this cool since %@."
+            "value" : "No year since %@ was this cool on this date."
           }
         },
         "tr" : {
@@ -17906,13 +17976,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %@ was last this warm in %@ (%@)."
+            "value" : "%@ was last this warm in %@ (%@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir %@ en son %@ yılında bu kadar sıcaktı (%@)."
+            "value" : "%@ en son %@ yılında bu kadar sıcaktı (%@)."
           }
         }
       }
@@ -17928,7 +17998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has never been this warm since %@."
+            "value" : "No year since %@ was this warm on this date."
           }
         },
         "tr" : {
@@ -18085,7 +18155,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miscellaneous"
+            "value" : "Other"
           }
         },
         "tr" : {
@@ -18291,7 +18361,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar varsayılan olarak en iyi hava durumu modelini otomatik seçer. İleri düzey kullanıcılar belirli bir modeli zorlayabilir."
+            "value" : "Oscar varsayılan olarak en iyi hava modelini otomatik seçer. İleri düzey kullanıcılar belirli bir modeli seçebilir."
           }
         }
       }
@@ -18313,7 +18383,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar varsayılan olarak her konum için en iyi modeli otomatik seçer ve birden fazla hava durumu servisini birleştirir. Çoğu kullanıcı için önerilir."
+            "value" : "Oscar varsayılan olarak her konum için en iyi modeli otomatik seçer ve birden fazla meteoroloji servisini birleştirir. Çoğu kullanıcı için önerilir."
           }
         }
       }
@@ -18373,7 +18443,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share location"
+            "value" : "Allow Location Access"
           }
         },
         "tr" : {
@@ -18423,7 +18493,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şiddetli"
+            "value" : "Kuvvetli"
           }
         }
       }
@@ -18948,7 +19018,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search for a place or pick a point on the map."
+            "value" : "Search for a location or pick a point on the map."
           }
         },
         "tr" : {
@@ -19589,7 +19659,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kuru"
+            "value" : "Yağış yok"
           }
         }
       }
@@ -20612,7 +20682,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla hava durumu servisini birleştirir."
+            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla meteoroloji servisini birleştirir."
           }
         }
       }
@@ -20672,7 +20742,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warmer than %@ of all %@ since %@."
+            "value" : "Warmer than %@ of all years on %@ since %@."
           }
         },
         "tr" : {
@@ -20738,7 +20808,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alerts"
+            "value" : "Warnings"
           }
         },
         "tr" : {
@@ -20760,7 +20830,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alerts opened"
+            "value" : "Warnings opened"
           }
         },
         "tr" : {
@@ -21217,7 +21287,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go pro and look at ensemble forecasts. They show many possible outcomes and how certain the forecast is."
+            "value" : "Look at ensemble forecasts like a pro. They show many possible outcomes and how certain the forecast is."
           }
         },
         "tr" : {
@@ -21509,7 +21579,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hava radarları şu anda nerede yağmur ya da kar yağdığını ölçer. Oscar, son görüntülerin hareketinden sonraki 1,5 ila 2 saati hesaplar. LIVE işaretinden sonraki her şey bu kısa vadeli tahmindir. Bu sürede yeni oluşan ya da dağılan sağanakları içermez."
+            "value" : "Hava radarları şu anda nerede yağmur ya da kar yağdığını ölçer. Oscar, son görüntülerin hareketinden sonraki 1,5 ila 2 saati hesaplar. LIVE işaretinden sonraki her şey bu anlık tahmindir. Bu sürede yeni oluşan ya da dağılan sağanakları içermez."
           }
         }
       }
@@ -22699,7 +22769,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search for a place"
+            "value" : "Search for a location"
           }
         },
         "tr" : {

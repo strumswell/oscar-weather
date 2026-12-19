@@ -105,9 +105,9 @@ struct EnvironmentGaugesView: View {
 
     private func accessibilityLabel(for metric: EnvironmentMetric) -> Text {
         if let subscriptLabel = metric.subscriptLabel {
-            return Text("\(metric.label) \(subscriptLabel), \(Int(metric.rawValue)), \(Text(LocalizedStringKey(metric.statusKey)))")
+            return Text("\(metric.label) \(subscriptLabel), \(Int(metric.rawValue.rounded())), \(Text(LocalizedStringKey(metric.statusKey)))")
         }
 
-        return Text("\(Text(LocalizedStringKey(metric.label))), \(Int(metric.rawValue)), \(Text(LocalizedStringKey(metric.statusKey)))")
+        return Text("\(Text(LocalizedStringKey(metric.label))), \(Int(metric.rawValue.rounded())), \(Text(LocalizedStringKey(metric.statusKey)))")
     }
 }

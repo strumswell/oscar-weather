@@ -41,7 +41,7 @@ struct AlertView: View {
 
 extension AlertView {
     func formattedHeadline(top: WeatherAlertInfo, count: Int) -> String {
-        let event = top.event.localizedUppercase
+        let event = top.event.uppercased()
         return count > 1 ? "\(event) (+\(count - 1))" : event
     }
 }

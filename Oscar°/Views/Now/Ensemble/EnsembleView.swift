@@ -148,7 +148,7 @@ private struct EnsembleInfoSheet: View {
     let modelName: String
 
     var body: some View {
-        InfoSheet(title: "Ensemble") {
+        InfoSheet(title: String(localized: "Ensemble")) {
             InfoSection("Wie einig sind die Berechnungen?") {
                 Text("Ein Ensemble berechnet dieselbe Vorhersage viele Male. Jede Berechnung startet mit leicht anderen Werten. Hier siehst du \(runs) Berechnungen von \(modelName).")
             }

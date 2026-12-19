@@ -26,7 +26,7 @@ enum CrashReporting {
         SentrySDK.start { options in
             options.dsn = "https://f6b7fe82cd8cd8bb11dc0dc38db42255@o4507143648772096.ingest.de.sentry.io/4507143650148432"
             options.debug = false
-            options.tracesSampleRate = 0.1
+            options.tracesSampleRate = 0.01
             options.tracePropagationTargets = []
 
             options.attachScreenshot = true
@@ -61,6 +61,7 @@ enum CrashReporting {
 
     private static func scrubbed(_ text: String) -> String {
         var text = text.replacing(#/\/notifications\/(?!register\b)[^\/?#\s]+/#, with: "/notifications/[id]")
+            .replacing(#/\/feedback\/[^\/?#\s]+/#, with: "/feedback/[id]")
         if let key = OpenMeteoCustomer.apiKey {
             text = text.replacingOccurrences(of: key, with: "[redacted]")
         }

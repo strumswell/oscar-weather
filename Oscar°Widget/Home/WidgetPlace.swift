@@ -18,7 +18,8 @@ struct WidgetPlace {
 
     func locationName() async -> String {
         if let name { return name }
-        return await LocationService.shared.getLocationName()
+        let geocoded = await LocationService.shared.getLocationName()
+        return geocoded.isEmpty ? String(localized: "Mein Standort") : geocoded
     }
 }
 

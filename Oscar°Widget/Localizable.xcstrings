@@ -210,7 +210,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ ile %3$@ arası"
+            "value" : "%1$@: %2$@ ila %3$@"
           }
         }
       }
@@ -731,7 +731,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıcaklık %1$@, bugün %2$@ ile %3$@ arası"
+            "value" : "Sıcaklık %1$@, bugün %2$@ ila %3$@"
           }
         }
       }
@@ -2013,6 +2013,28 @@
         }
       }
     },
+    "Gefrierender Nieselregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefrierender Nieselregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freezing drizzle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donan çisenti"
+          }
+        }
+      }
+    },
     "Gefrierender Regen" : {
       "localizations" : {
         "de" : {
@@ -2030,7 +2052,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dondurucu yağmur"
+            "value" : "Donan yağmur"
           }
         }
       }
@@ -2052,7 +2074,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ölçüm"
+            "value" : "ölçülen"
           }
         }
       }
@@ -2096,7 +2118,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu anda sulu kar"
+            "value" : "Sulu kar yağıyor"
           }
         }
       }
@@ -2140,7 +2162,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gök gürültülü fırtına"
+            "value" : "Gök gürültülü sağanak"
           }
         }
       }
@@ -2184,7 +2206,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avustralya hava durumu servisinin küresel modeli."
+            "value" : "Avustralya meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -2206,7 +2228,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çin hava durumu servisinin küresel modeli."
+            "value" : "Çin meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -2374,7 +2396,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün %1$@ ile %2$@ arası"
+            "value" : "Bugün %1$@ ila %2$@"
           }
         }
       }
@@ -2568,7 +2590,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colder than %@ of all %@ since %@."
+            "value" : "Colder than %@ of all years on %@ since %@."
           }
         },
         "tr" : {
@@ -2729,7 +2751,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yakında meteoroloji istasyonu yok"
+            "value" : "Yakınlarda meteoroloji istasyonu yok"
           }
         }
       }
@@ -2774,7 +2796,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECMWF'nin yapay zeka tabanlı hava durumu modeli."
+            "value" : "ECMWF'nin yapay zeka tabanlı hava modeli."
           }
         }
       }
@@ -3212,7 +3234,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next Hours"
+            "value" : "Next Few Hours"
           }
         },
         "tr" : {
@@ -3262,7 +3284,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulusal hava durumu servisleri"
+            "value" : "Ulusal meteoroloji servisleri"
           }
         }
       }
@@ -3612,7 +3634,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the maps with the rain radar."
+            "value" : "Opens the map with the rain radar."
           }
         },
         "tr" : {
@@ -3817,7 +3839,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraki 90 dakika için radar tabanlı yağış"
+            "value" : "Önümüzdeki 90 dakika için radar tabanlı yağış"
           }
         }
       }
@@ -4200,7 +4222,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu anda yağmur yağıyor"
+            "value" : "Yağmur yağıyor"
           }
         }
       }
@@ -4488,7 +4510,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu anda kar yağıyor"
+            "value" : "Kar yağıyor"
           }
         }
       }
@@ -4574,13 +4596,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %@ was last this cool in %@ (%@)."
+            "value" : "%@ was last this cool in %@ (%@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir %@ en son %@ yılında bu kadar serindi (%@)."
+            "value" : "%@ en son %@ yılında bu kadar serindi (%@)."
           }
         }
       }
@@ -4596,7 +4618,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has never been this cool since %@."
+            "value" : "No year since %@ was this cool on this date."
           }
         },
         "tr" : {
@@ -4618,13 +4640,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %@ was last this warm in %@ (%@)."
+            "value" : "%@ was last this warm in %@ (%@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir %@ en son %@ yılında bu kadar sıcaktı (%@)."
+            "value" : "%@ en son %@ yılında bu kadar sıcaktı (%@)."
           }
         }
       }
@@ -4640,7 +4662,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has never been this warm since %@."
+            "value" : "No year since %@ was this warm on this date."
           }
         },
         "tr" : {
@@ -4779,7 +4801,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şiddetli"
+            "value" : "Kuvvetli"
           }
         }
       }
@@ -4801,7 +4823,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şiddetli yağmur"
+            "value" : "Kuvvetli yağmur"
           }
         }
       }
@@ -4845,7 +4867,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şiddetli sulu kar"
+            "value" : "Kuvvetli sulu kar"
           }
         }
       }
@@ -5107,7 +5129,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kuru"
+            "value" : "Yağış yok"
           }
         }
       }
@@ -5286,7 +5308,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şimdilik kuru"
+            "value" : "Şimdilik yağış yok"
           }
         }
       }
@@ -5375,7 +5397,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla hava durumu servisini birleştirir."
+            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla meteoroloji servisini birleştirir."
           }
         }
       }
@@ -5391,7 +5413,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warmer than %@ of all %@ since %@."
+            "value" : "Warmer than %@ of all years on %@ since %@."
           }
         },
         "tr" : {

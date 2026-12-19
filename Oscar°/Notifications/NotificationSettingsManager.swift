@@ -227,6 +227,12 @@ final class NotificationSettingsManager: NSObject {
         return CityService.shared.cities[index]
     }
 
+    var notificationPlaceID: String {
+        notificationCity.map {
+            WidgetCity.makeID(latitude: $0.lat, longitude: $0.lon, name: $0.label ?? "")
+        } ?? WidgetCity.currentLocationID
+    }
+
     func isNotificationPlace(_ city: City?) -> Bool {
         guard enabled, let place = resolvedNotificationPlace else { return false }
         switch place {

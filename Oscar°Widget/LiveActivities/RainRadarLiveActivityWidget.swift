@@ -10,6 +10,7 @@ struct RainRadarLiveActivityWidget: Widget {
                 .background(RainActivityStyle.sky(for: model.phase))
                 .activityBackgroundTint(RainActivityStyle.skyBottom(for: model.phase))
                 .activitySystemActionForegroundColor(.white)
+                .widgetURL(RainActivityStyle.openURL)
         } dynamicIsland: { context in
             let model = RainActivityModel(context: context)
             return DynamicIsland {
@@ -252,7 +253,7 @@ private enum RainActivityStyle {
 
     static let dry = Color.white.opacity(0.2)
     static let past = Color.white.opacity(0.28)
-    static let openURL = URL.oscarRadar(nil)
+    static let openURL = URL.oscarRadar(WidgetCity.notificationPlaceID)
 }
 
 private struct RainActivityCard: View {

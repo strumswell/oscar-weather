@@ -23,24 +23,26 @@ struct DailyForecastEntry: TimelineEntry {
     var staleNote: String? = nil
 
     static var placeholder: DailyForecastEntry {
-        let samples: [(String, String, Double, Double, Double?)] = [
-            ("Heute", "sun.max.fill", 12, 22, nil),
-            ("Di", "cloud.sun.fill", 11, 18, 10),
-            ("Mi", "cloud.rain.fill", 13, 24, 60),
-            ("Do", "sun.max.fill", 14, 26, nil),
-            ("Fr", "sun.max.fill", 14, 25, nil),
-            ("Sa", "cloud.sun.fill", 12, 21, 20),
-            ("So", "cloud.fill", 11, 19, 30),
+        let samples: [(String, Double, Double, Double?)] = [
+            ("sun.max.fill", 12, 22, nil),
+            ("cloud.sun.fill", 11, 18, 10),
+            ("cloud.rain.fill", 13, 24, 60),
+            ("sun.max.fill", 14, 26, nil),
+            ("sun.max.fill", 14, 25, nil),
+            ("cloud.sun.fill", 12, 21, 20),
+            ("cloud.fill", 11, 19, 30),
         ]
+        let now = Date.now
         let days = samples.enumerated().map { index, sample in
-            DayForecast(
+            let date = Calendar.current.date(byAdding: .day, value: index, to: now) ?? now
+            return DayForecast(
                 id: index,
-                weekday: sample.0,
-                icon: sample.1,
-                precipProbability: sample.4,
+                weekday: index == 0 ? String(localized: "Heute") : date.formatted(.dateTime.weekday(.abbreviated)),
+                icon: sample.0,
+                precipProbability: sample.3,
                 precipSum: nil,
-                low: sample.2,
-                high: sample.3
+                low: sample.1,
+                high: sample.2
             )
         }
         return DailyForecastEntry(

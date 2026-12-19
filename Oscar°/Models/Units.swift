@@ -288,8 +288,11 @@ struct Units: Equatable {
         return "\(number(distance.area(fromSquareKilometers: squareKilometers), digits: 0)) \(distance.areaSymbol)"
     }
 
-    private func number(_ value: Double, digits: Int) -> String {
-        value.formatted(.number.grouping(.never).precision(.fractionLength(digits)))
+    func number(_ value: Double, digits: Int) -> String {
+        let style = FloatingPointFormatStyle<Double>.number.grouping(.never).precision(.fractionLength(digits))
+        let text = value.formatted(style)
+        guard value.sign == .minus, text == (-0.0).formatted(style) else { return text }
+        return 0.0.formatted(style)
     }
 }
 

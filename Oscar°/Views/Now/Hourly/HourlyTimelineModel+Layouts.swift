@@ -5,7 +5,7 @@ extension HourlyTimelineModel {
         let temperatureSymbol = units.temperature.symbol
         let temperatureFormat: (Double) -> String = { "\(Int($0.rounded()))\(temperatureSymbol)" }
         let temperatures = { (values: [Double]) in values.map(units.temperature.value(fromCelsius:)) }
-        let percentFormat: (Double) -> String = { "\(Int($0.rounded()))%" }
+        let percentFormat: (Double) -> String = { Int($0.rounded()).formatted(.percent) }
         let depthSymbol = units.precipitation.snowSymbol
         let depth = { (centimeters: Double) in
             units.precipitation.snow(fromCentimeters: centimeters).formatted(.number.precision(.fractionLength(0...1)))

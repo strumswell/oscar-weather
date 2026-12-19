@@ -34,6 +34,8 @@ enum WeatherConditionLabel {
             return String(localized: "Bedeckt")
         case 45, 48:
             return String(localized: "Nebel")
+        case 56, 57:
+            return String(localized: "Gefrierender Nieselregen")
         case 51...57:
             return String(localized: "Nieselregen")
         case 61...65:

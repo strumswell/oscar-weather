@@ -65,7 +65,7 @@ struct EnvironmentMetric: Identifiable {
 
     static func forUV(value: Double?) -> EnvironmentMetric? {
         guard let v = value else { return nil }
-        let idx = min(Int(v), uvColors.count - 1)
+        let idx = min(max(Int(v.rounded()), 0), uvColors.count - 1)
         let fraction = min(v / Double(uvColors.count - 1), 1.0)
         return EnvironmentMetric(
             id: "uv", label: "UV", subscriptLabel: nil,

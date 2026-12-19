@@ -198,17 +198,17 @@ struct PlacesWidget: Widget {
 
 extension PlacesEntry {
     static let previewRows: [Row] = [
-        Row(id: "leipzig", name: "Leipzig", status: "Teils bewölkt", icon: "cloud.sun.fill", temperature: 7,
+        Row(id: "leipzig", name: "Leipzig", status: String(localized: "Teils bewölkt"), icon: "cloud.sun.fill", temperature: 7,
             gradient: AtmosphereSampler.skyGradient(snapshot: .fallback)),
-        Row(id: "hamburg", name: "Hamburg", status: "Regen", icon: "cloud.rain.fill", temperature: 6,
+        Row(id: "hamburg", name: "Hamburg", status: String(localized: "Regen"), icon: "cloud.rain.fill", temperature: 6,
             gradient: AtmosphereSampler.skyGradient(snapshot: .twilight)),
-        Row(id: "muenchen", name: "München", status: "Klar", icon: "sun.max.fill", temperature: 9,
+        Row(id: "muenchen", name: "München", status: String(localized: "Klar"), icon: "sun.max.fill", temperature: 9,
             gradient: AtmosphereSampler.skyGradient(snapshot: .fallback)),
-        Row(id: "koeln", name: "Köln", status: "Bedeckt", icon: "cloud.fill", temperature: 8,
+        Row(id: "koeln", name: "Köln", status: String(localized: "Bedeckt"), icon: "cloud.fill", temperature: 8,
             gradient: AtmosphereSampler.skyGradient(snapshot: .twilight)),
-        Row(id: "dresden", name: "Dresden", status: "Nebel", icon: "cloud.fog.fill", temperature: 4,
+        Row(id: "dresden", name: "Dresden", status: String(localized: "Nebel"), icon: "cloud.fog.fill", temperature: 4,
             gradient: AtmosphereSampler.skyGradient(snapshot: .fallback)),
-        Row(id: "berlin", name: "Berlin", status: "Klar", icon: "moon.stars.fill", temperature: 5,
+        Row(id: "berlin", name: "Berlin", status: String(localized: "Klar"), icon: "moon.stars.fill", temperature: 5,
             gradient: AtmosphereSampler.skyGradient(snapshot: .twilight)),
     ]
 }

@@ -23,6 +23,15 @@ struct UnitsTests {
     }
 
     @Test
+    func preciseTemperatureNeverShowsNegativeZero() {
+        #expect(!Units.metric.preciseTemperatureString(273.1 - 273.15).contains("-"))
+        #expect(Units.metric.preciseTemperatureString(-0.1) != Units.metric.preciseTemperatureString(0.1))
+        var units = Units.metric
+        units.temperature = .fahrenheit
+        #expect(!units.preciseTemperatureString(-17.8).contains("-"))
+    }
+
+    @Test
     func windConvertsFromKilometersPerHour() {
         #expect(WindSpeedUnit.kmh.value(fromKilometersPerHour: 36) == 36)
         #expect(WindSpeedUnit.ms.value(fromKilometersPerHour: 36) == 10)

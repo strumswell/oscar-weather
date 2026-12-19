@@ -19,9 +19,7 @@ extension NotificationSettingsManager: @preconcurrency UNUserNotificationCenterD
         notificationLogger.info("Lifecycle: didReceive notification response; identifier=\(request.identifier, privacy: .public) actionIdentifier=\(response.actionIdentifier, privacy: .public)")
         UsageStatsStore.shared.record { $0.notificationsOpened += 1 }
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
-        let place = notificationCity.map {
-            WidgetCity.makeID(latitude: $0.lat, longitude: $0.lon, name: $0.label ?? "")
-        } ?? WidgetCity.currentLocationID
+        let place = notificationPlaceID
         switch request.content.userInfo["type"] as? String {
         case "rain_start", "rain_continuing", "rain_end": openedLink = .oscarRadar(place)
         case "weather_alert": openedLink = .oscarAlerts(place)

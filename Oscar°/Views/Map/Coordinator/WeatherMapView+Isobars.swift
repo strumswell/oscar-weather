@@ -73,7 +73,12 @@ extension WeatherMapView.Coordinator {
 
     private func relabelIsobars(_ shape: MLNShape, units: Units) {
         guard let collection = shape as? MLNShapeCollectionFeature else { return }
+        let high = String(localized: "isobar.high")
+        let low = String(localized: "isobar.low")
         for case let feature as MLNFeature in collection.shapes {
+            if let kind = feature.attribute(forKey: "kind") as? String {
+                feature.attributes["centerLabel"] = kind == "H" ? high : kind == "T" ? low : kind
+            }
             guard let hectopascals = (feature.attribute(forKey: "level") ?? feature.attribute(forKey: "value")) as? NSNumber
             else { continue }
             feature.attributes["label"] = units.pressureNumber(hectopascals.doubleValue)
@@ -182,7 +187,7 @@ extension WeatherMapView.Coordinator {
         let centers = MLNSymbolStyleLayer(
             identifier: WeatherMapView.isobarCenterLayerID(buffer), source: source)
         centers.predicate = isCenter
-        centers.text = NSExpression(forKeyPath: "kind")
+        centers.text = NSExpression(forKeyPath: "centerLabel")
         centers.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
         centers.textFontSize = NSExpression(forConstantValue: 24)
         centers.textColor = centerColor

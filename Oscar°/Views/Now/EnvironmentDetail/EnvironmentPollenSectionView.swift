@@ -61,7 +61,7 @@ struct EnvironmentPollenSectionView: View {
 
                         LabeledContent {
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text("\(Int(pollen.value))")
+                                Text("\(Int(pollen.value.rounded()))")
                                     .fontWeight(.semibold)
                                     .foregroundStyle(pollen.color)
 

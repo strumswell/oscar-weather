@@ -1141,6 +1141,28 @@
         }
       }
     },
+    "Gefrierender Nieselregen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefrierender Nieselregen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freezing drizzle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donan çisenti"
+          }
+        }
+      }
+    },
     "Gefrierender Regen" : {
       "localizations" : {
         "en" : {
@@ -1152,7 +1174,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dondurucu yağmur"
+            "value" : "Donan yağmur"
           }
         }
       }
@@ -1168,7 +1190,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gök gürültülü fırtına"
+            "value" : "Gök gürültülü sağanak"
           }
         }
       }
@@ -1212,7 +1234,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avustralya hava durumu servisinin küresel modeli."
+            "value" : "Avustralya meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -1234,7 +1256,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çin hava durumu servisinin küresel modeli."
+            "value" : "Çin meteoroloji servisinin küresel modeli."
           }
         }
       }
@@ -1528,7 +1550,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECMWF'nin yapay zeka tabanlı hava durumu modeli."
+            "value" : "ECMWF'nin yapay zeka tabanlı hava modeli."
           }
         }
       }
@@ -1715,7 +1737,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulusal hava durumu servisleri"
+            "value" : "Ulusal meteoroloji servisleri"
           }
         }
       }
@@ -2137,7 +2159,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şiddetli"
+            "value" : "Kuvvetli"
           }
         }
       }
@@ -2258,7 +2280,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kuru"
+            "value" : "Yağış yok"
           }
         }
       }
@@ -2341,7 +2363,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla hava durumu servisini birleştirir."
+            "value" : "Dünya genelinde her konum için otomatik olarak en iyi modeli seçer ve birden fazla meteoroloji servisini birleştirir."
           }
         }
       }

@@ -109,23 +109,23 @@ final class HourlyTimelineModel {
         winddirection = hourly?.winddirection_10m ?? []
         windspeed80 = Self.leading(hourly?.windspeed_80m)
         windspeed120 = hourly?.windspeed_120m ?? []
-        windspeed180 = Self.filled(hourly?.windspeed_180m)
+        windspeed180 = Self.leading(hourly?.windspeed_180m)
         pressure = hourly?.pressure_msl ?? []
         humidity = hourly?.relativehumidity_2m ?? []
         cloudcover = hourly?.cloudcover ?? []
         cloudLow = hourly?.cloudcover_low ?? []
         cloudMid = hourly?.cloudcover_mid ?? []
         cloudHigh = hourly?.cloudcover_high ?? []
-        soilTemperature0 = Self.filled(hourly?.soil_temperature_0cm)
-        soilTemperature6 = Self.filled(hourly?.soil_temperature_6cm)
-        soilTemperature18 = Self.filled(hourly?.soil_temperature_18cm)
-        soilTemperature54 = Self.filled(hourly?.soil_temperature_54cm)
+        soilTemperature0 = Self.leading(hourly?.soil_temperature_0cm)
+        soilTemperature6 = Self.leading(hourly?.soil_temperature_6cm)
+        soilTemperature18 = Self.leading(hourly?.soil_temperature_18cm)
+        soilTemperature54 = Self.leading(hourly?.soil_temperature_54cm)
         soilMoisture = [
-            Self.filled(hourly?.soil_moisture_27_81cm),
-            Self.filled(hourly?.soil_moisture_9_27cm),
-            Self.filled(hourly?.soil_moisture_3_9cm),
-            Self.filled(hourly?.soil_moisture_1_3cm),
-            Self.filled(hourly?.soil_moisture_0_1cm),
+            Self.leading(hourly?.soil_moisture_27_81cm),
+            Self.leading(hourly?.soil_moisture_9_27cm),
+            Self.leading(hourly?.soil_moisture_3_9cm),
+            Self.leading(hourly?.soil_moisture_1_3cm),
+            Self.leading(hourly?.soil_moisture_0_1cm),
         ]
         et0 = hourly?.et0_fao_evapotranspiration ?? []
         layoutCache = [:]
@@ -148,14 +148,6 @@ final class HourlyTimelineModel {
 
     private static func leading(_ values: [Double?]?) -> [Double] {
         (values ?? []).prefix { $0 != nil }.compactMap { $0 }
-    }
-
-    private static func filled(_ values: [Double?]?) -> [Double] {
-        var last = 0.0
-        return (values ?? []).map { value in
-            if let value { last = value }
-            return last
-        }
     }
 
     func sample(_ values: [Double]) -> Double? {

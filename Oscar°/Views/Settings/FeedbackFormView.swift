@@ -160,18 +160,19 @@ struct FeedbackFormView: View {
     Task {
       do {
         let response = try await APIClient.shared.submitFeedback(request)
-        guard let id = UUID(uuidString: response.id) else {
-          phase = .failed
-          return
-        }
+        guard let id = UUID(uuidString: response.id) else { throw URLError(.badServerResponse) }
         SentFeedback.insert(SentFeedback(id: id, ref: response.ref, title: request.title, sentAt: .now, status: .new))
         Haptics.success()
         onSent()
         dismiss()
       } catch FeedbackError.rateLimited {
         phase = .rateLimited
+        Haptics.error()
+        AccessibilityNotification.Announcement(String(localized: "Zu viele Nachrichten in kurzer Zeit. Versuch es später noch einmal.")).post()
       } catch {
         phase = .failed
+        Haptics.error()
+        AccessibilityNotification.Announcement(String(localized: "Senden hat nicht geklappt. Dein Text bleibt hier.")).post()
       }
     }
   }

@@ -14,7 +14,7 @@ struct NowView: View {
     @Environment(Location.self) private var location: Location
     @Environment(NowPresentationCoordinator.self) private var presentation
     @Environment(\.scenePhase) private var scenePhase
-    @State private var tapCount = 0
+    @State private var debugTaps: [Date] = []
     private let onboarding = OnboardingCoordinator.shared
     @State private var atmosphereDebug = AtmosphereDebugState()
     @State private var snapshotCache = AtmosphereSnapshotCache()
@@ -23,6 +23,7 @@ struct NowView: View {
     @State private var spinnerShownAt: Date?
     private var stageSize: CGSize? { presentation.forecastSize }
 
+    private static let debugConsoleEnabled = false
     private static let scrollTopPadding: CGFloat = 40
     private static let firstPageOvershoot: CGFloat = 48
 
@@ -111,7 +112,7 @@ struct NowView: View {
                 refreshIndicator
                 HeadView()
                     .padding(.top, 35)
-                    .debugConsoleTap(countDebugTap)
+                    .simultaneousGesture(TapGesture().onEnded { countDebugTap() }, isEnabled: Self.debugConsoleEnabled)
                     .headCat()
                 sectionList(sections.prefix(firstPageCount))
             }
@@ -127,7 +128,7 @@ struct NowView: View {
         VStack(alignment: .leading, spacing: 0) {
             HeadView(compact: true)
                 .fixedSize(horizontal: false, vertical: true)
-                .debugConsoleTap(countDebugTap)
+                .simultaneousGesture(TapGesture().onEnded { countDebugTap() }, isEnabled: Self.debugConsoleEnabled)
                 .headCat()
             sectionList(stageSections[...])
         }
@@ -301,9 +302,10 @@ private struct WeatherUnavailableView: View {
 
 extension NowView {
     private func countDebugTap() {
-        tapCount += 1
-        guard tapCount == 10 else { return }
-        tapCount = 0
+        let now = Date.now
+        debugTaps = debugTaps.filter { now.timeIntervalSince($0) < 3 } + [now]
+        guard debugTaps.count >= 10 else { return }
+        debugTaps = []
         weather.debug.toggle()
         Haptics.impact()
     }
@@ -312,11 +314,5 @@ extension NowView {
         settingsService.showRadarLayer()
         Haptics.impact()
         presentation.selectedTab = .maps
-    }
-}
-
-private extension View {
-    func debugConsoleTap(_ action: @escaping () -> Void) -> some View {
-        simultaneousGesture(TapGesture().onEnded(action))
     }
 }

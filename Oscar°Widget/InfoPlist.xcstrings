@@ -60,7 +60,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar uses it to show the weather where you are, also in your widgets when the app is closed. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
+            "value" : "Oscar uses your location to show the weather where you are, including in your widgets when the app is closed. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
           }
         },
         "tr" : {
@@ -83,7 +83,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oscar uses it to show the weather where you are. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
+            "value" : "Oscar uses your location to show the weather where you are. For forecasts and radar, your location is sent to Open-Meteo and Oscar's server, rounded to about 100 m. Apple determines the place name. More at oscars.love/privacy."
           }
         },
         "tr" : {
