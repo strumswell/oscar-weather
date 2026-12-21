@@ -23,7 +23,7 @@ struct MemberStatusTests {
 
     @Test func founderNeedsEvidenceBeforePublicRelease() {
         let release = TestFlightMembership.publicReleaseDate
-        #expect(release == (try? Date("2026-12-28T00:00:00Z", strategy: .iso8601)))
+        #expect(release == (try? Date("2026-12-21T22:00:00Z", strategy: .iso8601)))
         let before = release.addingTimeInterval(-86_400)
         let after = release.addingTimeInterval(86_400)
 

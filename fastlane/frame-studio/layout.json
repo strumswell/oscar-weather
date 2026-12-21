@@ -39,13 +39,13 @@
       "extraTexts": [
         {
           "text": {
-            "de-DE": "Deine Vorhersage\nvom Wetterdienst",
-            "en-US": "Your forecast from weather services"
+            "de-DE": "Deine Vorhersage\nvon DWD, ECMWF & Co.",
+            "en-US": "Your forecast\nfrom NOAA, DWD & Co."
           },
           "x": 60,
           "y": 282,
           "width": 1200,
-          "size": 130,
+          "size": 112,
           "font": "/System/Library/Fonts/SFNSRounded.ttf",
           "fontWeight": 500,
           "color": "#FAFAFA",
@@ -666,8 +666,8 @@
           },
           {
             "text": {
-              "de-DE": "Deine Vorhersage vom Wetterdienst",
-              "en-US": "Your forecast from weather services"
+              "de-DE": "Deine Vorhersage von DWD, ECMWF & Co.",
+              "en-US": "Your forecast from NOAA, DWD & Co."
             },
             "x": 125,
             "y": 194,

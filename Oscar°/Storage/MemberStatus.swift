@@ -140,7 +140,7 @@ struct MemberStatus: Equatable {
 }
 
 enum TestFlightMembership {
-    static let publicReleaseDate = Date(timeIntervalSince1970: 1_798_416_000)
+    static let publicReleaseDate = Date(timeIntervalSince1970: 1_797_890_400)
 
     private static let keychain = KeychainStore(service: "oscar.member")
     private static let keychainKey = "founderSince"
