@@ -1,5 +1,5 @@
 "01_now_rain" = "Oscar°";
-"02_forecast" = "Im Stundentakt\nvon DWD, ECMWF und Co.";
+"02_forecast" = "Im Stundentakt\nfür 12 Tage";
 "03_map_radar" = "Live-Radar mit\nRegenalarm";
 "04_map_temp" = "Wetterkarten\nzum Vorspulen";
 "05_ensemble" = "Wie sicher ist\ndie Vorhersage?";

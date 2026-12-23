@@ -1,0 +1,39 @@
+name: Draft release
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-release
+  cancel-in-progress: true
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(ci_scripts/next_version.sh)
+          last=$(git describe --tags --abbrev=0 --match 'v*.*.*')
+
+          section() {
+            lines=$(git log "$last.." --no-merges --format=%s | sed -nE "s/^$2(\(.*\))?!?: /- /p")
+            if [ -n "$lines" ]; then printf '## %s\n%s\n\n' "$1" "$lines"; fi
+          }
+          { section New feat; section Fixed fix; } > "$RUNNER_TEMP/notes.md"
+
+          args=(--draft --title "$version" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md")
+          draft=$(gh release list --json tagName,isDraft --jq 'map(select(.isDraft))[0].tagName // empty')
+          if [ -n "$draft" ]; then
+            gh release edit "$draft" --tag "v$version" "${args[@]}"
+          else
+            gh release create "v$version" "${args[@]}"
+          fi
