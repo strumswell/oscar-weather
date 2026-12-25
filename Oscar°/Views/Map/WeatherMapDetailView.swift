@@ -10,7 +10,6 @@ struct WeatherMapDetailView: View {
     var onDone: () -> Void = {}
     @Environment(Location.self) private var location: Location
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(NowPresentationCoordinator.self) private var presentation: NowPresentationCoordinator?
     @State private var layers = MapLayers()
     @State private var tappedAlerts: TappedAlerts?
@@ -33,6 +32,14 @@ struct WeatherMapDetailView: View {
     }
 
     var body: some View {
+        if #available(iOS 27.1, *) {
+            SideBarReader(content: screen)
+        } else {
+            screen(hasSideBar: false)
+        }
+    }
+
+    private func screen(hasSideBar: Bool) -> some View {
         ZStack {
             WeatherMapView(
                 settingsService: settingsService,
@@ -101,9 +108,11 @@ struct WeatherMapDetailView: View {
                                    modelGridState: modelGridState)
                     .padding(12)
                     Spacer()
-                    mapControlStack
-                        .padding(.trailing)
-                        .padding(.top)
+                    if !hasSideBar {
+                        mapControlStack
+                            .padding(.trailing)
+                            .padding(.top)
+                    }
                 }
                 Spacer()
             }
@@ -186,7 +195,12 @@ struct WeatherMapDetailView: View {
         .onDisappear {
             layers.pause()
         }
-        .ignoresSafeArea(edges: horizontalSizeClass == .regular ? .top : [])
+        .toolbar {
+            if hasSideBar {
+                sideBarControls
+            }
+        }
+        .toolbarVisibility(hasSideBar ? .automatic : .hidden, for: .navigationBar)
         .sheet(item: $tappedAlerts) { tapped in
             AlertInfoSheet(alerts: tapped.alerts)
                 .preferredColorScheme(sheetScheme)
@@ -250,9 +264,7 @@ struct WeatherMapDetailView: View {
             .accessibilityIdentifier("map.layerPicker")
             Divider()
                 .frame(width: 26)
-            Button {
-                NotificationCenter.default.post(name: .mapCenterOnUser, object: nil)
-            } label: {
+            Button(action: centerOnUser) {
                 Image(systemName: "location")
                     .font(.system(size: 18, weight: .semibold))
                     .frame(width: 46, height: 46)
@@ -298,6 +310,29 @@ struct WeatherMapDetailView: View {
         .glassEffect(.regular, in: Capsule())
     }
 
+    @ToolbarContentBuilder
+    private var sideBarControls: some ToolbarContent {
+        @Bindable var settings = settingsService
+        let model = settingsService.oscarRadarRegion.continuationLayer
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button("Kartenebenen", systemImage: "map.fill", action: presentLayerPicker)
+                .accessibilityIdentifier("map.layerPicker")
+            Button("Auf meinen Standort zentrieren", systemImage: "location", action: centerOnUser)
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Toggle("Webcams", systemImage: "web.camera", isOn: $settings.mapWebcams)
+            if settingsService.oscarRadarLayer {
+                Toggle("Bewegungspfeile", systemImage: "arrow.up.right", isOn: $settings.radarMotionArrows)
+                Toggle("+\(model.horizonHours)h", systemImage: "clock.arrow.trianglehead.clockwise.rotate.90.path.dotted", isOn: $settings.radarModelContinuation)
+                    .accessibilityLabel(Text("Mit \(model.shortSourceLabel) fortsetzen"))
+            }
+        }
+    }
+
+    private func centerOnUser() {
+        NotificationCenter.default.post(name: .mapCenterOnUser, object: nil)
+    }
+
     private func presentLayerPicker() {
         presentation?.selectLayer = { activate(radar: $0, model: $1) }
         presentation?.isLayerPickerPresented = true
@@ -317,6 +352,16 @@ struct WeatherMapDetailView: View {
         settingsService.activeTileLayer = model
         settingsService.cloudLayerActive = clouds
         layers.syncCloudActivation()
+    }
+}
+
+@available(iOS 27.1, *)
+private struct SideBarReader<Content: View>: View {
+    @Environment(\.toolbarVerticalEdge) private var edge
+    @ViewBuilder let content: (Bool) -> Content
+
+    var body: some View {
+        content(edge != nil)
     }
 }
 

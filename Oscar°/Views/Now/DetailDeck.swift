@@ -1,5 +1,27 @@
 import SwiftUI
 
+struct DetailDeckScroll<Row: Hashable, Deck: View>: View {
+    let expandedRow: Row?
+    @ViewBuilder let deck: Deck
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            deck
+
+            ScrollViewReader { proxy in
+                ScrollView { deck }
+                    .clipShape(.rect(cornerRadius: 22, style: .continuous))
+                    .task(id: expandedRow) {
+                        guard let expandedRow else { return }
+                        withAnimation(.snappy) { proxy.scrollTo(expandedRow) }
+                    }
+            }
+        }
+        .padding(.horizontal, 16)
+        .layoutPriority(1)
+    }
+}
+
 struct DetailDeckCaption<Accessory: View>: View {
     let eyebrow: String
     let title: String

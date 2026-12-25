@@ -93,8 +93,9 @@ private struct HourlyContent: View {
                     .padding(.horizontal, 18)
                     .padding(.bottom, 14)
 
-                HourlyDeck(model: model, expandedLens: $expandedLens)
-                    .padding(.horizontal, 16)
+                DetailDeckScroll(expandedRow: expandedLens) {
+                    HourlyDeck(model: model, expandedLens: $expandedLens)
+                }
 
                 HourlyTimelineMinimap(model: model)
                     .padding(.horizontal, 16)

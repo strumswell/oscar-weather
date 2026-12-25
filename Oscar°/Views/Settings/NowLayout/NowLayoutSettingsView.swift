@@ -8,6 +8,7 @@ struct NowLayoutSettingsView: View {
     @Environment(Weather.self) private var weather
     private let settingsService = SettingService.shared
     @State private var part: Part = .metrics
+    @State private var isNarrow = false
 
     private var isDefault: Bool {
         settingsService.arrangementsAreDefault
@@ -35,10 +36,12 @@ struct NowLayoutSettingsView: View {
                     .padding(16)
                 metricsList
             case .sections:
-                NowLayoutCanvas()
+                NowLayoutCanvas(frames: isNarrow ? Array(LayoutFrame.device.prefix(1)) : LayoutFrame.device)
+                    .id(isNarrow)
                     .padding(.vertical, 16)
             }
         }
+        .onGeometryChange(for: Bool.self, of: { $0.size.width < 480 }) { isNarrow = $0 }
         .background(Color(uiColor: .systemGroupedBackground))
         .environment(\.editMode, .constant(.active))
         .navigationTitle("Ansicht")

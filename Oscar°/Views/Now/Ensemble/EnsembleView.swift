@@ -95,8 +95,9 @@ private struct EnsembleContent: View {
                     .padding(.horizontal, 18)
                         .padding(.bottom, 14)
 
-                    EnsembleDeck(state: state, expandedLens: $expandedLens)
-                        .padding(.horizontal, 16)
+                    DetailDeckScroll(expandedRow: expandedLens) {
+                        EnsembleDeck(state: state, expandedLens: $expandedLens)
+                    }
 
                     EnsembleRail(state: state)
                         .padding(.horizontal, 16)

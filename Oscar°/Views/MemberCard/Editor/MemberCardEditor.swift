@@ -25,6 +25,7 @@ struct MemberCardEditor: View {
     @State private var strokes = MemberCardSignature.decode(UserDefaults.standard.data(forKey: MemberCard.signatureKey) ?? Data())
     @State private var width: CGFloat = 340
     @State private var showsLab = false
+    @State private var isDraggingSticker = false
     @State private var titleTaps: [Date] = []
     @AppStorage(MemberStatus.titleKey) private var chosenTitle: String?
     @AppStorage(MemberStatus.styleKey) private var chosenStyle: String?
@@ -62,7 +63,8 @@ struct MemberCardEditor: View {
                 }
                 .padding(20)
             }
-            .scrollDisabled(tab == .stickers || tab == .signature)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDisabled(isDraggingSticker)
             .background { MemberCardGlow(style: status.style) }
             .navigationTitle(Text("Deine Karte"))
             .toolbarTitleDisplayMode(.inline)
@@ -98,7 +100,7 @@ struct MemberCardEditor: View {
 
     private var card: some View {
         MemberCardFlip(angle: tab == .signature ? 180 : 0) {
-            MemberCardStickerEditor(status: status, width: width, motion: motion, isActive: tab == .stickers)
+            MemberCardStickerEditor(status: status, width: width, motion: motion, isActive: tab == .stickers, isDragging: $isDraggingSticker)
         } back: {
             MemberCardBack(
                 tier: status.style,

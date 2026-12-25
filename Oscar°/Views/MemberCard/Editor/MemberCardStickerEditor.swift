@@ -12,6 +12,7 @@ struct MemberCardStickerEditor: View {
     let width: CGFloat
     let motion: MemberCardMotion
     let isActive: Bool
+    @Binding var isDragging: Bool
 
     private let stickerStore = MemberCardStickerStore()
 
@@ -46,6 +47,7 @@ struct MemberCardStickerEditor: View {
             }
         }
         .coordinateSpace(.named(Self.coordinateSpaceName))
+        .onChange(of: activeDrag != nil) { isDragging = $1 }
         .simultaneousGesture(
             MagnifyGesture()
                 .simultaneously(with: RotateGesture())

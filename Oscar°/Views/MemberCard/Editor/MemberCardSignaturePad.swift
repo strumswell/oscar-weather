@@ -30,7 +30,7 @@ struct MemberCardSignaturePad: View {
                 }
             }
             .contentShape(.rect)
-            .gesture(
+            .highPriorityGesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         let raw = CGPoint(

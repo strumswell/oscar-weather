@@ -51,7 +51,7 @@ struct ClassicNavigationBar: View {
                 .overlay(alignment: .top) { Color.white.opacity(0.5).frame(height: 1) }
                 .overlay(alignment: .bottom) { Color(hex: 0x2D3A4D).frame(height: 1) }
                 .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1)
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: [.top, .horizontal])
         }
     }
 

@@ -66,7 +66,7 @@ struct ClassicMapChrome: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 48)
-        .background { classicBarGradient().ignoresSafeArea(edges: .top) }
+        .background { classicBarGradient().ignoresSafeArea(edges: [.top, .horizontal]) }
     }
 
     private var toolbar: some View {
@@ -97,7 +97,7 @@ struct ClassicMapChrome: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background { classicBarGradient().ignoresSafeArea(edges: .bottom) }
+        .background { classicBarGradient().ignoresSafeArea(edges: [.bottom, .horizontal]) }
     }
 
     private var timeSlider: some View {

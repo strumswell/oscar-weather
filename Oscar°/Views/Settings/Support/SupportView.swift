@@ -89,6 +89,7 @@ struct SupportView: View {
                 endPoint: .bottom
             )
             .frame(height: Self.featherHeight)
+            .ignoresSafeArea(.container, edges: .horizontal)
         }
     }
 
@@ -150,7 +151,11 @@ struct SupportView: View {
         }
         .padding(.bottom, 32)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .systemBackground).padding(.bottom, -1000))
+        .background {
+            Color(uiColor: .systemBackground)
+                .padding(.bottom, -1000)
+                .ignoresSafeArea(.container, edges: .horizontal)
+        }
     }
 }
 

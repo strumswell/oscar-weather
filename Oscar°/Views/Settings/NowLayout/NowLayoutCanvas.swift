@@ -7,7 +7,7 @@ struct NowLayoutCanvas: View {
     private static let frameSpacing: CGFloat = 14
     private static let captionHeight: CGFloat = 16
     private let settingsService = SettingService.shared
-    private let frames = LayoutFrame.device
+    let frames: [LayoutFrame]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drag: SectionDrag?

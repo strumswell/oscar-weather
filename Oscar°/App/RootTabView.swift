@@ -37,9 +37,11 @@ struct RootTabView: View {
                         NowView()
                     }
                     Tab("Karten", systemImage: "globe.europe.africa", value: AppTab.maps) {
-                        WeatherMapDetailView(settingsService: settingsService)
-                            .tint(.primary)
-                            .environment(\.colorScheme, .dark)
+                        NavigationStack {
+                            WeatherMapDetailView(settingsService: settingsService)
+                        }
+                        .tint(.primary)
+                        .environment(\.colorScheme, .dark)
                     }
                 }
                 .tabBarMinimizeBehavior(horizontalSizeClass == .regular || presentation.selectedTab == .maps || presentation.isNudgeOut ? .never : .onScrollDown)

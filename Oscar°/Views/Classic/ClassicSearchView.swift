@@ -48,7 +48,7 @@ struct ClassicSearchView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 12)
-            .background { classicBarGradient().ignoresSafeArea(edges: .top) }
+            .background { classicBarGradient().ignoresSafeArea(edges: [.top, .horizontal]) }
 
             List(results, id: \.id) { result in
                 Button {
