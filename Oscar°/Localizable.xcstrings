@@ -5431,6 +5431,28 @@
         }
       }
     },
+    "Beides funktioniert auch einzeln." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beides funktioniert auch einzeln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each one also works on its own."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her biri tek başına da çalışır."
+          }
+        }
+      }
+    },
     "Beifuß" : {
       "comment" : "Pollen type name",
       "localizations" : {
@@ -7098,6 +7120,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tava ısındı."
+          }
+        }
+      }
+    },
+    "Die Regen-Live-Aktivität funktioniert trotzdem." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regen-Live-Aktivität funktioniert trotzdem."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rain Live Activity still works."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur Canlı Etkinliği yine de çalışır."
           }
         }
       }
@@ -12533,6 +12577,28 @@
         }
       }
     },
+    "Live-Aktivität" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activity"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canlı Etkinlik"
+          }
+        }
+      }
+    },
     "Live-Aktivitäten ausgeschaltet" : {
       "localizations" : {
         "en" : {
@@ -13501,6 +13567,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir haftalık öğle yemeği. Su kaynıyor."
+          }
+        }
+      }
+    },
+    "Mitteilung" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim"
           }
         }
       }
@@ -16613,6 +16701,28 @@
         }
       }
     },
+    "Radar auf dem Sperrbildschirm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar auf dem Sperrbildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar on your Lock Screen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilitli Ekran'da radar."
+          }
+        }
+      }
+    },
     "Radar-Stammgast" : {
       "localizations" : {
         "de" : {
@@ -16880,60 +16990,6 @@
         }
       }
     },
-    "Regen- und Wetterwarnungen kommen für diesen Ort." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain alerts and weather warnings are sent for this location."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur ve hava durumu uyarıları bu konum için gönderilir."
-          }
-        }
-      }
-    },
-    "Regen- und Wetterwarnungen kommen für diesen Ort. Wähle einen anderen Ort, um das zu ändern." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain alerts and weather warnings are sent for this location. Choose another location to change this."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur ve hava durumu uyarıları bu konum için gönderilir. Bunu değiştirmek için başka bir konum seçin."
-          }
-        }
-      }
-    },
-    "Regen-Live-Aktivität" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regen-Live-Aktivität"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain Live Activity"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur Canlı Etkinliği"
-          }
-        }
-      }
-    },
     "Regenradar" : {
       "localizations" : {
         "de" : {
@@ -17018,22 +17074,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yağmur olasılığı"
-          }
-        }
-      }
-    },
-    "Regenwarnungen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain Alerts"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur Uyarıları"
           }
         }
       }
@@ -20625,6 +20665,28 @@
         }
       }
     },
+    "Vor dem Regen und wenn er nachlässt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Regen und wenn er nachlässt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before rain starts and when it eases."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur başlamadan önce ve hafiflediğinde."
+          }
+        }
+      }
+    },
     "Vorabversion" : {
       "localizations" : {
         "de" : {
@@ -20968,6 +21030,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uyarılar ve Yağmur Canlı Etkinliği bu konum için geçerlidir, yaklaşık 100 m'ye yuvarlanır."
+          }
+        }
+      }
+    },
+    "Warnungen und die Regen-Live-Aktivität gelten für diesen Ort." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnungen und die Regen-Live-Aktivität gelten für diesen Ort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts and the rain Live Activity apply to this location."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyarılar ve Yağmur Canlı Etkinliği bu konum için geçerlidir."
+          }
+        }
+      }
+    },
+    "Warnungen und die Regen-Live-Aktivität gelten für diesen Ort. Wähle einen anderen Ort, um das zu ändern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnungen und die Regen-Live-Aktivität gelten für diesen Ort. Wähle einen anderen Ort, um das zu ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts and the rain Live Activity apply to this location. Choose another location to change this."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyarılar ve Yağmur Canlı Etkinliği bu konum için geçerlidir. Değiştirmek için başka bir konum seçin."
           }
         }
       }

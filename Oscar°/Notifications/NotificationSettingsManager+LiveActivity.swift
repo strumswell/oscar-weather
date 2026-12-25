@@ -53,12 +53,22 @@ extension NotificationSettingsManager {
         let defaults = UserDefaults.standard
 
         if liveRainStatusEnabled,
+           let subscriptionId = keychain.load(key: subscriptionKey),
            let token = defaults.string(forKey: liveActivityPushToStartTokenKey),
-           token != defaults.string(forKey: syncedLiveActivityPushToStartTokenKey) {
-            guard await patchLiveActivity(path: "push-to-start-token", body: ["token": token]) == .success else {
+           "\(subscriptionId)|\(token)" != defaults.string(forKey: syncedLiveActivityPushToStartTokenKey) {
+            switch await patchLiveActivity(path: "push-to-start-token", body: ["token": token]) {
+            case .success:
+                defaults.set("\(subscriptionId)|\(token)", forKey: syncedLiveActivityPushToStartTokenKey)
+            case .notFound:
+                defaults.removeObject(forKey: lastSentStateKey)
+                if !liveActivityReregistrationAttempted {
+                    liveActivityReregistrationAttempted = true
+                    Task { await syncSubscriptionForCurrentState(forceRegister: false) }
+                }
+                return
+            case .failure:
                 return
             }
-            defaults.set(token, forKey: syncedLiveActivityPushToStartTokenKey)
         }
 
         while let report = pendingLiveActivityReports.first {

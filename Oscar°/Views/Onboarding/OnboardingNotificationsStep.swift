@@ -9,7 +9,7 @@ struct OnboardingNotificationsStep: View {
     @State private var enabling = false
     @State private var appeared = false
 
-    private var anySelected: Bool { rainAlerts || weatherAlerts }
+    private var needsPermission: Bool { rainAlerts || weatherAlerts }
 
     var body: some View {
         OnboardingPage(heroShare: 0.22) {
@@ -24,23 +24,22 @@ struct OnboardingNotificationsStep: View {
 
                 VStack(spacing: 0) {
                     NotificationChoice(title: "Bevor es regnet", detail: "Etwa eine Viertelstunde vorher.", isOn: $rainAlerts)
-                    Divider().padding(.leading, 16)
-                    NotificationChoice(title: "Unwetterwarnungen", detail: "Amtliche Warnungen für deinen Ort.", isOn: $weatherAlerts)
                     if RainRadarLiveActivityManager.isSupported {
                         Divider().padding(.leading, 16)
                         NotificationChoice(title: "Regen auf dem Sperrbildschirm", detail: "Live-Radar, solange es regnet.", isOn: $liveRain)
-                            .disabled(!rainAlerts)
                     }
+                    Divider().padding(.leading, 16)
+                    NotificationChoice(title: "Unwetterwarnungen", detail: "Amtliche Warnungen für deinen Ort.", isOn: $weatherAlerts)
                 }
                 .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
                 .onboardingEntrance(appeared, delay: 0.25)
             }
         } buttons: {
             OnboardingButtonStack(
-                primaryTitle: anySelected ? "Mitteilungen erlauben" : "Weiter",
+                primaryTitle: needsPermission ? "Mitteilungen erlauben" : "Weiter",
                 primaryDisabled: enabling,
                 primaryAction: confirm,
-                secondaryTitle: anySelected ? "Jetzt nicht" : nil,
+                secondaryTitle: needsPermission ? "Jetzt nicht" : nil,
                 secondaryAction: onContinue
             )
             .onboardingEntrance(appeared, delay: 0.35)
@@ -70,7 +69,7 @@ struct OnboardingNotificationsStep: View {
             if granted, weatherAlerts {
                 granted = await manager.setWeatherAlertsEnabled(true)
             }
-            if granted, rainAlerts, liveRain {
+            if granted, liveRain {
                 _ = await manager.setLiveRainStatusEnabled(true)
             }
             enabling = false

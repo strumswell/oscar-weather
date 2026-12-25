@@ -23,7 +23,12 @@ struct NotificationSettingsView: View {
                 Section {
                     Button("Systemeinstellungen öffnen") { openSettings(for: .notifications) }
                 } footer: {
-                    Text("Mitteilungen sind in den iOS-Einstellungen ausgeschaltet.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Mitteilungen sind in den iOS-Einstellungen ausgeschaltet.")
+                        if RainRadarLiveActivityManager.isSupported {
+                            Text("Die Regen-Live-Aktivität funktioniert trotzdem.")
+                        }
+                    }
                 }
             }
 
@@ -54,21 +59,25 @@ struct NotificationSettingsView: View {
 
             Section {
                 Toggle(isOn: toggle(rainAlertsEnabled, refusal: .notifications, update: manager.setRainAlertsEnabled)) {
-                    Label("Regenwarnungen", systemImage: "cloud.rain.fill")
-                        .labelStyle(.settingsIcon(.blue))
+                    rainRow("Mitteilung", detail: "Vor dem Regen und wenn er nachlässt.", systemImage: "cloud.rain.fill", color: .blue)
                 }
                 .accessibilityIdentifier("notifications.rainAlerts")
 
                 if RainRadarLiveActivityManager.isSupported {
                     Toggle(isOn: toggle(liveRainStatusEnabled, refusal: .liveActivities, update: manager.setLiveRainStatusEnabled)) {
-                        Label("Regen-Live-Aktivität", systemImage: "lock.iphone")
-                            .labelStyle(.settingsIcon(.indigo))
+                        rainRow("Live-Aktivität", detail: "Radar auf dem Sperrbildschirm.", systemImage: "lock.iphone", color: .indigo)
                     }
-                    .disabled(!rainAlertsEnabled)
                     .accessibilityIdentifier("notifications.liveRainStatus")
                 }
+            } header: {
+                Text("Regen")
             } footer: {
-                Text("Per Radar in Europa, den USA, Taiwan, Brasilien und auf den Kanaren.")
+                VStack(alignment: .leading, spacing: 8) {
+                    if RainRadarLiveActivityManager.isSupported {
+                        Text("Beides funktioniert auch einzeln.")
+                    }
+                    Text("Per Radar in Europa, den USA, Taiwan, Brasilien und auf den Kanaren.")
+                }
             }
             .disabled(isUpdating)
 
@@ -106,6 +115,25 @@ struct NotificationSettingsView: View {
             guard newPhase == .active else { return }
             Task { await manager.reloadNotificationStatus() }
         }
+    }
+
+    private func rainRow(
+        _ title: LocalizedStringKey,
+        detail: LocalizedStringKey,
+        systemImage: String,
+        color: Color
+    ) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: systemImage)
+        }
+        .labelStyle(.settingsIcon(color))
     }
 
     private enum Refusal {

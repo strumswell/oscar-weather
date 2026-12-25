@@ -56,6 +56,7 @@ final class NotificationSettingsManager: NSObject {
     @ObservationIgnored private var pendingSyncForceRegister = false
     @ObservationIgnored var liveActivityFlushInProgress = false
     @ObservationIgnored var liveActivityFlushRequested = false
+    @ObservationIgnored var liveActivityReregistrationAttempted = false
 
     private override init() {
         let defaults = UserDefaults.standard
@@ -64,8 +65,9 @@ final class NotificationSettingsManager: NSObject {
 
         rainAlertsEnabled = storedRainAlertsEnabled
         weatherAlertsEnabled = storedWeatherAlertsEnabled
-        liveRainStatusEnabled = defaults.bool(forKey: liveRainStatusEnabledKey) && storedRainAlertsEnabled
-        enabled = storedRainAlertsEnabled || storedWeatherAlertsEnabled
+        let storedLiveRainStatusEnabled = defaults.bool(forKey: liveRainStatusEnabledKey) && RainRadarLiveActivityManager.isSupported
+        liveRainStatusEnabled = storedLiveRainStatusEnabled
+        enabled = storedRainAlertsEnabled || storedWeatherAlertsEnabled || storedLiveRainStatusEnabled
         super.init()
         if let latitude = defaults.object(forKey: notificationPlaceLatitudeKey) as? Double,
            let longitude = defaults.object(forKey: notificationPlaceLongitudeKey) as? Double {
@@ -79,7 +81,11 @@ final class NotificationSettingsManager: NSObject {
 
         await refreshAuthorizationStatus()
 
-        if hasNotificationAuthorization && (enabled || hasStoredSubscriptionCredentials) {
+        if liveRainStatusEnabled {
+            UserDefaults.standard.removeObject(forKey: syncedLiveActivityPushToStartTokenKey)
+        }
+
+        if enabled || hasStoredSubscriptionCredentials {
             notificationLogger.info("Lifecycle: launch prerequisites satisfied; registering for remote notifications")
             UIApplication.shared.registerForRemoteNotifications()
         } else {
@@ -113,9 +119,7 @@ final class NotificationSettingsManager: NSObject {
         }
 
         setRainAlertsEnabledLocally(false)
-        setLiveRainStatusEnabledLocally(false)
         refreshEnabledState()
-        await RainRadarLiveActivityManager.shared.endAll()
         notificationLogger.info("Lifecycle: rain alerts disabled locally; syncing subscription")
         await syncSubscriptionForCurrentState(forceRegister: false)
         return true
@@ -148,23 +152,21 @@ final class NotificationSettingsManager: NSObject {
     func setLiveRainStatusEnabled(_ enabled: Bool) async -> Bool {
         notificationLogger.info("Lifecycle: setLiveRainStatusEnabled requested -> \(enabled, privacy: .public)")
         if enabled {
-            guard rainAlertsEnabled else {
-                notificationLogger.info("Lifecycle: live rain status enable rejected; rain alerts disabled")
+            guard RainRadarLiveActivityManager.isSupported, ActivityAuthorizationInfo().areActivitiesEnabled else {
+                notificationLogger.info("Lifecycle: live rain status enable rejected; Live Activities unsupported or disabled in system settings")
                 setLiveRainStatusEnabledLocally(false)
-                return false
-            }
-            guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-                notificationLogger.info("Lifecycle: live rain status enable rejected; Live Activities disabled in system settings")
-                setLiveRainStatusEnabledLocally(false)
+                refreshEnabledState()
                 return false
             }
             setLiveRainStatusEnabledLocally(true)
-            await syncSubscriptionForCurrentState(forceRegister: false)
-            await flushPendingLiveActivityReports()
+            refreshEnabledState()
+            notificationLogger.info("Lifecycle: live rain status enabled locally; registerForRemoteNotifications")
+            UIApplication.shared.registerForRemoteNotifications()
             return true
         }
 
         setLiveRainStatusEnabledLocally(false)
+        refreshEnabledState()
         await RainRadarLiveActivityManager.shared.endAll()
         await syncSubscriptionForCurrentState(forceRegister: false)
         return true
@@ -321,15 +323,19 @@ final class NotificationSettingsManager: NSObject {
     }
 
     private func refreshEnabledState() {
-        enabled = rainAlertsEnabled || weatherAlertsEnabled
+        enabled = rainAlertsEnabled || weatherAlertsEnabled || liveRainStatusEnabled
     }
 
     func notificationSettingsPayload() -> [String: any Sendable] {
-        [
+        var payload: [String: any Sendable] = [
             "rainAlertsEnabled": rainAlertsEnabled,
             "weatherAlertsEnabled": weatherAlertsEnabled,
             "liveActivityEnabled": liveRainStatusEnabled,
         ]
+        if liveRainStatusEnabled, !rainAlertsEnabled {
+            payload["liveActivityStandalone"] = true
+        }
+        return payload
     }
 
     private func requestNotificationPermission() async -> Bool {
@@ -365,7 +371,7 @@ final class NotificationSettingsManager: NSObject {
         notificationLogger.info("Lifecycle: authorization status refreshed -> \(updatedStatus.debugName, privacy: .public)")
     }
 
-    private func syncSubscriptionForCurrentState(forceRegister: Bool) async {
+    func syncSubscriptionForCurrentState(forceRegister: Bool) async {
         if let subscriptionSyncTask {
             pendingSyncRequested = true
             pendingSyncForceRegister = pendingSyncForceRegister || forceRegister

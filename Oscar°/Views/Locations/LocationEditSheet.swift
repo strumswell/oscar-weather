@@ -157,9 +157,9 @@ struct LocationEditSheet: View {
                             .disabled(wasNotificationPlace)
                     } footer: {
                         if wasNotificationPlace {
-                            Text("Regen- und Wetterwarnungen kommen für diesen Ort. Wähle einen anderen Ort, um das zu ändern.")
+                            Text("Warnungen und die Regen-Live-Aktivität gelten für diesen Ort. Wähle einen anderen Ort, um das zu ändern.")
                         } else {
-                            Text("Regen- und Wetterwarnungen kommen für diesen Ort.")
+                            Text("Warnungen und die Regen-Live-Aktivität gelten für diesen Ort.")
                         }
                     }
                 }
