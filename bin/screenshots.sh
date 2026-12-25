@@ -30,7 +30,7 @@ command -v fastlane >/dev/null 2>&1 || {
 }
 
 # Keep in sync with ios_version / devices in fastlane/Snapfile (stable runtime, not beta).
-IOS_VERSION="27.0"
+IOS_VERSION="27.3"
 SIM_NAME="iPhone 17 Pro Max"
 PAD_NAME="iPad Pro 13-inch (M5)"
 

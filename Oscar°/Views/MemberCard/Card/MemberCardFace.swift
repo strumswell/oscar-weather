@@ -105,7 +105,7 @@ struct MemberCardFace: View {
     }
 
     private func sinceLine(_ s: CGFloat) -> some View {
-        Text(verbatim: Self.sinceText(tier: tier, since: since, format: .dateTime.month(.twoDigits).year(.twoDigits)))
+        Text(verbatim: Self.sinceText(tier: tier, since: since, format: Self.monthYear))
             .textCase(.uppercase)
             .font(.system(size: 12 * s, weight: .semibold, design: .monospaced))
             .tracking(2.4 * s)
@@ -113,6 +113,9 @@ struct MemberCardFace: View {
             .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
             .shadow(color: .white.opacity(0.3), radius: 0, y: -1)
     }
+
+    static let monthYear = Date.FormatStyle.dateTime.month(.twoDigits)
+        .year(Locale.current.language.languageCode == .chinese ? .defaultDigits : .twoDigits)
 
     private static func sinceText(tier: MemberTier, since: Date, format: Date.FormatStyle) -> String {
         tier.isFounder ? String(localized: "Seit der Beta") : String(localized: "Mitglied seit \(since.formatted(format))")

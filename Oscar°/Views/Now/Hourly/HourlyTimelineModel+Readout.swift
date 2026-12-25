@@ -15,7 +15,7 @@ extension HourlyTimelineModel {
 
     var titleLabel: String {
         guard hasData else { return "" }
-        return dayLabel + ", " + clockLabel
+        return String(localized: "\(dayLabel.prefix(1).uppercased() + dayLabel.dropFirst()), \(clockLabel)")
     }
 
     private var dayLabel: String {

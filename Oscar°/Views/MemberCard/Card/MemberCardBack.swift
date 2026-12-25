@@ -13,7 +13,7 @@ struct MemberCardBackStat: Identifiable, Equatable {
         return [
             MemberCardBackStat(
                 label: String(localized: "Mitglied seit"),
-                value: status.tier.isFounder ? "Beta" : status.since.formatted(.dateTime.month(.twoDigits).year(.twoDigits))
+                value: status.tier.isFounder ? "Beta" : status.since.formatted(MemberCardFace.monthYear)
             ),
             MemberCardBackStat(label: String(localized: "Aktive Tage"), value: stats.activeDays.formatted()),
             MemberCardBackStat(label: String(localized: "Längste Serie"), value: streak.formatted(.units(allowed: [.days], width: .narrow))),

@@ -30,11 +30,17 @@ enum TimeFormatPreference: String, CaseIterable, Identifiable {
     }
 
     static var systemResolvedAPIValue: String {
-        let dateFormat = DateFormatter.dateFormat(
-            fromTemplate: "j",
-            options: 0,
-            locale: .autoupdatingCurrent
-        ) ?? ""
-        return dateFormat.contains("a") ? "h12" : "h24"
+        systemUses12Hour() ? "h12" : "h24"
+    }
+
+    static func systemUses12Hour(locale: Locale = .autoupdatingCurrent) -> Bool {
+        let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? ""
+        return format.contains("a") || format.contains("B")
+    }
+
+    static func twelveHourFormat(_ hour: String, separator: String = " ", locale: Locale = .autoupdatingCurrent) -> String {
+        let format = DateFormatter.dateFormat(fromTemplate: "h", options: 0, locale: locale) ?? ""
+        let period = format.prefix { $0 != "h" && $0 != "K" }
+        return period.contains("a") || period.contains("B") ? period + hour : hour + separator + "a"
     }
 }

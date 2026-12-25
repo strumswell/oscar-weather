@@ -1,5 +1,6 @@
 // Metric-to-display unit conversion and the Beaufort scale.
 
+import Foundation
 import Testing
 @testable import Oscar_
 
@@ -102,5 +103,18 @@ struct BeaufortScaleTests {
     ])
     func forceMatchesScaleBoundaries(speed: Double, expectedForce: Int) {
         #expect(BeaufortScale.force(forKilometersPerHour: speed) == expectedForce)
+    }
+}
+
+struct TimeFormatPreferenceTests {
+    @Test(arguments: [
+        ("en_US", true, ["h:mm a"]),
+        ("fr_FR", false, ["h:mm a"]),
+        ("zh_TW", true, ["ah:mm", "Bh:mm"]),
+    ])
+    func twelveHourFormatFollowsLocale(identifier: String, uses12Hour: Bool, formats: [String]) {
+        let locale = Locale(identifier: identifier)
+        #expect(TimeFormatPreference.systemUses12Hour(locale: locale) == uses12Hour)
+        #expect(formats.contains(TimeFormatPreference.twelveHourFormat("h:mm", locale: locale)))
     }
 }

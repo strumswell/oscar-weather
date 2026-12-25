@@ -2563,7 +2563,9 @@
 			knownRegions = (
 				de,
 				en,
+				fr,
 				tr,
+				"zh-Hant",
 				Base,
 			);
 			mainGroup = 3EB89008251A55700028FED0;

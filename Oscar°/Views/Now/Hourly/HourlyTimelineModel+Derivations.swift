@@ -36,7 +36,7 @@ extension HourlyTimelineModel {
             let shortLabel: String
             if calendar.isDate(dayStart, inSameDayAs: now) {
                 label = String(localized: "Heute")
-                shortLabel = label
+                shortLabel = String(localized: "today.short", defaultValue: "Heute")
             } else if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
                       calendar.isDate(dayStart, inSameDayAs: tomorrow) {
                 label = String(localized: "Morgen")

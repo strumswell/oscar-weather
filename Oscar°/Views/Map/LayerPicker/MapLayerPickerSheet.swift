@@ -143,7 +143,7 @@ struct MapLayerPickerSheet: View {
     private var attributionFooter: some View {
         VStack(spacing: 12) {
             ProviderLogo(asset: "logo-dwd", height: 28)
-            Text("Contains modified EUMETSAT Meteosat data \(String(Calendar.current.component(.year, from: Date())))")
+            Text("Contains modified EUMETSAT Meteosat data \(String(Calendar(identifier: .gregorian).component(.year, from: Date())))")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
             PoweredByOscarServer(lockupHeight: 32)

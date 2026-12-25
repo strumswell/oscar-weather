@@ -165,6 +165,9 @@ extension ClimateSummary {
         dayFormatter.locale = locale
         dayFormatter.timeZone = calendar.timeZone
         dayFormatter.setLocalizedDateFormatFromTemplate("dMMMM")
+        if locale.language.languageCode == .french, calendar.component(.day, from: referenceDate) == 1 {
+            dayFormatter.dateFormat = "d'er' MMMM"
+        }
 
         return ClimateSummary(
             dayLabel: dayFormatter.string(from: referenceDate),

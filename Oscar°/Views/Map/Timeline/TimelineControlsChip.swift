@@ -156,6 +156,8 @@ struct TimelineControlsChip: View {
                 Text("LIVE")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.red)
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
@@ -165,6 +167,8 @@ struct TimelineControlsChip: View {
                 Text("Jetzt")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .glassEffect(in: Capsule())

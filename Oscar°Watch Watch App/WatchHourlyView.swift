@@ -123,14 +123,13 @@ struct WatchHourlyView: View {
         case .h24:
             uses12h = false
         default:
-            let template = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .autoupdatingCurrent)
-            uses12h = template?.contains("a") ?? false
+            uses12h = TimeFormatPreference.systemUses12Hour()
         }
 
         let formatter = DateFormatter()
         formatter.locale = .autoupdatingCurrent
         formatter.timeZone = timeZone
-        formatter.dateFormat = uses12h ? "h a" : "H"
+        formatter.dateFormat = uses12h ? TimeFormatPreference.twelveHourFormat("h") : "H"
         return formatter
     }
 }

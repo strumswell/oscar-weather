@@ -495,6 +495,16 @@ struct HourlyTimelineStrip: View {
         components.hour = ((components.hour ?? 0) / tickHours) * tickHours
         components.minute = 0
         var tickDate = calendar.date(from: components) ?? Date(timeIntervalSince1970: frame.windowStart)
+        func tickLabel(_ date: Date) -> GraphicsContext.ResolvedText {
+            context.resolve(
+                Text(verbatim: SettingService.formattedTime(date, timeZone: model.timeZone, showsMinutes: false))
+                    .font(tickFont)
+                    .foregroundStyle(.white.opacity(0.6))
+            )
+        }
+        let midnightWidth = tickLabel(calendar.startOfDay(for: tickDate)).measure(in: CGSize(width: 200, height: 20)).width
+        let tickSpacing = frame.width * CGFloat(tickHours) * 3_600 / CGFloat(frame.windowSeconds)
+        let labelHours = midnightWidth + 6 > tickSpacing ? 6 : tickHours
         var guardCounter = 0
         while tickDate.timeIntervalSince1970 < frame.windowStart + frame.windowSeconds, guardCounter < 16 {
             guardCounter += 1
@@ -509,14 +519,8 @@ struct HourlyTimelineStrip: View {
                         with: .color(.white.opacity(0.1))
                     )
                 }
-                if tickX > 14, tickX < frame.width - 14 {
-                    let label = context.resolve(
-                        Text(verbatim: SettingService.formattedTime(
-                            tickDate, timeZone: model.timeZone, showsMinutes: false
-                        ))
-                        .font(tickFont)
-                        .foregroundStyle(.white.opacity(0.6))
-                    )
+                if hour % labelHours == 0, tickX > 14, tickX < frame.width - 14 {
+                    let label = tickLabel(tickDate)
                     let labelWidth = label.measure(in: CGSize(width: 200, height: 20)).width
                     let labelRect = CGRect(x: tickX - labelWidth / 2 - 4, y: pillRect.minY, width: labelWidth + 8, height: pillRect.height)
                     if !labelRect.intersects(pillRect) {

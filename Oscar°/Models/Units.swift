@@ -311,6 +311,7 @@ extension String {
 private let appLocale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
 
 private func localizedSymbol<UnitType: Dimension>(_ unit: UnitType) -> String {
+    if appLocale.language.languageCode == .chinese { return unit.symbol }
     let text = Measurement(value: 1, unit: unit)
         .formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(appLocale).attributed)
     let symbol = text.runs

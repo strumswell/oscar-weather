@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import MapKit
 import OpenAPIRuntime
 import OpenAPIURLSession
 
@@ -402,6 +403,7 @@ final class APIClient: Sendable {
 
   func getGeocodeSearchResult(name: String) async throws -> Components.Schemas.SearchResponse {
     let appLanguage = Locale.current.language.languageCode?.identifier ?? "de"
+    if appLanguage == "zh" { return try await Self.searchWithMapKit(name: name) }
     let response = try await openMeteoGeo.search(
       .init(
         query: .init(
@@ -416,6 +418,42 @@ final class APIClient: Sendable {
       }
     case .undocumented:
       throw URLError(.badServerResponse)
+    }
+  }
+
+  private static func searchWithMapKit(name: String) async throws -> Components.Schemas.SearchResponse {
+    let request = MKLocalSearch.Request()
+    request.naturalLanguageQuery = name
+    request.resultTypes = .address
+    request.addressFilter = MKAddressFilter(including: [
+      .locality, .subLocality, .administrativeArea, .subAdministrativeArea,
+    ])
+    if Locale.current.region == .taiwan {
+      request.region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 23.7, longitude: 121),
+        latitudinalMeters: 400_000, longitudinalMeters: 400_000
+      )
+    }
+    do {
+      let items = try await MKLocalSearch(request: request).start().mapItems
+      try Task.checkCancellation()
+      return .init(results: items.enumerated().map { index, item in
+        let country = item.addressRepresentations?.regionName
+        let area = item.address?.fullAddress
+          .replacing(country ?? "", with: "")
+          .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters).union(.decimalDigits))
+        return .init(
+          id: index,
+          name: item.name,
+          latitude: Float(item.location.coordinate.latitude),
+          longitude: Float(item.location.coordinate.longitude),
+          country_code: item.addressRepresentations?.region?.identifier,
+          country: country,
+          admin1: area == item.name ? nil : area
+        )
+      })
+    } catch let error as MKError where error.code == .placemarkNotFound {
+      return .init(results: [])
     }
   }
 

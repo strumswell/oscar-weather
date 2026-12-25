@@ -23,7 +23,7 @@ devices(["iPhone 17 Pro Max", "iPad Pro 13-inch (M5)"])
 # of a BETA runtime pays 10-20 min of silent device preparation before the app
 # can install — that was ~50 min of a 3-locale run. Stable boots take ~1 min.
 # Bump this when a new stable iOS runtime is installed.
-ios_version("27.0")
+ios_version("27.3")
 
 # App Store Connect locale codes, so deliver can consume the folders directly.
 # tr is parked for now — its title.strings and layout font override stay in

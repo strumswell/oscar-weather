@@ -10,7 +10,7 @@ struct OnboardingMapStage: View {
 
     private static let leipzig = CLLocationCoordinate2D(latitude: 51.3397, longitude: 12.3731)
     private static let layers: [WeatherTileLayer?] = [nil, .iconTemp, .iconWind, .iconPressure]
-    private static let titles: [LocalizedStringKey] = ["Regenradar", "Temperatur", "Wind", "Luftdruck"]
+    private static let titles: [LocalizedStringKey] = ["onboarding.radarTab", "Temperatur", "Wind", "Luftdruck"]
 
     private var tileLayer: WeatherTileLayer? { Self.layers[selection] }
 
@@ -147,9 +147,9 @@ private struct LayerTabs: View {
                     Text(titles[index])
                         .font(.footnote.weight(.semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .fixedSize()
                         .foregroundStyle(isCurrent ? .black : .white)
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 5)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity)
                         .background {

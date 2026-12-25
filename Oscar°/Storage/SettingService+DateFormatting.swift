@@ -28,7 +28,7 @@ extension SettingService {
             case .h24:
                 $0.dateFormat = showsMinutes ? "HH:mm" : "HH"
             case .h12:
-                $0.dateFormat = showsMinutes ? "h:mm a" : "h a"
+                $0.dateFormat = TimeFormatPreference.twelveHourFormat(showsMinutes ? "h:mm" : "h")
             }
         }
     }
@@ -38,13 +38,13 @@ extension SettingService {
         let uses12h = switch mode {
         case .h24: false
         case .h12: true
-        case .system: DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .autoupdatingCurrent)?.contains("a") ?? false
+        case .system: TimeFormatPreference.systemUses12Hour()
         }
         let key = "hour|\(uses12h)|\(timeZone?.identifier ?? "local")"
         return format(date, key: key) {
             $0.locale = .autoupdatingCurrent
             $0.timeZone = timeZone
-            $0.dateFormat = uses12h ? "ha" : "HH"
+            $0.dateFormat = uses12h ? TimeFormatPreference.twelveHourFormat("h", separator: "") : "HH"
         }
     }
 
@@ -56,7 +56,7 @@ extension SettingService {
             $0.dateStyle = .short
             $0.timeStyle = .none
         }
-        return "\(dateString), \(formattedTime(date, timeZone: timeZone))"
+        return String(localized: "\(dateString), \(formattedTime(date, timeZone: timeZone))")
     }
 
     nonisolated static func formattedWeekday(_ date: Date, timeZone: TimeZone) -> String {

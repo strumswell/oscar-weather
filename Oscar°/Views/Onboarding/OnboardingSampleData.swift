@@ -56,7 +56,7 @@ enum OnboardingSampleData {
         ("01d", 14.0, 27.0), ("02d", 15, 28), ("10d", 13, 22), ("09d", 12, 19), ("01d", 13, 24),
     ].enumerated().map { day, values in
         let date = Calendar.current.date(byAdding: .day, value: day, to: .now) ?? .now
-        let weekday = day == 0 ? String(localized: "Heute") : date.formatted(.dateTime.weekday(.abbreviated))
+        let weekday = day == 0 ? String(localized: "today.short", defaultValue: "Heute") : date.formatted(.dateTime.weekday(.abbreviated))
         return DailyRow(id: day, weekday: weekday, iconName: values.0, low: values.1, high: values.2)
     }
 

@@ -20,11 +20,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Est-ce que la pluie arrive dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında yağmur geliyor mu"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 會下雨嗎"
             ]
           }
         }
@@ -49,11 +65,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ouvre le radar de pluie dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında yağmur radarını aç"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在 ${applicationName} 開啟降雨雷達"
             ]
           }
         }
@@ -77,11 +109,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Radar de pluie dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında yağmur radarı"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 降雨雷達"
             ]
           }
         }
@@ -105,11 +153,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Va-t-il bientôt pleuvoir dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında yakında yağmur var mı"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 快下雨了嗎"
             ]
           }
         }
@@ -134,11 +198,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Va-t-il bientôt pleuvoir d’après ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasına göre yakında yağmur yağacak mı"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "問 ${applicationName} 快下雨了嗎"
             ]
           }
         }
@@ -162,11 +242,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Météo dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında hava durumu"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 天氣"
             ]
           }
         }
@@ -191,11 +287,27 @@
             ]
           }
         },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quel temps fait-il dans ${applicationName}"
+            ]
+          }
+        },
         "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
               "${applicationName} uygulamasında hava nasıl"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 天氣如何"
             ]
           }
         }

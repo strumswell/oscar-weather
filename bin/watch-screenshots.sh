@@ -32,7 +32,7 @@ if [ ! -d "$APP" ]; then
   echo "Watch app not built yet — building the screenshot scheme…"
   xcodebuild build-for-testing -scheme "Oscar°Screenshots" -project "./Oscar°.xcodeproj" \
     -derivedDataPath ./fastlane/derived_data \
-    -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=27.0" \
+    -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=27.3" \
     -skipPackagePluginValidation -skipMacroValidation -quiet
 fi
 

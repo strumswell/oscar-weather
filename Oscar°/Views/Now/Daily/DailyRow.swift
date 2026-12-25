@@ -16,7 +16,6 @@ struct DailyRow: View {
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric private var dayColumnWidth: CGFloat = 28
-  @ScaledMetric private var temperatureColumnWidth: CGFloat = 37
   @ScaledMetric private var iconSize: CGFloat = 30
 
   var body: some View {
@@ -35,14 +34,8 @@ struct DailyRow: View {
       .resizable()
       .scaledToFit()
       .frame(width: iconSize, height: iconSize)
-    let precipitation = ZStack(alignment: .trailing) {
-      Text(units.precipitationString(highestPrecipitation)).hidden()
-      Text(units.precipitationString(0.01)).hidden()
-      Text(units.precipitationString(precipitation, weatherCode: precipitationCode))
-    }
-    .font(.caption.monospacedDigit())
-    .lineLimit(1)
-    .fixedSize()
+    let precipitation = precipitationLabel(alignment: .trailing)
+      .font(.caption.monospacedDigit())
     let low = Text(units.temperatureString(temperatures.labelLow)).fixedSize()
     let range = TemperatureRangeView(
       low: temperatures.barLow, high: temperatures.barHigh,
@@ -62,42 +55,75 @@ struct DailyRow: View {
         .accessibilityHidden(true)
     }
 
-    Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        VStack(spacing: 6) {
-          HStack {
-            day
-            icon
-            Spacer(minLength: 8)
-            precipitation
-            chevron
-          }
-          .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-          HStack {
-            low
-            range
-            high
-          }
-        }
-      } else {
+    let temperatureColumns = HStack {
+      temperatureColumn(temperatures.labelLow, alignment: .trailing)
+      range
+        .frame(minWidth: 48, idealWidth: 48)
+      temperatureColumn(temperatures.labelHigh, alignment: .leading)
+      chevron
+    }
+
+    ViewThatFits(in: .horizontal) {
+      if !dynamicTypeSize.isAccessibilitySize {
         HStack {
-          HStack(spacing: 4) {
-            day
-              .frame(width: dayColumnWidth)
-              .padding(.trailing, 4)
+          day
+            .frame(width: dayColumnWidth, alignment: .leading)
+            .padding(.trailing, 4)
+          icon
+          precipitation
+            .padding(.trailing, 8)
+          temperatureColumns
+        }
+        HStack {
+          day
+            .frame(width: dayColumnWidth, alignment: .leading)
+          VStack(spacing: 0) {
             icon
-            precipitation
-            low
-              .frame(width: temperatureColumnWidth, alignment: .trailing)
+            precipitationLabel(alignment: .center)
+              .font(.caption2.monospacedDigit())
           }
+          .padding(.horizontal, 6)
+          temperatureColumns
+        }
+      }
+      VStack(spacing: 6) {
+        HStack {
+          day
+          icon
+          Spacer(minLength: 8)
+          precipitation
+          chevron
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        HStack {
+          low
           range
           high
-            .frame(width: temperatureColumnWidth, alignment: .leading)
-          chevron
         }
       }
     }
     .padding(.vertical, 8)
     .contentShape(.rect)
+  }
+
+  // Hidden widest values keep the columns equally wide in every row.
+  private func precipitationLabel(alignment: Alignment) -> some View {
+    ZStack(alignment: alignment) {
+      Text(units.precipitationString(highestPrecipitation)).hidden()
+      Text(units.precipitationString(0.01)).hidden()
+      Text(units.precipitationString(precipitation, weatherCode: precipitationCode))
+    }
+    .lineLimit(1)
+    .fixedSize()
+  }
+
+  private func temperatureColumn(_ temperature: Double, alignment: Alignment) -> some View {
+    ZStack(alignment: alignment) {
+      Text(units.temperatureString(minTemp)).hidden()
+      Text(units.temperatureString(maxTemp)).hidden()
+      Text(units.temperatureString(temperature))
+    }
+    .monospacedDigit()
+    .fixedSize()
   }
 }

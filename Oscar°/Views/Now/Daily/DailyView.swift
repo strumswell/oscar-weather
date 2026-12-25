@@ -284,24 +284,23 @@ extension DailyView {
 private struct DailyPlaceholderRow: View {
   var body: some View {
     HStack {
-      HStack(spacing: 4) {
+      HStack {
         RoundedRectangle(cornerRadius: 3)
-          .frame(width: 26, height: 30)
+          .frame(width: 24, height: 30)
           .frame(width: 32, alignment: .leading)
         Circle()
           .frame(width: 30, height: 30)
         RoundedRectangle(cornerRadius: 3)
           .frame(width: 42, height: 12)
           .frame(width: 50)
+          .padding(.trailing, 8)
         RoundedRectangle(cornerRadius: 3)
           .frame(width: 25, height: 15)
-          .frame(width: 37, alignment: .trailing)
       }
       Capsule()
         .frame(height: 5)
       RoundedRectangle(cornerRadius: 3)
         .frame(width: 25, height: 15)
-        .frame(width: 37, alignment: .leading)
     }
     .foregroundStyle(.secondary.opacity(0.28))
     .padding(.vertical, 8)
