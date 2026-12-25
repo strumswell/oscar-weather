@@ -59,6 +59,7 @@ private struct StationsListRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                    .minimumScaleFactor(0.4)
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)

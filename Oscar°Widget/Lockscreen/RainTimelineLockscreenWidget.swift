@@ -181,7 +181,7 @@ private struct RainTimelineRectangularView: View {
                 Text(entry.headline)
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
             }
             .widgetAccentable()
             if !entry.hasRadarCoverage {
@@ -212,12 +212,17 @@ private struct RainTimelineSmallView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: header)
                 .font(.caption.weight(.medium))
+                .minimumScaleFactor(0.6)
+                .truncationMode(.middle)
                 .foregroundStyle(.white.opacity(0.7))
             Text(entry.headline)
                 .font(.headline)
+                .minimumScaleFactor(0.5)
+                .truncationMode(.middle)
             if let subline = RainNowcastSummary.peakText(in: entry.points, withTime: false) {
                 Text(subline)
                     .font(.caption)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(.white.opacity(0.7))
             }
             Spacer(minLength: 0)
@@ -248,12 +253,16 @@ private struct RainTimelineMediumView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: header)
                         .font(.caption.weight(.medium))
+                        .minimumScaleFactor(0.6)
+                        .truncationMode(.middle)
                         .foregroundStyle(.white.opacity(0.7))
                     Text(entry.headline)
                         .font(.headline)
+                        .minimumScaleFactor(0.6)
                     if let subline = RainNowcastSummary.peakText(in: entry.points, withTime: true, timeZone: entry.timeZone) {
                         Text(subline)
                             .font(.caption)
+                            .minimumScaleFactor(0.6)
                             .foregroundStyle(.white.opacity(0.7))
                     }
                 }

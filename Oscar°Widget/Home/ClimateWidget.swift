@@ -64,7 +64,7 @@ struct ClimateWidgetView: View {
                     .fontWeight(.medium)
                     .foregroundStyle(.white.opacity(0.65))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
                 Text(headline)
                     .font(.subheadline)
                     .fontWeight(.semibold)
@@ -75,6 +75,7 @@ struct ClimateWidgetView: View {
             .padding(.horizontal, 14)
             .padding(.top, 10)
             .padding(.bottom, 12)
+            .layoutPriority(1)
         }
         .foregroundStyle(.white)
         .accessibilityElement(children: .ignore)

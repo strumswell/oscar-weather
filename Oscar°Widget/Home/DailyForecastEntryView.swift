@@ -24,10 +24,30 @@ struct DailyForecastEntryView: View {
                         .font(.caption2)
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.4)
                 }
             }
             .padding(.bottom, family == .systemLarge ? 4 : 2)
 
+            ViewThatFits(in: .horizontal) {
+                rows
+                rows.dynamicTypeSize(...DynamicTypeSize.xLarge)
+                rows.dynamicTypeSize(...DynamicTypeSize.large)
+            }
+        }
+        .padding(family == .systemLarge ? 16 : 12)
+        .foregroundStyle(.white)
+        .widgetAccentable()
+        .containerBackground(for: .widget) {
+            entry.backgroundGradient
+                .opacity(renderingMode == .accented ? 0 : 1)
+        }
+        .widgetURL(.oscarPlace(entry.cityID))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var rows: some View {
+        Grid(horizontalSpacing: isCompact ? 6 : 10, verticalSpacing: rowSpacing) {
             ForEach(entry.days.prefix(dayCount)) { day in
                 if isCompact {
                     DailyForecastCompactRow(day: day)
@@ -42,14 +62,6 @@ struct DailyForecastEntryView: View {
                 }
             }
         }
-        .padding(family == .systemLarge ? 16 : 12)
-        .foregroundStyle(.white)
-        .widgetAccentable()
-        .containerBackground(for: .widget) {
-            entry.backgroundGradient
-                .opacity(renderingMode == .accented ? 0 : 1)
-        }
-        .widgetURL(.oscarPlace(entry.cityID))
     }
 }
 
@@ -61,46 +73,54 @@ struct DailyForecastRow: View {
     private var units: Units { SettingService.resolvedUnits }
 
     var body: some View {
-        HStack(spacing: compact ? 6 : 10) {
+        GridRow {
             Text(day.weekday)
                 .font(.subheadline)
                 .fontWeight(.semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(width: compact ? 30 : 48, alignment: .leading)
+                .frame(minWidth: compact ? 30 : 48, alignment: .leading)
+                .fixedSize()
+                .gridColumnAlignment(.leading)
+                .accessibilityLabel(
+                    Text("\(day.weekday): \(units.temperatureString(day.low)) bis \(units.temperatureString(day.high))")
+                )
 
-            Image(systemName: day.icon)
-                .symbolRenderingMode(.multicolor)
-                .font(compact ? .subheadline : .body)
-                .frame(width: compact ? 24 : 30, height: compact ? 18 : 22)
+            Group {
+                Image(systemName: day.icon)
+                    .symbolRenderingMode(.multicolor)
+                    .font(compact ? .subheadline : .body)
+                    .frame(minWidth: compact ? 24 : 30)
+                    .frame(height: compact ? 18 : 22)
 
-            Text(units.temperatureString(day.low))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.75))
-                .frame(width: compact ? 28 : 34, alignment: .trailing)
+                Text(units.temperatureString(day.low))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.75))
+                    .frame(minWidth: compact ? 28 : 34, alignment: .trailing)
+                    .fixedSize()
+                    .gridColumnAlignment(.trailing)
 
-            TemperatureRangeView(
-                low: day.low,
-                high: day.high,
-                focusLow: nil,
-                focusHigh: nil,
-                minTemp: minTemp,
-                maxTemp: maxTemp,
-                unit: units.temperature
-            )
-            .frame(height: 6)
+                TemperatureRangeView(
+                    low: day.low,
+                    high: day.high,
+                    focusLow: nil,
+                    focusHigh: nil,
+                    minTemp: minTemp,
+                    maxTemp: maxTemp,
+                    unit: units.temperature
+                )
+                .frame(idealWidth: 30)
+                .frame(height: 6)
 
-            Text(units.temperatureString(day.high))
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .monospacedDigit()
-                .frame(width: compact ? 28 : 34, alignment: .leading)
+                Text(units.temperatureString(day.high))
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+                    .frame(minWidth: compact ? 28 : 34, alignment: .leading)
+                    .fixedSize()
+                    .gridColumnAlignment(.leading)
+            }
+            .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            Text("\(day.weekday): \(units.temperatureString(day.low)) bis \(units.temperatureString(day.high))")
-        )
     }
 }
 
@@ -109,34 +129,39 @@ struct DailyForecastCompactRow: View {
     private var units: Units { SettingService.resolvedUnits }
 
     var body: some View {
-        HStack(spacing: 6) {
+        GridRow {
             Text(day.weekday)
                 .font(.footnote)
                 .fontWeight(.semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(width: 36, alignment: .leading)
+                .minimumScaleFactor(0.5)
+                .gridColumnAlignment(.leading)
+                .accessibilityLabel(
+                    Text("\(day.weekday): \(units.temperatureString(day.low)) bis \(units.temperatureString(day.high))")
+                )
 
-            Image(systemName: day.icon)
-                .symbolRenderingMode(.multicolor)
-                .font(.footnote)
-                .frame(width: 22, height: 16)
+            Group {
+                Image(systemName: day.icon)
+                    .symbolRenderingMode(.multicolor)
+                    .font(.footnote)
+                    .frame(height: 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 2)
+                Text(units.temperatureString(day.high))
+                    .font(.footnote)
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+                    .fixedSize()
+                    .gridColumnAlignment(.trailing)
 
-            Text(units.temperatureString(day.high))
-                .font(.footnote)
-                .fontWeight(.semibold)
-                .monospacedDigit()
-
-            Text(units.temperatureString(day.low))
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.7))
+                Text(units.temperatureString(day.low))
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.7))
+                    .fixedSize()
+                    .gridColumnAlignment(.trailing)
+            }
+            .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            Text("\(day.weekday): \(units.temperatureString(day.low)) bis \(units.temperatureString(day.high))")
-        )
     }
 }

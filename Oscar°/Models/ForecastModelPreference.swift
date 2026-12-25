@@ -11,12 +11,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
   case noaaGFS = "gfs_seamless"
   case meteoFrance = "meteofrance_seamless"
   case ukmo = "ukmo_seamless"
-  case kma = "kma_seamless"
   case jma = "jma_seamless"
   case meteoSwiss = "meteoswiss_icon_seamless"
+  case geosphere = "geosphere_seamless"
+  case chmi = "chmi_aladin_seamless"
   case metNorway = "metno_seamless"
   case gem = "gem_seamless"
-  case bom = "bom_access_global"
   case cma = "cma_grapes_global"
   case knmi = "knmi_seamless"
   case dmi = "dmi_seamless"
@@ -64,12 +64,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return "NOAA GFS & HRRR"
     case .meteoFrance: return "Météo-France ARPEGE & AROME"
     case .ukmo: return "UK Met Office"
-    case .kma: return "KMA"
     case .jma: return "JMA MSM & GSM"
     case .meteoSwiss: return "MeteoSwiss ICON CH"
+    case .geosphere: return "GeoSphere C-LAEF"
+    case .chmi: return "CHMI ALADIN"
     case .metNorway: return "MET Norway Nordic"
     case .gem: return "GEM"
-    case .bom: return "BOM ACCESS-G"
     case .cma: return "CMA GFS GRAPES"
     case .knmi: return "KNMI HARMONIE"
     case .dmi: return "DMI HARMONIE"
@@ -85,12 +85,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return "NOAA"
     case .meteoFrance: return "Météo-France"
     case .ukmo: return "UK Met Office"
-    case .kma: return "Korea Meteorological Administration"
     case .jma: return "Japan Meteorological Agency"
     case .meteoSwiss: return "MeteoSwiss"
+    case .geosphere: return "GeoSphere Austria"
+    case .chmi: return "Czech Hydrometeorological Institute"
     case .metNorway: return "MET Norway"
     case .gem: return "Canadian Weather Service"
-    case .bom: return "Bureau of Meteorology"
     case .cma: return "China Meteorological Administration"
     case .knmi: return "KNMI"
     case .dmi: return "DMI"
@@ -104,9 +104,10 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return "GFS Global · HRRR"
     case .meteoFrance: return "ARPEGE World/Europe · AROME France"
     case .ukmo: return "Global 10 km · UK 2 km"
-    case .kma: return "GDPS · LDPS"
     case .jma: return "GSM · MSM"
     case .meteoSwiss: return "ICON CH1 · ICON CH2"
+    case .geosphere: return "C-LAEF AlpeAdria · ECMWF IFS"
+    case .chmi: return "ALADIN Central Europe · ALADIN CZ · ECMWF IFS"
     case .metNorway: return "MET Nordic · ECMWF IFS"
     case .gem: return "GEM Global · Regional · HRDPS"
     case .knmi: return "HARMONIE AROME · ECMWF IFS"
@@ -125,10 +126,10 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
       return "Globales 0,25°-Modell (Open-Data, ca. 2 Std. Verzögerung)."
     case .ecmwfAIFS:
       return "KI-basiertes Wettermodell von ECMWF."
-    case .metNorway, .knmi, .dmi:
+    case .geosphere, .metNorway, .knmi, .dmi:
       return "Hochauflösendes Regionalmodell, weltweit durch ECMWF ergänzt."
-    case .bom:
-      return "Globales Modell des australischen Wetterdienstes."
+    case .chmi:
+      return "Hochauflösendes Modell für Mitteleuropa, nach 3 Tagen durch ECMWF ergänzt."
     case .cma:
       return "Globales Modell des chinesischen Wetterdienstes."
     case .italiaMeteo:
@@ -147,12 +148,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return 3
     case .meteoFrance: return 1
     case .ukmo: return 2
-    case .kma: return 1.5
     case .jma: return 5
     case .meteoSwiss: return 1
+    case .geosphere: return 1
+    case .chmi: return 1
     case .metNorway: return 1
     case .gem: return 2.5
-    case .bom: return 15
     case .cma: return 15
     case .knmi: return 2
     case .dmi: return 2
@@ -162,13 +163,13 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
 
   private var resolutionMaxKm: Double? {
     switch self {
-    case .dwdICON: return 11
+    case .dwdICON: return 13
     case .noaaGFS: return 25
     case .meteoFrance: return 25
     case .ukmo: return 10
-    case .kma: return 13
     case .jma: return 55
     case .meteoSwiss: return 2
+    case .chmi: return 2.3
     default: return nil
     }
   }
@@ -181,12 +182,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return 16
     case .meteoFrance: return 4
     case .ukmo: return 7
-    case .kma: return 12
     case .jma: return 11
     case .meteoSwiss: return 5
+    case .geosphere: return 2.5
+    case .chmi: return 3
     case .metNorway: return 2.5
     case .gem: return 10
-    case .bom: return 10
     case .cma: return 10
     case .knmi: return 2.5
     case .dmi: return 2.5
@@ -202,12 +203,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return 1
     case .meteoFrance: return 1
     case .ukmo: return 1
-    case .kma: return 6
     case .jma: return 3
     case .meteoSwiss: return 3
+    case .geosphere: return 3
+    case .chmi: return 6
     case .metNorway: return 1
     case .gem: return 6
-    case .bom: return 6
     case .cma: return 6
     case .knmi: return 1
     case .dmi: return 3
@@ -240,12 +241,12 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
     case .noaaGFS: return String(localized: "USA")
     case .meteoFrance: return String(localized: "Frankreich & Europa")
     case .ukmo: return String(localized: "Großbritannien")
-    case .kma: return String(localized: "Korea")
     case .jma: return String(localized: "Japan")
     case .meteoSwiss: return String(localized: "Mitteleuropa & Alpen")
+    case .geosphere: return String(localized: "Österreich")
+    case .chmi: return String(localized: "Mitteleuropa")
     case .metNorway: return String(localized: "Nordeuropa")
     case .gem: return String(localized: "Nordamerika")
-    case .bom: return String(localized: "Australien")
     case .cma: return String(localized: "China")
     case .knmi: return String(localized: "Niederlande & Westeuropa")
     case .dmi: return String(localized: "Nordeuropa")
@@ -256,7 +257,7 @@ enum ForecastModelPreference: String, CaseIterable, Identifiable {
 
   var regionalOnly: Bool {
     switch self {
-    case .meteoSwiss, .italiaMeteo: return true
+    case .meteoSwiss, .chmi, .italiaMeteo: return true
     default: return false
     }
   }

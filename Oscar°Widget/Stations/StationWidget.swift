@@ -143,6 +143,7 @@ private struct StationHeadline: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
             HStack(spacing: 6) {
                 Text(verbatim: units.preciseTemperatureString(station.current.temperature_c))
                     .font(.system(size: temperatureSize))
@@ -183,10 +184,11 @@ private struct StationCellView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                    .dynamicTypeSize(...DynamicTypeSize.large)
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(0.5)
     }
 }
 

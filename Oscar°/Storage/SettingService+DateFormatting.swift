@@ -75,6 +75,14 @@ extension SettingService {
         }
     }
 
+    nonisolated static func formattedDayOfMonth(_ date: Date, timeZone: TimeZone) -> String {
+        format(date, key: "dayOfMonth|\(timeZone.identifier)") {
+            $0.locale = .autoupdatingCurrent
+            $0.timeZone = timeZone
+            $0.dateFormat = "d"
+        }
+    }
+
     nonisolated static func formattedShortWeekday(_ date: Date, timeZone: TimeZone) -> String {
         format(date, key: "shortWeekday|\(timeZone.identifier)") {
             $0.locale = .autoupdatingCurrent

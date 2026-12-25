@@ -165,6 +165,7 @@ private struct AirRowView: View {
                     .font(.headline)
                     .monospacedDigit()
                     .frame(minWidth: 20, alignment: .trailing)
+                    .fixedSize()
             }
             AirBar(gradient: row.metric.gradient, fraction: row.metric.severityFraction)
         }

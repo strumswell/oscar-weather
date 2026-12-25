@@ -105,9 +105,10 @@ func placeConfiguration<Source: PlaceTimelineSource, Content: View>(
     return AppIntentConfiguration(
         kind: kind,
         intent: SelectCityIntent.self,
-        provider: PlaceIntentProvider(source: source),
-        content: content
-    )
+        provider: PlaceIntentProvider(source: source)
+    ) { entry in
+        content(entry).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
     #else
     return StaticConfiguration(kind: kind, provider: source, content: content)
     #endif

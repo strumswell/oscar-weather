@@ -7,6 +7,7 @@ struct RainRadarLiveActivityWidget: Widget {
         ActivityConfiguration(for: RainRadarActivityAttributes.self) { context in
             let model = RainActivityModel(context: context)
             RainActivityCard(model: model)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .background(RainActivityStyle.sky(for: model.phase))
                 .activityBackgroundTint(RainActivityStyle.skyBottom(for: model.phase))
                 .activitySystemActionForegroundColor(.white)
@@ -39,6 +40,8 @@ struct RainRadarLiveActivityWidget: Widget {
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.65))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .truncationMode(.middle)
                         }
                         RainTimelineChart(model: model, plotHeight: 28, compact: true)
                     }
@@ -284,6 +287,7 @@ private struct RainActivityFullCard: View {
                         Text(model.radarStamp)
                             .monospacedDigit()
                             .foregroundStyle(.white.opacity(0.7))
+                            .fixedSize()
                     }
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
@@ -291,13 +295,14 @@ private struct RainActivityFullCard: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .minimumScaleFactor(0.6)
                         .padding(.top, 2)
                     Text(model.subline)
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .minimumScaleFactor(0.7)
+                        .truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
                 if let hero = model.hero {
@@ -324,7 +329,8 @@ private struct RainActivitySmallCard: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.5)
+                    .truncationMode(.middle)
                 Spacer(minLength: 4)
                 RainInlineValue(model: model, showsUnit: false)
             }
@@ -332,7 +338,8 @@ private struct RainActivitySmallCard: View {
                 .font(.caption2)
                 .foregroundStyle(.white.opacity(0.7))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
+                .truncationMode(.middle)
             if !model.buckets.isEmpty {
                 RainTimelineChart(model: model, plotHeight: 16, compact: true, detailed: false, showsAxis: false)
             }

@@ -5,6 +5,7 @@ import SwiftUI
 
 struct LocationsView: View {
     @Environment(NowPresentationCoordinator.self) private var presentation
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var searchText = ""
     @State private var searchResult: Components.Schemas.SearchResponse = .init()
     @State private var searchFailed = false
@@ -78,9 +79,13 @@ struct LocationsView: View {
                     }
                 }
         }
-        .searchable(text: $searchText, isPresented: $isSearchPresented)
+        .searchable(text: $searchText, isPresented: $isSearchPresented, placement: .navigationBarDrawer)
+        .searchPresentationToolbarBehavior(horizontalSizeClass == .regular ? .avoidHidingContent : .automatic)
         .onChange(of: isSearchPresented) { _, presented in
             if !presented { searchText = "" }
+        }
+        .onChange(of: presentation.selectedTab) {
+            isSearchPresented = false
         }
         .onChange(of: presentation.placesSearchRequests) {
             isSearchPresented = true

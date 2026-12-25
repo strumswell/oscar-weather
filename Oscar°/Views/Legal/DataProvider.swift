@@ -50,8 +50,10 @@ extension DataProvider {
                 DataProviderLink(title: "HARMONIE - DMI", url: URL(string: "https://www.dmi.dk/")!),
                 DataProviderLink(title: "GEM - Canadian Weather Service", url: URL(string: "https://weather.gc.ca/")!),
                 DataProviderLink(title: "GFS GRAPES - China Meteorological Administration (CMA)", url: URL(string: "https://www.cma.gov.cn/en/")!),
-                DataProviderLink(title: "ACCESS-G - Australian Bureau of Meteorology (BOM)", url: URL(string: "http://www.bom.gov.au/")!),
-                DataProviderLink(title: "COSMO 2I & 5M - AM ARPAE ARPAP", url: URL(string: "https://www.arpae.it/it")!),
+                DataProviderLink(title: "ICON CH - MeteoSwiss", url: URL(string: "https://www.meteoswiss.admin.ch/")!),
+                DataProviderLink(title: "C-LAEF - GeoSphere Austria", url: URL(string: "https://www.geosphere.at/")!),
+                DataProviderLink(title: "ALADIN - Czech Hydrometeorological Institute (CHMI)", url: URL(string: "https://www.chmi.cz/")!),
+                DataProviderLink(title: "ICON 2I - ItaliaMeteo ARPAE", url: URL(string: "https://www.agenziaitaliameteo.it/")!),
                 DataProviderLink(title: "UKMO - UK Met Office (CC BY-SA 4.0)", url: URL(string: "https://www.metoffice.gov.uk/")!),
             ]
         ),

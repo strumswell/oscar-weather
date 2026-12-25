@@ -66,12 +66,15 @@ struct ForecastSmallView: View {
                     Text(units.temperatureString(entry.temperatureNow))
                         .font(.system(size: 34))
                         .monospacedDigit()
+                        .fixedSize()
                         .widgetAccentable()
                     Text(verbatim: secondary)
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white.opacity(0.7))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                         .accessibilityLabel(secondaryAccessibilityLabel)
                 }
             }
@@ -84,7 +87,7 @@ struct ForecastSmallView: View {
                 Text(entry.rainHeadline ?? "")
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
                     .widgetAccentable()
                 RainBarsChart(values: entry.rain, height: 30, axis: axis)
             }
@@ -193,10 +196,18 @@ private struct ForecastDayList: View {
     let compact: Bool
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            rows
+            rows.dynamicTypeSize(...DynamicTypeSize.xLarge)
+            rows.dynamicTypeSize(...DynamicTypeSize.large)
+        }
+    }
+
+    private var rows: some View {
         let shown = Array(days.prefix(count))
         let minTemp = shown.map(\.low).min() ?? 0
         let maxTemp = shown.map(\.high).max() ?? 0
-        VStack(spacing: 0) {
+        return Grid(horizontalSpacing: compact ? 6 : 10, verticalSpacing: 0) {
             ForEach(shown) { day in
                 DailyForecastRow(day: day, minTemp: minTemp, maxTemp: maxTemp, compact: compact)
                     .frame(maxHeight: .infinity)
@@ -276,6 +287,7 @@ private struct ForecastPlaceTitle: View {
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
         }
     }
@@ -306,7 +318,7 @@ private struct ForecastHighLow: View {
         .monospacedDigit()
         .foregroundStyle(.white.opacity(0.75))
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .minimumScaleFactor(0.5)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Höchstwert \(units.temperatureString(entry.temperatureMax)), Tiefstwert \(units.temperatureString(entry.temperatureMin))"))
     }
@@ -334,6 +346,7 @@ private struct ForecastHourStrip: View {
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -353,14 +366,14 @@ private struct ForecastRainBlock: View {
                     Text(entry.rainHeadline ?? "")
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.6)
                         .widgetAccentable()
                     if let detail = entry.rainDetail {
                         Text(detail)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.7))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.5)
                     }
                 }
                 if isLarge, let rate = entry.rainNow {

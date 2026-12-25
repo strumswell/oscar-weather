@@ -58,6 +58,7 @@ struct RadarWidgetEntryView: View {
         .environment(\.colorScheme, .dark)
         .containerBackground(entry.sky ?? entry.style.mapTone, for: .widget)
         .widgetURL(.oscarRadar(entry.cityID))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -139,6 +140,7 @@ struct RadarNowcastPanel: View {
                 .foregroundStyle(.secondary)
             Text(headline)
                 .font(.subheadline.weight(.semibold))
+                .minimumScaleFactor(0.5)
                 .padding(.top, 1)
             if let rate = bars.first, rate > 0 {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {

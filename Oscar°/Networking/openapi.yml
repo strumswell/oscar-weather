@@ -301,12 +301,12 @@ paths:
               - gfs_seamless
               - meteofrance_seamless
               - ukmo_seamless
-              - kma_seamless
               - jma_seamless
               - meteoswiss_icon_seamless
+              - geosphere_seamless
+              - chmi_aladin_seamless
               - metno_seamless
               - gem_seamless
-              - bom_access_global
               - cma_grapes_global
               - knmi_seamless
               - dmi_seamless

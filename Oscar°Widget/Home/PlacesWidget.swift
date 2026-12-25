@@ -136,6 +136,7 @@ struct PlacesWidgetView: View {
         .foregroundStyle(.white)
         .containerBackground(Color.midnightStart, for: .widget)
         .widgetURL(.oscarPlace(nil))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

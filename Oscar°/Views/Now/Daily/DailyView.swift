@@ -6,14 +6,9 @@ struct DailyView: View {
 
   @Environment(Weather.self) private var weather: Weather
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(NowPresentationCoordinator.self) private var presentation
   private let settingsService = SettingService.shared
   @State private var expandedDay: Int? = 0
-
-  @ScaledMetric private var weekdayColumnWidth: CGFloat = 45
-  @ScaledMetric private var temperatureColumnWidth: CGFloat = 37
-  @ScaledMetric private var dayIconSize: CGFloat = 30
 
   var body: some View {
     let showsPlaceholders = shouldShowPlaceholders
@@ -21,6 +16,7 @@ struct DailyView: View {
     let temperatureScale = displayedTemperatureScale
     let heading = String(localized: "\(dayNumber)-Tage", comment: "Headline for Daily View")
     let units = settingsService.units
+    let highestPrecipitation = max(88.8, weather.forecast.daily?.precipitation_sum?.prefix(dayNumber).max() ?? 0)
 
     VStack(alignment: .leading) {
       NowSectionHeader(showMore: hasDays ? { expandsDays ? presentation.present(.ensemble) : presentDetails(day: 0) } : nil) {
@@ -48,10 +44,18 @@ struct DailyView: View {
                 presentDetails(day: dayPos)
               }
             } label: {
-              dayRow(
-                dayPos,
-                scale: temperatureScale,
+              DailyRow(
+                date: Date(timeIntervalSince1970: weather.forecast.daily?.time[dayPos] ?? 0),
+                timeZone: weather.forecast.locationTimeZone,
+                icon: getWeatherIcon(pos: dayPos),
+                precipitation: weather.forecast.daily?.precipitation_sum?[dayPos] ?? 0,
+                precipitationCode: weather.forecast.daily?.weathercode?[dayPos],
+                highestPrecipitation: highestPrecipitation,
+                temperatures: temperatureRow(for: dayPos),
+                minTemp: temperatureScale.min,
+                maxTemp: temperatureScale.max,
                 units: units,
+                canOpen: canOpen,
                 isExpanded: expandsDays ? isExpanded : nil
               )
             }
@@ -88,85 +92,6 @@ struct DailyView: View {
 }
 
 extension DailyView {
-  private func dayRow(
-    _ dayPos: Int,
-    scale: (min: Double, max: Double),
-    units: Units,
-    isExpanded: Bool? = nil
-  ) -> some View {
-    let rowTemperatures = temperatureRow(for: dayPos)
-    let weekday = Text(getWeekDay(timestamp: weather.forecast.daily?.time[dayPos] ?? 0.0))
-      .foregroundStyle(Color(uiColor: .label))
-      .bold()
-    let icon = Image(decorative: getWeatherIcon(pos: dayPos))
-      .resizable()
-      .scaledToFit()
-      .frame(width: dayIconSize, height: dayIconSize)
-    let precipitation = ZStack(alignment: .trailing) {
-      Text(units.precipitationString(88.8)).hidden()
-      Text(units.precipitationString(
-        weather.forecast.daily?.precipitation_sum?[dayPos] ?? 0,
-        weatherCode: weather.forecast.daily?.weathercode?[dayPos]
-      ))
-    }
-    .font(.caption.monospacedDigit())
-    .lineLimit(1)
-    .fixedSize()
-    .foregroundStyle(Color(uiColor: .label))
-    let low = Text(units.temperatureString(rowTemperatures.labelLow))
-    let range = TemperatureRangeView(
-      low: rowTemperatures.barLow, high: rowTemperatures.barHigh,
-      focusLow: rowTemperatures.focusLow,
-      focusHigh: rowTemperatures.focusHigh,
-      minTemp: scale.min, maxTemp: scale.max,
-      unit: units.temperature
-    )
-    .frame(height: rowTemperatures.focusLow == nil ? 5 : 28)
-    let high = Text(units.temperatureString(rowTemperatures.labelHigh))
-    let chevron = isExpanded.map { isExpanded in
-      Image(systemName: "chevron.down")
-        .font(.caption2.weight(.bold))
-        .foregroundStyle(.secondary)
-        .rotationEffect(.degrees(isExpanded ? 180 : 0))
-        .opacity(opensDetails(dayPos) ? 1 : 0)
-        .accessibilityHidden(true)
-    }
-    return Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        VStack(spacing: 6) {
-          HStack {
-            weekday
-              .fixedSize()
-            icon
-            Spacer(minLength: 8)
-            precipitation
-            chevron
-          }
-          HStack {
-            low
-            range
-            high
-          }
-        }
-      } else {
-        HStack {
-          weekday
-            .frame(width: weekdayColumnWidth, alignment: .leading)
-          icon
-          precipitation
-          low
-            .frame(width: temperatureColumnWidth, alignment: .trailing)
-          range
-          high
-            .frame(width: temperatureColumnWidth, alignment: .leading)
-          chevron
-        }
-      }
-    }
-    .padding(.vertical, 8)
-    .contentShape(.rect)
-  }
-
   private func dayAccessibilityLabel(_ dayPos: Int, units: Units) -> String {
     let daily = weather.forecast.daily
     let row = temperatureRow(for: dayPos)
@@ -174,6 +99,7 @@ extension DailyView {
     let precipitation = units.precipitationString(daily?.precipitation_sum?[dayPos] ?? 0, weatherCode: daily?.weathercode?[dayPos])
     return [
       SettingService.formattedWeekday(date, timeZone: weather.forecast.locationTimeZone),
+      SettingService.formattedDayMonth(date, timeZone: weather.forecast.locationTimeZone),
       WeatherConditionLabel.text(for: Int(dayWeatherCode(dayPos))),
       "\(String(localized: "Tiefstwert")) \(units.temperatureString(row.labelLow))",
       "\(String(localized: "Höchstwert")) \(units.temperatureString(row.labelHigh))",
@@ -317,11 +243,6 @@ extension DailyView {
     return values[index]
   }
 
-  func getWeekDay(timestamp: Double) -> String {
-    SettingService.formattedShortWeekday(
-      Date(timeIntervalSince1970: timestamp), timeZone: weather.forecast.locationTimeZone)
-  }
-
   func getWeatherIcon(pos: Int) -> String {
     HourlyFormatting.weatherIconName(weatherCode: dayWeatherCode(pos), isDay: 1)
   }
@@ -363,17 +284,19 @@ extension DailyView {
 private struct DailyPlaceholderRow: View {
   var body: some View {
     HStack {
-      RoundedRectangle(cornerRadius: 3)
-        .frame(width: 35, height: 15)
-        .frame(width: 45, alignment: .leading)
-      Circle()
-        .frame(width: 30, height: 30)
-      RoundedRectangle(cornerRadius: 3)
-        .frame(width: 42, height: 12)
-        .frame(width: 50)
-      RoundedRectangle(cornerRadius: 3)
-        .frame(width: 25, height: 15)
-        .frame(width: 37, alignment: .trailing)
+      HStack(spacing: 4) {
+        RoundedRectangle(cornerRadius: 3)
+          .frame(width: 26, height: 30)
+          .frame(width: 32, alignment: .leading)
+        Circle()
+          .frame(width: 30, height: 30)
+        RoundedRectangle(cornerRadius: 3)
+          .frame(width: 42, height: 12)
+          .frame(width: 50)
+        RoundedRectangle(cornerRadius: 3)
+          .frame(width: 25, height: 15)
+          .frame(width: 37, alignment: .trailing)
+      }
       Capsule()
         .frame(height: 5)
       RoundedRectangle(cornerRadius: 3)

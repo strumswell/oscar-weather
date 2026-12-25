@@ -1183,28 +1183,6 @@
         }
       }
     },
-    "Australien" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Australien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Australia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avustralya"
-          }
-        }
-      }
-    },
     "Automatisch" : {
       "localizations" : {
         "de" : {
@@ -2189,28 +2167,6 @@
         }
       }
     },
-    "Globales Modell des australischen Wetterdienstes." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Globales Modell des australischen Wetterdienstes."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Global model from the Australian weather service."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avustralya meteoroloji servisinin küresel modeli."
-          }
-        }
-      }
-    },
     "Globales Modell des chinesischen Wetterdienstes." : {
       "localizations" : {
         "de" : {
@@ -2442,6 +2398,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İtalya için yüksek çözünürlüklü model."
+          }
+        }
+      }
+    },
+    "Hochauflösendes Modell für Mitteleuropa, nach 3 Tagen durch ECMWF ergänzt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochauflösendes Modell für Mitteleuropa, nach 3 Tagen durch ECMWF ergänzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-resolution model for Central Europe, extended by ECMWF after 3 days."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta Avrupa için yüksek çözünürlüklü model, 3 günden sonra ECMWF ile tamamlanır."
           }
         }
       }
@@ -2845,28 +2823,6 @@
         }
       }
     },
-    "Korea" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korea"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korea"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kore"
-          }
-        }
-      }
-    },
     "Lässt bald nach" : {
       "localizations" : {
         "de" : {
@@ -3151,6 +3107,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konumum"
+          }
+        }
+      }
+    },
+    "Mitteleuropa" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteleuropa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta Avrupa"
           }
         }
       }
@@ -3729,6 +3707,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konumlar"
+          }
+        }
+      }
+    },
+    "Österreich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Österreich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Austria"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avusturya"
           }
         }
       }

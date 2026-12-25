@@ -3471,30 +3471,6 @@
         }
       }
     },
-    "ACCESS-G - Australian Bureau of Meteorology (BOM)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ACCESS-G - Australian Bureau of Meteorology (BOM)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ACCESS-G - Australian Bureau of Meteorology (BOM)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ACCESS-G - Australian Bureau of Meteorology (BOM)"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "AEMET" : {
 
     },
@@ -3742,6 +3718,30 @@
           }
         }
       }
+    },
+    "ALADIN - Czech Hydrometeorological Institute (CHMI)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALADIN - Czech Hydrometeorological Institute (CHMI)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALADIN - Czech Hydrometeorological Institute (CHMI)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALADIN - Czech Hydrometeorological Institute (CHMI)"
+          }
+        }
+      },
+      "shouldTranslate" : false
     },
     "Alert" : {
       "localizations" : {
@@ -5150,28 +5150,6 @@
         }
       }
     },
-    "Australien" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Australien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Australia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avustralya"
-          }
-        }
-      }
-    },
     "Auswahl" : {
       "localizations" : {
         "en" : {
@@ -6068,6 +6046,30 @@
         }
       }
     },
+    "C-LAEF - GeoSphere Austria" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C-LAEF - GeoSphere Austria"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C-LAEF - GeoSphere Austria"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C-LAEF - GeoSphere Austria"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "Chill" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6292,30 +6294,6 @@
       },
       "shouldTranslate" : false
     },
-    "COSMO 2I & 5M - AM ARPAE ARPAP" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "COSMO 2I & 5M - AM ARPAE ARPAP"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "COSMO 2I & 5M - AM ARPAE ARPAP"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "COSMO 2I & 5M - AM ARPAE ARPAP"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "Current Hour" : {
       "localizations" : {
         "de" : {
@@ -6359,6 +6337,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk açılış"
+          }
+        }
+      }
+    },
+    "Damit unterstützt du Oscar. Du bekommst nichts zugeschickt. Die Bilder zeigen, was ich mir davon kaufen kann." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit unterstützt du Oscar. Du bekommst nichts zugeschickt. Die Bilder zeigen, was ich mir davon kaufen kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This supports Oscar. Nothing will be sent to you. The pictures show what I can buy with it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bununla Oscar'ı desteklersiniz. Size hiçbir şey gönderilmez. Resimler, bu parayla kendime neler alabileceğimi gösterir."
           }
         }
       }
@@ -7233,28 +7233,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çift dokun"
-          }
-        }
-      }
-    },
-    "Dreh, so oft du willst, bis dir der Inhalt deines Care-Pakets an mich gefällt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dreh, so oft du willst, bis dir der Inhalt deines Care-Pakets an mich gefällt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spin as often as you like until you're happy with what's in your care package for me."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bana göndereceğiniz hediye paketinin içeriği hoşunuza gidene kadar istediğiniz kadar çevirin."
           }
         }
       }
@@ -9781,28 +9759,6 @@
         }
       }
     },
-    "Globales Modell des australischen Wetterdienstes." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Globales Modell des australischen Wetterdienstes."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Global model from the Australian weather service."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avustralya meteoroloji servisinin küresel modeli."
-          }
-        }
-      }
-    },
     "Globales Modell des chinesischen Wetterdienstes." : {
       "localizations" : {
         "de" : {
@@ -10542,6 +10498,28 @@
         }
       }
     },
+    "Hochauflösendes Modell für Mitteleuropa, nach 3 Tagen durch ECMWF ergänzt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochauflösendes Modell für Mitteleuropa, nach 3 Tagen durch ECMWF ergänzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-resolution model for Central Europe, extended by ECMWF after 3 days."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta Avrupa için yüksek çözünürlüklü model, 3 günden sonra ECMWF ile tamamlanır."
+          }
+        }
+      }
+    },
     "Hochauflösendes Regionalmodell, weltweit durch ECMWF ergänzt." : {
       "localizations" : {
         "de" : {
@@ -10760,6 +10738,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ICON - Deutscher Wetterdienst (DWD)"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "ICON 2I - ItaliaMeteo ARPAE" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON 2I - ItaliaMeteo ARPAE"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON 2I - ItaliaMeteo ARPAE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON 2I - ItaliaMeteo ARPAE"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "ICON CH - MeteoSwiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON CH - MeteoSwiss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON CH - MeteoSwiss"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICON CH - MeteoSwiss"
           }
         }
       },
@@ -12178,28 +12204,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kıtır. Paket açıldı."
-          }
-        }
-      }
-    },
-    "Korea" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korea"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Korea"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kore"
           }
         }
       }
@@ -13624,6 +13628,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta"
+          }
+        }
+      }
+    },
+    "Mitteleuropa" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteleuropa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central Europe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta Avrupa"
           }
         }
       }
@@ -15947,6 +15973,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oscar° bu konumla açılır."
+          }
+        }
+      }
+    },
+    "Österreich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Österreich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Austria"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avusturya"
           }
         }
       }

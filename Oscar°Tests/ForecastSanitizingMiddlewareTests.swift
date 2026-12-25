@@ -67,4 +67,9 @@ struct ForecastSanitizingMiddlewareTests {
         """)
         #expect(response.status == .badGateway)
     }
+
+    @Test(arguments: ForecastModelPreference.allCases)
+    func everyModelIsKnownToTheForecastQuery(_ model: ForecastModelPreference) {
+        #expect(Operations.getForecast.Input.Query.modelsPayload(rawValue: model.apiValue) != nil)
+    }
 }
