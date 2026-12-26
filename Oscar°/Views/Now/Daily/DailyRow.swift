@@ -15,15 +15,19 @@ struct DailyRow: View {
   let isExpanded: Bool?
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @ScaledMetric private var dayColumnWidth: CGFloat = 28
+  @ScaledMetric(relativeTo: .caption2) private var dayColumnWidth: CGFloat = 28
   @ScaledMetric private var iconSize: CGFloat = 30
 
   var body: some View {
-    let day = VStack(spacing: -2) {
-      Text(SettingService.formattedShortWeekday(date, timeZone: timeZone))
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(.primary.opacity(0.7))
-      ZStack {
+    let today = String(localized: "today.short", defaultValue: "Heute")
+    let day = VStack(alignment: .leading, spacing: -2) {
+      ZStack(alignment: .leading) {
+        Text(today).hidden()
+        Text(isToday ? today : SettingService.formattedShortWeekday(date, timeZone: timeZone))
+      }
+      .font(.caption2.weight(.semibold))
+      .foregroundStyle(.primary.opacity(0.7))
+      ZStack(alignment: .leading) {
         Text(verbatim: "88").hidden()
         Text(SettingService.formattedDayOfMonth(date, timeZone: timeZone))
       }
@@ -104,6 +108,12 @@ struct DailyRow: View {
     }
     .padding(.vertical, 8)
     .contentShape(.rect)
+  }
+
+  private var isToday: Bool {
+    var calendar = Calendar.current
+    calendar.timeZone = timeZone
+    return calendar.isDateInToday(date)
   }
 
   // Hidden widest values keep the columns equally wide in every row.

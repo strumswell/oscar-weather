@@ -95,10 +95,11 @@ extension DailyView {
   private func dayAccessibilityLabel(_ dayPos: Int, units: Units) -> String {
     let daily = weather.forecast.daily
     let row = temperatureRow(for: dayPos)
-    let date = Date(timeIntervalSince1970: daily?.time[dayPos] ?? 0)
+    let timestamp = daily?.time[dayPos] ?? 0
+    let date = Date(timeIntervalSince1970: timestamp)
     let precipitation = units.precipitationString(daily?.precipitation_sum?[dayPos] ?? 0, weatherCode: daily?.weathercode?[dayPos])
     return [
-      SettingService.formattedWeekday(date, timeZone: weather.forecast.locationTimeZone),
+      HourlyFormatting.dayLabel(timestamp: timestamp, timeZone: weather.forecast.locationTimeZone, now: .now),
       SettingService.formattedDayMonth(date, timeZone: weather.forecast.locationTimeZone),
       WeatherConditionLabel.text(for: Int(dayWeatherCode(dayPos))),
       "\(String(localized: "Tiefstwert")) \(units.temperatureString(row.labelLow))",

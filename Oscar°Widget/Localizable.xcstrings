@@ -29,40 +29,6 @@
         }
       }
     },
-    "%@ bis %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ to %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ à %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ila %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 到 %@"
-          }
-        }
-      }
-    },
     "%@ · %@ · %@ bis heute" : {
       "localizations" : {
         "de" : {
@@ -199,6 +165,40 @@
         }
       }
     },
+    "%@ bis %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ à %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ila %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到 %@"
+          }
+        }
+      }
+    },
     "%@ in 3 h" : {
       "localizations" : {
         "de" : {
@@ -297,6 +297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 天"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
           }
         }
       }
@@ -501,716 +511,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld 分鐘"
-          }
-        }
-      }
-    },
-    "Ab %@ gibt es Schneeregen." : {
-      "comment" : "Siri: Schneeregen beginnt um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab %@ gibt es Schneeregen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix starts at %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tombera de la neige fondue à partir de %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saat %@ itibarıyla sulu kar başlıyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@開始下雨夾雪。"
-          }
-        }
-      }
-    },
-    "Ab %@ schneit es." : {
-      "comment" : "Siri: Schneefall beginnt um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab %@ schneit es."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow starts at %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il neigera à partir de %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saat %@ itibarıyla kar yağışı başlıyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@開始下雪。"
-          }
-        }
-      }
-    },
-    "Der Schneeregen hält bis %@ an." : {
-      "comment" : "Siri: Schneeregen endet um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Schneeregen hält bis %@ an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix continues until %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La neige fondue va encore tomber jusqu’à %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulu kar %@ saatine kadar sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪會持續到%@。"
-          }
-        }
-      }
-    },
-    "Der Schneeregen hält noch etwa %lld Minuten an." : {
-      "comment" : "Siri: Schneeregen endet in X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Schneeregen hält noch etwa %lld Minuten an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix for about %lld more minutes."
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "La neige fondue va encore tomber pendant environ %lld minute."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "La neige fondue va encore tomber pendant environ %lld minutes."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulu kar yaklaşık %lld dakika daha sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪大約還會持續 %lld 分鐘。"
-          }
-        }
-      }
-    },
-    "Der Schneeregen hält noch mindestens %lld Minuten an." : {
-      "comment" : "Siri: Schneeregen noch mindestens X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Schneeregen hält noch mindestens %lld Minuten an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix for at least %lld more minutes."
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "La neige fondue va encore tomber pendant au moins %lld minute."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "La neige fondue va encore tomber pendant au moins %lld minutes."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulu kar en az %lld dakika daha sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪至少還會持續 %lld 分鐘。"
-          }
-        }
-      }
-    },
-    "Es schneit bis %@." : {
-      "comment" : "Siri: Schneefall endet um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es schneit bis %@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow continues until %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il va encore neiger jusqu’à %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı %@ saatine kadar sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪會下到%@。"
-          }
-        }
-      }
-    },
-    "Es schneit noch etwa %lld Minuten." : {
-      "comment" : "Siri: Schneefall endet in X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es schneit noch etwa %lld Minuten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow for about %lld more minutes."
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Il va encore neiger pendant environ %lld minute."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Il va encore neiger pendant environ %lld minutes."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı yaklaşık %lld dakika daha sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪大約還會下 %lld 分鐘。"
-          }
-        }
-      }
-    },
-    "Es schneit noch mindestens %lld Minuten." : {
-      "comment" : "Siri: Schneefall noch mindestens X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es schneit noch mindestens %lld Minuten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow for at least %lld more minutes."
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Il va encore neiger pendant au moins %lld minute."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Il va encore neiger pendant au moins %lld minutes."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı en az %lld dakika daha sürüyor."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪至少還會下 %lld 分鐘。"
-          }
-        }
-      }
-    },
-    "Höchstwert %@, Tiefstwert %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Höchstwert %1$@, Tiefstwert %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High %1$@, low %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximale %1$@, minimale %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En yüksek %1$@, en düşük %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最高溫 %1$@，最低溫 %2$@"
-          }
-        }
-      }
-    },
-    "Regenradar, Stand %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regenradar, Stand %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain radar, as of %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Radar de pluie, données de %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur radarı, %@ itibarıyla"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降雨雷達，截至%@"
-          }
-        }
-      }
-    },
-    "Regenradar, Stand %@, offline" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regenradar, Stand %@, offline"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rain radar, as of %@, offline"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Radar de pluie, données de %@, hors ligne"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yağmur radarı, %@ itibarıyla, çevrimdışı"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降雨雷達，截至%@，離線"
-          }
-        }
-      }
-    },
-    "Schneefall bis %@" : {
-      "comment" : "Regenverlauf: Schneefall endet um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow until %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige jusqu’à %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ saatine kadar kar"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降雪持續到%@"
-          }
-        }
-      }
-    },
-    "Schneefall · noch >%lld min" : {
-      "comment" : "Regenverlauf: Schneefall noch mindestens X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall · noch >%lld min"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow · >%lld min left"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige · encore >%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı · >%lld dk kaldı"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降雪 · 至少剩 %lld 分鐘"
-          }
-        }
-      }
-    },
-    "Schneefall · noch ~%lld min" : {
-      "comment" : "Regenverlauf: Schneefall endet in X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneefall · noch ~%lld min"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snow · ~%lld min left"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige · encore ~%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar yağışı · ~%lld dk kaldı"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "降雪 · 約剩 %lld 分鐘"
-          }
-        }
-      }
-    },
-    "Schneeregen bis %@" : {
-      "comment" : "Regenverlauf: Schneeregen endet um Uhrzeit",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen bis %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix until %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige fondue jusqu’à %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ saatine kadar sulu kar"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪持續到%@"
-          }
-        }
-      }
-    },
-    "Schneeregen · noch >%lld min" : {
-      "comment" : "Regenverlauf: Schneeregen noch mindestens X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen · noch >%lld min"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix · >%lld min left"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige fondue · encore >%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulu kar · >%lld dk kaldı"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪 · 至少剩 %lld 分鐘"
-          }
-        }
-      }
-    },
-    "Schneeregen · noch ~%lld min" : {
-      "comment" : "Regenverlauf: Schneeregen endet in X Minuten",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeregen · noch ~%lld min"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wintry mix · ~%lld min left"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige fondue · encore ~%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulu kar · ~%lld dk kaldı"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雨夾雪 · 約剩 %lld 分鐘"
-          }
-        }
-      }
-    },
-    "Temperatur %@, heute %@ bis %@" : {
-      "comment" : "LS Widget Temperatur: Bedienungshilfe",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temperatur %1$@, heute %2$@ bis %3$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temperature %1$@, today %2$@ to %3$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Température %1$@, aujourd’hui de %2$@ à %3$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıcaklık %1$@, bugün %2$@ ila %3$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "氣溫 %1$@，今天 %2$@ 到 %3$@"
-          }
-        }
-      }
-    },
-    "UV-Index %lld, %@" : {
-      "comment" : "LS Widget UV-Index: Bedienungshilfe mit WHO-Kategorie",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "UV-Index %1$lld, %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "UV Index %1$lld, %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indice UV %1$lld, %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "UV İndeksi %1$lld, %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "紫外線指數 %1$lld，%2$@"
           }
         }
       }
@@ -1521,6 +821,41 @@
         }
       }
     },
+    "Ab %@ gibt es Schneeregen." : {
+      "comment" : "Siri: Schneeregen beginnt um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@ gibt es Schneeregen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix starts at %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tombera de la neige fondue à partir de %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ itibarıyla sulu kar başlıyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@開始下雨夾雪。"
+          }
+        }
+      }
+    },
     "Ab %@ regnet es." : {
       "localizations" : {
         "de" : {
@@ -1551,6 +886,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@開始下雨。"
+          }
+        }
+      }
+    },
+    "Ab %@ schneit es." : {
+      "comment" : "Siri: Schneefall beginnt um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@ schneit es."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow starts at %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il neigera à partir de %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ itibarıyla kar yağışı başlıyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@開始下雪。"
           }
         }
       }
@@ -2546,6 +1916,135 @@
         }
       }
     },
+    "Der Schneeregen hält bis %@ an." : {
+      "comment" : "Siri: Schneeregen endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält bis %@ an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix continues until %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La neige fondue va encore tomber jusqu’à %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulu kar %@ saatine kadar sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪會持續到%@。"
+          }
+        }
+      }
+    },
+    "Der Schneeregen hält noch etwa %lld Minuten an." : {
+      "comment" : "Siri: Schneeregen endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält noch etwa %lld Minuten an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix for about %lld more minutes."
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La neige fondue va encore tomber pendant environ %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La neige fondue va encore tomber pendant environ %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulu kar yaklaşık %lld dakika daha sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪大約還會持續 %lld 分鐘。"
+          }
+        }
+      }
+    },
+    "Der Schneeregen hält noch mindestens %lld Minuten an." : {
+      "comment" : "Siri: Schneeregen noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schneeregen hält noch mindestens %lld Minuten an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix for at least %lld more minutes."
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La neige fondue va encore tomber pendant au moins %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La neige fondue va encore tomber pendant au moins %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulu kar en az %lld dakika daha sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪至少還會持續 %lld 分鐘。"
+          }
+        }
+      }
+    },
     "Der wärmste %@ seit %@." : {
       "localizations" : {
         "de" : {
@@ -2871,6 +2370,135 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雨至少還會下 %lld 分鐘。"
+          }
+        }
+      }
+    },
+    "Es schneit bis %@." : {
+      "comment" : "Siri: Schneefall endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit bis %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow continues until %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il va encore neiger jusqu’à %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı %@ saatine kadar sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪會下到%@。"
+          }
+        }
+      }
+    },
+    "Es schneit noch etwa %lld Minuten." : {
+      "comment" : "Siri: Schneefall endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit noch etwa %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow for about %lld more minutes."
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il va encore neiger pendant environ %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il va encore neiger pendant environ %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı yaklaşık %lld dakika daha sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪大約還會下 %lld 分鐘。"
+          }
+        }
+      }
+    },
+    "Es schneit noch mindestens %lld Minuten." : {
+      "comment" : "Siri: Schneefall noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schneit noch mindestens %lld Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow for at least %lld more minutes."
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il va encore neiger pendant au moins %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il va encore neiger pendant au moins %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı en az %lld dakika daha sürüyor."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪至少還會下 %lld 分鐘。"
           }
         }
       }
@@ -3846,6 +3474,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高解析度區域模型，其他地區由 ECMWF 補足。"
+          }
+        }
+      }
+    },
+    "Höchstwert %@, Tiefstwert %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstwert %1$@, Tiefstwert %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High %1$@, low %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale %1$@, minimale %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En yüksek %1$@, en düşük %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高溫 %1$@，最低溫 %2$@"
           }
         }
       }
@@ -5391,6 +5053,7 @@
       }
     },
     "Niesel" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6453,6 +6116,74 @@
         }
       }
     },
+    "Regenradar, Stand %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar de pluie, données de %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降雨雷達，截至%@"
+          }
+        }
+      }
+    },
+    "Regenradar, Stand %@, offline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenradar, Stand %@, offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain radar, as of %@, offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar de pluie, données de %@, hors ligne"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmur radarı, %@ itibarıyla, çevrimdışı"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降雨雷達，截至%@，離線"
+          }
+        }
+      }
+    },
     "Regenverlauf" : {
       "comment" : "LS Widget Regenverlauf",
       "localizations" : {
@@ -6763,6 +6494,76 @@
         }
       }
     },
+    "Schneefall · noch >%lld min" : {
+      "comment" : "Regenverlauf: Schneefall noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall · noch >%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow · >%lld min left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige · encore >%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı · >%lld dk kaldı"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降雪 · 至少剩 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "Schneefall · noch ~%lld min" : {
+      "comment" : "Regenverlauf: Schneefall endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall · noch ~%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow · ~%lld min left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige · encore ~%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar yağışı · ~%lld dk kaldı"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降雪 · 約剩 %lld 分鐘"
+          }
+        }
+      }
+    },
     "Schneefall ab %@" : {
       "localizations" : {
         "de" : {
@@ -6793,6 +6594,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@開始降雪"
+          }
+        }
+      }
+    },
+    "Schneefall bis %@" : {
+      "comment" : "Regenverlauf: Schneefall endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneefall bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snow until %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige jusqu’à %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatine kadar kar"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降雪持續到%@"
           }
         }
       }
@@ -6899,6 +6735,76 @@
         }
       }
     },
+    "Schneeregen · noch >%lld min" : {
+      "comment" : "Regenverlauf: Schneeregen noch mindestens X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen · noch >%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix · >%lld min left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige fondue · encore >%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulu kar · >%lld dk kaldı"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪 · 至少剩 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "Schneeregen · noch ~%lld min" : {
+      "comment" : "Regenverlauf: Schneeregen endet in X Minuten",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen · noch ~%lld min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix · ~%lld min left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige fondue · encore ~%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulu kar · ~%lld dk kaldı"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪 · 約剩 %lld 分鐘"
+          }
+        }
+      }
+    },
     "Schneeregen ab %@" : {
       "localizations" : {
         "de" : {
@@ -6929,6 +6835,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@開始下雨夾雪"
+          }
+        }
+      }
+    },
+    "Schneeregen bis %@" : {
+      "comment" : "Regenverlauf: Schneeregen endet um Uhrzeit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeregen bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wintry mix until %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige fondue jusqu’à %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saatine kadar sulu kar"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夾雪持續到%@"
           }
         }
       }
@@ -7921,6 +7862,41 @@
         }
       }
     },
+    "Temperatur %@, heute %@ bis %@" : {
+      "comment" : "LS Widget Temperatur: Bedienungshilfe",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatur %1$@, heute %2$@ bis %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperature %1$@, today %2$@ to %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température %1$@, aujourd’hui de %2$@ à %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıcaklık %1$@, bugün %2$@ ila %3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "氣溫 %1$@，今天 %2$@ 到 %3$@"
+          }
+        }
+      }
+    },
     "Temperaturverlauf der nächsten sechs Stunden" : {
       "comment" : "LS Widget Nächste Stunden Beschreibung",
       "localizations" : {
@@ -8193,6 +8169,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紫外線指數 –"
+          }
+        }
+      }
+    },
+    "UV-Index %lld, %@" : {
+      "comment" : "LS Widget UV-Index: Bedienungshilfe mit WHO-Kategorie",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV-Index %1$lld, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV Index %1$lld, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indice UV %1$lld, %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV İndeksi %1$lld, %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫外線指數 %1$lld，%2$@"
           }
         }
       }
