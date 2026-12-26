@@ -35,6 +35,90 @@
         }
       }
     },
+    "Ausschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "Auswahl, Standardort, Mitteilungen und Reihenfolge gelten nur für dieses Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selection, default location, notifications and order apply to this device only."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sélection, le lieu par défaut, les notifications et l’ordre ne concernent que cet appareil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçim, varsayılan konum, bildirimler ve sıralama yalnızca bu cihaz için geçerlidir."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選取的地點、預設地點、通知和排列順序只適用於這台裝置。"
+          }
+        }
+      }
+    },
+    "Dein iCloud-Speicher ist voll. Neue Änderungen bleiben auf diesem Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud storage is full. New changes stay on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre stockage iCloud est plein. Les nouvelles modifications restent sur cet appareil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud saklama alanınız dolu. Yeni değişiklikler bu cihazda kalır."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 iCloud 儲存空間已滿。新的變更只會留在這台裝置上。"
+          }
+        }
+      }
+    },
     "Dein Wetter im Look von früher." : {
       "localizations" : {
         "de" : {
@@ -65,6 +149,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓天氣畫面回到從前的樣子。"
+          }
+        }
+      }
+    },
+    "Deine Orte bleiben auf diesem Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your locations stay on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux restent sur cet appareil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumlarınız bu cihazda kalır."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的地點會保留在這台裝置上。"
+          }
+        }
+      }
+    },
+    "Deine Orte, eigene Namen und Emojis sind auf allen Geräten gleich. Löschst du einen Ort, wird er überall gelöscht, außer wo er Standardort ist oder Mitteilungen hat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your locations, custom names and emojis are the same on all devices. If you delete a location, it is deleted everywhere, except where it is the default location or has notifications."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux, noms personnalisés et emojis sont les mêmes sur tous vos appareils. Si vous supprimez un lieu, il est supprimé partout, sauf là où il est le lieu par défaut ou sert aux notifications."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumlarınız, özel adlar ve emojiler tüm cihazlarınızda aynıdır. Bir konumu silerseniz, varsayılan konum olduğu veya bildirimler için kullanıldığı cihazlar dışında her yerden silinir."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的地點、自訂名稱和表情符號在所有裝置上都相同。刪除某個地點後，所有裝置上都會刪除，但將它設為預設地點或用於通知的裝置除外。"
           }
         }
       }
@@ -103,6 +243,62 @@
         }
       }
     },
+    "iCloud ist nicht verfügbar. Prüfe in den iOS-Einstellungen, ob du angemeldet bist und iCloud für Oscar° eingeschaltet ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is not available. Check in iOS Settings that you are signed in and that iCloud is turned on for Oscar°."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud n’est pas disponible. Vérifiez dans les réglages iOS que votre compte est connecté et qu’iCloud est activé pour Oscar°."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud kullanılamıyor. iOS ayarlarında giriş yaptığınızı ve iCloud'un Oscar° için açık olduğunu kontrol edin."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用 iCloud。請在 iOS 設定中確認你已登入，且已為 Oscar° 開啟 iCloud。"
+          }
+        }
+      }
+    },
+    "Du kannst das in den Einstellungen unter iCloud ändern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this in Settings under iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez modifier cela dans les réglages, sous iCloud."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu Ayarlar'da iCloud altında değiştirebilirsiniz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以在「設定」的 iCloud 中變更。"
+          }
+        }
+      }
+    },
     "EIN" : {
       "localizations" : {
         "de" : {
@@ -133,6 +329,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開"
+          }
+        }
+      }
+    },
+    "Ein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
           }
         }
       }
@@ -534,6 +758,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "地圖樣式"
+          }
+        }
+      }
+    },
+    "Noch nicht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz değil"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未同步"
+          }
+        }
+      }
+    },
+    "Orte auf allen Geräten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations on all devices"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos lieux sur tous vos appareils"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumlar tüm cihazlarda"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有裝置上的地點"
+          }
+        }
+      }
+    },
+    "Orte synchronisieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync locations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser les lieux"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumları eşzamanla"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步地點"
+          }
+        }
+      }
+    },
+    "Oscar° hat die Synchronisierung ausgeschaltet, weil die Daten in iCloud gelöscht wurden oder der Apple Account gewechselt wurde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° turned off syncing because the data in iCloud was deleted or the Apple Account was changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° a désactivé la synchronisation, car les données dans iCloud ont été supprimées ou le compte Apple a changé."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud'daki veriler silindiği veya Apple hesabı değiştirildiği için Oscar° eşzamanlamayı kapattı."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由於 iCloud 中的資料已刪除或 Apple 帳號已變更，Oscar° 已關閉同步。"
+          }
+        }
+      }
+    },
+    "Oscar° synchronisiert deine Orte, eigene Namen und Emojis über iCloud. Standardort und Mitteilungen gelten weiter pro Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° syncs your locations, custom names and emojis through iCloud. Default location and notifications still apply per device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° synchronise vos lieux, noms personnalisés et emojis via iCloud. Le lieu par défaut et les notifications restent propres à chaque appareil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° konumlarınızı, özel adları ve emojileri iCloud üzerinden eşzamanlar. Varsayılan konum ve bildirimler her cihaz için ayrı kalır."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscar° 會透過 iCloud 同步你的地點、自訂名稱和表情符號。預設地點和通知仍由每台裝置各自設定。"
           }
         }
       }
@@ -22925,6 +23289,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "西北"
+          }
+        }
+      }
+    },
+    "Zuletzt synchronisiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last synced"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son eşzamanlama"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
           }
         }
       }

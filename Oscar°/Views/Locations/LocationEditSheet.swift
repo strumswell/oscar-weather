@@ -24,6 +24,8 @@ struct LocationEditSheet: View {
     @State private var mark: PlacePersonalization.Mark
     @State private var isDefault: Bool
     @State private var notifies: Bool
+    @State private var previousLabel: String
+    @State private var previousMark: PlacePersonalization.Mark
     @FocusState private var emojiFieldFocused: Bool
     private let cityService = CityService.shared
     private let notifications = NotificationSettingsManager.shared
@@ -59,6 +61,8 @@ struct LocationEditSheet: View {
             _isDefault = State(initialValue: service.defaultIsCurrentLocation)
         }
         _notifies = State(initialValue: wasNotificationPlace)
+        _previousLabel = State(initialValue: _customLabel.wrappedValue)
+        _previousMark = State(initialValue: _mark.wrappedValue)
     }
 
     private var isCurrentLocationTarget: Bool {
@@ -270,7 +274,12 @@ struct LocationEditSheet: View {
     private func save() {
         switch target {
         case .city(let city):
-            cityService.updateCity(city, emoji: mark.emoji, customLabel: customLabel)
+            guard city.managedObjectContext != nil else { return dismiss() }
+            cityService.updateCity(
+                city,
+                emoji: mark == previousMark ? city.emoji : mark.emoji,
+                customLabel: customLabel == previousLabel ? city.customLabel : customLabel
+            )
             if isDefault != city.isDefault {
                 cityService.setDefault(city: isDefault ? city : nil)
             }

@@ -47,6 +47,7 @@ final class Weather {
     @ObservationIgnored private var forecastModel: ForecastModelPreference?
     @ObservationIgnored private var airFetchedAt: Date?
     @ObservationIgnored private var nameIsFromGPS = true
+    @ObservationIgnored private var geocodedName = ""
     var loadingQueries: Set<WeatherLoadingQuery> = []
     var forecast: Operations.getForecast.Output.Ok.Body.jsonPayload
     var alerts: AlertResponse
@@ -204,6 +205,7 @@ extension Weather {
         let previousName = location.name
         let info = await locationService.getPlacemarkInfo()
         location.coordinates = locationService.getCoordinates()
+        geocodedName = info.name
         if !info.name.isEmpty || location.name.isEmpty || (isGPS && !nameIsFromGPS) {
             location.name = info.name
         }
@@ -303,6 +305,9 @@ extension Weather {
         if !samePlace {
             alerts = .oscar(.empty)
             stations = []
+            #if os(watchOS)
+            location.name = geocodedName
+            #endif
         }
         heldDataCoordinates = coordinates
         updateTime()

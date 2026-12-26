@@ -93,7 +93,11 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         applyManagerAuthorizationStatus()
         
         if (manager.authorizationStatus == CLAuthorizationStatus.authorizedAlways || manager.authorizationStatus == CLAuthorizationStatus.authorizedWhenInUse) {
+            #if os(watchOS)
+            return newestGPSLocation()
+            #else
             return manager.location?.coordinate
+            #endif
         }
         return nil
     }
@@ -121,6 +125,40 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         }
         return nil
     }
+
+    #if os(watchOS)
+    @ObservationIgnored private var nextGPSRestart = ContinuousClock.now
+    private static let cachedGPSDateKey = "lastKnownGPSDate"
+
+    private func newestGPSLocation() -> CLLocationCoordinate2D? {
+        guard let location = manager.location else { return Self.cachedGPSLocation() }
+        let cachedDate = Self.sharedDefaults.object(forKey: Self.cachedGPSDateKey) as? Date
+        if let cachedDate, cachedDate <= .now, location.timestamp < cachedDate { return Self.cachedGPSLocation() }
+        Self.cacheGPSLocation(location.coordinate)
+        Self.sharedDefaults.set(location.timestamp, forKey: Self.cachedGPSDateKey)
+        return location.coordinate
+    }
+
+    func awaitRecentGPSLocation(maxAge: TimeInterval, timeout: Duration) async {
+        guard gpsAuthorized else { return }
+        let now = ContinuousClock.now
+        let deadline = now + timeout
+        if !hasGPSLocation(youngerThan: maxAge), now >= nextGPSRestart {
+            nextGPSRestart = deadline
+            manager.stopUpdatingLocation()
+            manager.startUpdatingLocation()
+        }
+        while !hasGPSLocation(youngerThan: maxAge), ContinuousClock.now < deadline {
+            guard (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
+        }
+        updateGPSCoordinates()
+    }
+
+    private func hasGPSLocation(youngerThan maxAge: TimeInterval) -> Bool {
+        guard let location = manager.location else { return false }
+        return Date.now.timeIntervalSince(location.timestamp) < maxAge
+    }
+    #endif
 
     func getCoordinates() -> CLLocationCoordinate2D {
         if let selectedCity = city.getSelectedCity() {
@@ -222,7 +260,12 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     }
     
     internal func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        if let location = locations.last {
+        #if os(watchOS)
+        let newest = newestGPSLocation().map { CLLocation(latitude: $0.latitude, longitude: $0.longitude) }
+        #else
+        let newest = locations.last
+        #endif
+        if let location = newest {
             if (location.distance(from: CLLocation(latitude: gpsLocation.latitude , longitude: gpsLocation.longitude )) > 2500) {
                 gpsLocation = location.coordinate
                 notificationCenter.post(name: .weatherRefreshNeeded, object: nil)

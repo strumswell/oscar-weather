@@ -2,11 +2,16 @@
 import CoreLocation
 import Foundation
 
+@MainActor
 func currentWidgetCoordinates() async -> CLLocationCoordinate2D {
-    await MainActor.run {
-        LocationService.shared.update()
-        return LocationService.shared.getCoordinates()
+    let locationService = LocationService.shared
+    locationService.update()
+    #if os(watchOS)
+    if locationService.city.getSelectedCity() == nil {
+        await locationService.awaitRecentGPSLocation(maxAge: 5 * 60, timeout: .seconds(4))
     }
+    #endif
+    return locationService.getCoordinates()
 }
 
 struct WidgetPlace {

@@ -21,6 +21,7 @@ struct LocationsView: View {
     private var locationService = LocationService.shared
     private var conditionsStore = CityConditionsStore.shared
     private let notifications = NotificationSettingsManager.shared
+    private let sync = PlacesSync.shared
 
     private var gpsAuthorized: Bool {
         locationService.authStatus == .authorizedWhenInUse
@@ -160,6 +161,11 @@ struct LocationsView: View {
                         LocationsEmptyHint()
                             .listRowStyling()
                     }
+                } else if sync.showsNotice {
+                    Section {
+                        PlacesSyncNotice(onTurnOff: turnOffSync, onDismiss: dismissSyncNotice)
+                            .listRowStyling()
+                    }
                 }
             }
         }
@@ -196,8 +202,7 @@ struct LocationsView: View {
     private func cityRow(_ city: City) -> some View {
         let isNotificationPlace = notifications.isNotificationPlace(city)
         return LocationCityRow(
-            personalization: city.personalization,
-            isDefault: city.isDefault,
+            city: city,
             isNotificationPlace: isNotificationPlace,
             conditions: conditionsStore.conditions(
                 for: CLLocationCoordinate2D(latitude: city.lat, longitude: city.lon)
@@ -294,6 +299,17 @@ struct LocationsView: View {
 
     private func showForecast() {
         presentation.selectedTab = .forecast
+    }
+
+    private func dismissSyncNotice() {
+        withAnimation { sync.dismissNotice() }
+    }
+
+    private func turnOffSync() {
+        withAnimation {
+            sync.setEnabled(false)
+            sync.dismissNotice()
+        }
     }
 
     private func presentMapPicker() {

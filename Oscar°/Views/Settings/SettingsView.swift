@@ -6,6 +6,7 @@ struct SettingsView: View {
   @Environment(Weather.self) private var weather
   @Bindable private var settingsService = SettingService.shared
   private let supporter = SupporterStore.shared
+  private let sync = PlacesSync.shared
   @State private var showsMemory = false
   @State private var cardEditorTab: MemberCardEditor.Tab?
   @State private var cardStyle = MemberStatus.current().style
@@ -85,6 +86,18 @@ struct SettingsView: View {
             }
           }
           .accessibilityIdentifier("settings.forecast")
+
+          NavigationLink {
+            PlacesSyncSettingsView()
+          } label: {
+            LabeledContent {
+              Text(sync.isEnabled ? "Ein" : "Aus")
+            } label: {
+              Label { Text(verbatim: "iCloud") } icon: { Image(systemName: "icloud.fill") }
+                .labelStyle(.settingsIcon(.blue))
+            }
+          }
+          .accessibilityIdentifier("settings.icloud")
 
           NavigationLink {
             UnitSettings()

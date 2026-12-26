@@ -3,37 +3,53 @@ import SwiftUI
 struct WatchRootView: View {
     @Environment(Weather.self) private var weather: Weather
 
+    @State private var showsPlaces = false
     @State private var selection = min(3, max(0, UserDefaults.standard.integer(forKey: "watchPage")))
 
     var body: some View {
-        TabView(selection: $selection) {
-            WatchNowView()
-                .containerBackground(for: .tabView) {
-                    WatchSimulationView()
-                }
-                .tag(0)
+        NavigationStack {
+            TabView(selection: $selection) {
+                WatchNowView()
+                    .containerBackground(for: .tabView) {
+                        WatchSimulationView()
+                    }
+                    .tag(0)
 
-            if weather.precipSeries != nil {
-                WatchRainView()
+                if weather.precipSeries != nil {
+                    WatchRainView()
+                        .containerBackground(for: .tabView) {
+                            WatchSimulationView(style: .gradientOnly)
+                        }
+                        .tag(1)
+                }
+
+                WatchHourlyView()
                     .containerBackground(for: .tabView) {
                         WatchSimulationView(style: .gradientOnly)
                     }
-                    .tag(1)
+                    .tag(2)
+
+                WatchDailyView()
+                    .containerBackground(for: .tabView) {
+                        WatchSimulationView(style: .gradientOnly)
+                    }
+                    .tag(3)
             }
-
-            WatchHourlyView()
-                .containerBackground(for: .tabView) {
-                    WatchSimulationView(style: .gradientOnly)
+            .tabViewStyle(.verticalPage)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showsPlaces = true
+                    } label: {
+                        Image(systemName: "list.bullet")
+                    }
+                    .accessibilityLabel(Text("Orte"))
                 }
-                .tag(2)
-
-            WatchDailyView()
-                .containerBackground(for: .tabView) {
-                    WatchSimulationView(style: .gradientOnly)
-                }
-                .tag(3)
+            }
         }
-        .tabViewStyle(.verticalPage)
+        .sheet(isPresented: $showsPlaces) {
+            WatchPlacesView()
+        }
         .onChange(of: weather.precipSeries == nil) { _, isNil in
             if isNil, selection == 1 { selection = 0 }
         }

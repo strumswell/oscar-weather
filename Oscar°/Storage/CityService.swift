@@ -13,6 +13,7 @@ public final class CityService {
         category: "Storage"
     )
     var cities: [City]
+    @ObservationIgnored var onEdit: ((PlaceEdit) -> Void)?
 
     private let context: NSManagedObjectContext
     private let pc = PersistenceController.shared
@@ -47,6 +48,7 @@ public final class CityService {
         do {
             try self.context.save()
             update()
+            withMutation(keyPath: \.cities) {}
             nc.post(name: .cityToggle, object: nil)
             if refreshWeather {
                 nc.post(name: .weatherRefreshNeeded, object: nil)
@@ -58,8 +60,9 @@ public final class CityService {
         }
     }
     
-    func update() {
-        guard pc.load() else { return }
+    @discardableResult
+    func update() -> Bool {
+        guard pc.load() else { return false }
         if readBeforeStore {
             readBeforeStore = false
             currentLocationEmoji = UserDefaults.standard.string(forKey: Self.currentLocationEmojiKey)
@@ -72,9 +75,10 @@ public final class CityService {
             let fetchRequest: NSFetchRequest<City> = City.fetchRequest()
             fetchRequest.sortDescriptors = [NSSortDescriptor(key: "orderIndex", ascending: true)]
             self.cities = try self.context.fetch(fetchRequest)
+            return true
         } catch {
             Self.logger.error("City fetch failed: \(error.localizedDescription, privacy: .public)")
-            return
+            return false
         }
     }
 
@@ -87,6 +91,7 @@ public final class CityService {
 
     func addCity(name: String, latitude: Double, longitude: Double) {
         if let existingCity = self.getExistingCity(latitude: latitude, longitude: longitude) {
+            onEdit?(.relabelled(existingCity.saved))
             self.toggleActiveCity(city: existingCity)
         } else {
             let newCity = City(context: self.context)
@@ -94,6 +99,7 @@ public final class CityService {
             newCity.lat = latitude
             newCity.lon = longitude
             newCity.orderIndex = self.getMaxOrderIndex() + 1
+            onEdit?(.added(newCity.saved))
             self.toggleActiveCity(city: newCity)
         }
     }
@@ -105,15 +111,21 @@ public final class CityService {
         guard newEmoji != city.emoji || newLabel != city.customLabel else { return }
         city.emoji = newEmoji
         city.customLabel = newLabel
+        onEdit?(.relabelled(city.saved))
         save()
     }
     
     func deleteCity(offsets: IndexSet) {
         let deletesSelected = offsets.contains { cities[$0].selected }
-        offsets.map { cities[$0] }.forEach(context.delete)
+        let deletedCities = offsets.map { cities[$0] }
         let remainingCities = cities.enumerated()
             .filter { !offsets.contains($0.offset) }
             .map(\.element)
+        let remainingKeys = Set(remainingCities.map(\.saved.key))
+        for place in deletedCities.map(\.saved) where !remainingKeys.contains(place.key) {
+            onEdit?(.deleted(place))
+        }
+        deletedCities.forEach(context.delete)
         for (index, city) in remainingCities.enumerated() {
             city.orderIndex = Int64(index)
         }
@@ -123,6 +135,38 @@ public final class CityService {
         save(refreshWeather: deletesSelected)
     }
     
+    func apply(_ places: [SavedPlace], keepsOwnOrder: Bool, removing shouldRemove: (City) -> Bool) {
+        guard pc.isLoaded, update() else { return }
+        let removed = cities.filter(shouldRemove)
+        let removesSelected = removed.contains(where: \.selected)
+        removed.forEach(context.delete)
+
+        let rows = Dictionary(cities.map { ($0.saved.key, $0) }, uniquingKeysWith: { first, _ in first })
+        var seenKeys = Set<String>()
+        var nextIndex = getMaxOrderIndex() + 1
+        for (index, place) in places.enumerated() where seenKeys.insert(place.key).inserted {
+            let row: City
+            if let existing = rows[place.key] {
+                row = existing
+            } else {
+                row = City(context: context)
+                row.label = place.name
+                row.lat = place.latitude
+                row.lon = place.longitude
+                row.orderIndex = nextIndex
+                nextIndex += 1
+            }
+            if row.emoji != place.emoji { row.emoji = place.emoji }
+            if row.customLabel != place.customLabel { row.customLabel = place.customLabel }
+            if !keepsOwnOrder, row.orderIndex != Int64(index) { row.orderIndex = Int64(index) }
+        }
+
+        guard context.hasChanges else { return }
+        save(refreshWeather: removesSelected)
+        let status = LocationService.shared.authStatus
+        if removesSelected || status == .denied || status == .restricted { selectSavedPlaceIfNoGPS() }
+    }
+
     func disableAllCities() {
         for city in cities {
             city.selected = false
@@ -263,7 +307,46 @@ public final class CityService {
     }
     
     private func getExistingCity(latitude: Double, longitude: Double) -> City? {
-        return self.cities.first { $0.lat == latitude && $0.lon == longitude }
+        let key = SavedPlace.key(latitude: latitude, longitude: longitude)
+        return self.cities.first { $0.saved.key == key }
+    }
+}
+
+struct SavedPlace: Codable, Equatable, Sendable {
+    let name: String
+    let latitude: Double
+    let longitude: Double
+    let emoji: String?
+    let customLabel: String?
+
+    init(name: String, latitude: Double, longitude: Double, emoji: String?, customLabel: String?) {
+        self.name = name
+        self.latitude = latitude
+        self.longitude = longitude
+        self.emoji = emoji?.isEmpty == false ? emoji : nil
+        self.customLabel = customLabel?.isEmpty == false ? customLabel : nil
+    }
+
+    var key: String { Self.key(latitude: latitude, longitude: longitude) }
+
+    var hasValidCoordinate: Bool {
+        CLLocationCoordinate2DIsValid(CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
+    }
+
+    static func key(latitude: Double, longitude: Double) -> String {
+        String(format: "%.4f,%.4f", latitude, longitude).replacingOccurrences(of: "-0.0000", with: "0.0000")
+    }
+}
+
+enum PlaceEdit {
+    case added(SavedPlace)
+    case relabelled(SavedPlace)
+    case deleted(SavedPlace)
+
+    var place: SavedPlace {
+        switch self {
+        case .added(let place), .relabelled(let place), .deleted(let place): place
+        }
     }
 }
 
@@ -294,6 +377,10 @@ struct PlacePersonalization: Equatable {
 }
 
 extension City {
+    var saved: SavedPlace {
+        SavedPlace(name: label ?? "", latitude: lat, longitude: lon, emoji: emoji, customLabel: customLabel)
+    }
+
     var displayName: String { personalization.title }
 
     var personalization: PlacePersonalization {

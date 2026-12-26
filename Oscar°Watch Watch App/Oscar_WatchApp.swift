@@ -42,6 +42,10 @@ struct Oscar_Watch_Watch_AppApp: App {
                     lastRefreshStart = nil
                     refresh()
                 }
+                .onChange(of: LocationService.shared.authStatus, initial: true) { _, status in
+                    guard status == .denied || status == .restricted else { return }
+                    CityService.shared.selectSavedPlaceIfNoGPS()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }

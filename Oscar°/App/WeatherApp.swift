@@ -116,6 +116,7 @@ enum AppLaunch {
             }
         }
         LocationService.shared.city.applyDefaultSelectionOnLaunch()
+        PlacesSync.shared.start()
         UnitSync.shared.start()
         startAppServicesIfReady()
         return true
@@ -212,6 +213,9 @@ struct WeatherApp: App {
             .task {
                 await SupporterStore.shared.start()
             }
+            .task {
+                await PlacesSync.shared.refresh()
+            }
             .onChange(of: scenePhase) { _, phase in
                 #if DEBUG
                 ScreenshotMode.scenePhaseDidChange(phase)
@@ -221,6 +225,7 @@ struct WeatherApp: App {
                 UsageStatsStore.shared.sceneDidActivate()
                 DeviceScheme.shared.appBecameActive()
                 Task { await NotificationSettingsManager.shared.handleForeground() }
+                Task { await PlacesSync.shared.refresh() }
             }
             .sentryTrace("RootTabView")
     }

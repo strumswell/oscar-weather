@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct LocationCityRow: View {
-    let personalization: PlacePersonalization
-    let isDefault: Bool
+    @ObservedObject var city: City
     let isNotificationPlace: Bool
     let conditions: CityConditions?
     let isSelected: Bool
@@ -16,8 +15,8 @@ struct LocationCityRow: View {
     var body: some View {
         Button(action: onSelect) {
             CityCard(
-                personalization: personalization,
-                isDefault: isDefault,
+                personalization: city.personalization,
+                isDefault: city.isDefault,
                 isNotificationPlace: isNotificationPlace,
                 conditions: conditions,
                 isSelected: isSelected,
@@ -25,7 +24,7 @@ struct LocationCityRow: View {
             )
         }
         .buttonStyle(LocationCardButtonStyle())
-        .placeRowActions(isDefault: isDefault, onEdit: onEdit, onToggleDefault: onToggleDefault, onNotifyHere: onNotifyHere, onDelete: onDelete)
+        .placeRowActions(isDefault: city.isDefault, onEdit: onEdit, onToggleDefault: onToggleDefault, onNotifyHere: onNotifyHere, onDelete: onDelete)
         .listRowStyling()
     }
 }
