@@ -42,7 +42,8 @@ struct AtmosphereSkyShaderView: View {
                 .float(snapshot.haze),
                 .float(snapshot.turbidity),
                 .float(sunX),
-                .float(moonGlow)
+                .float(moonGlow),
+                .float(AtmosphereSampler.appHorizon)
             ]
         )
     }

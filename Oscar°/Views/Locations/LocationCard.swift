@@ -204,7 +204,7 @@ struct LocationSimBackdrop: View {
                 }
             }
         }
-        .background(AtmosphereSampler.skyGradient(snapshot: snap))
+        .background(AtmosphereSampler.skyGradient(snapshot: snap, horizon: AtmosphereSampler.appHorizon))
         .allowsHitTesting(false)
     }
 

@@ -89,12 +89,13 @@ static float3 atmosphereBaseSky(float horizon, float sunElevation, float cloudDe
     float haze,
     float turbidity,
     float sunX,
-    float moonGlow
+    float moonGlow,
+    float horizonSpan
 ) {
     float2 safeSize = max(size, float2(1.0));
     float2 uv = position / safeSize;
     float horizon = atmosphereSaturate(uv.y);
-    float3 color = atmosphereBaseSky(horizon, sunElevation, cloudDensity, precipitation, snow, thunder, haze, moonGlow);
+    float3 color = atmosphereBaseSky(horizon * horizonSpan, sunElevation, cloudDensity, precipitation, snow, thunder, haze, moonGlow);
 
     float elevationDegrees = sunElevation * 57.2957795;
 

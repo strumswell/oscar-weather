@@ -2,6 +2,8 @@ import simd
 import SwiftUI
 
 enum AtmosphereSampler {
+    static let appHorizon: Float = 0.7
+
     static func skyGradient(snapshot: AtmosphereSnapshot, sampleCount: Int = 8, horizon: Float = 1) -> LinearGradient {
         LinearGradient(
             stops: skyStops(snapshot: snapshot, sampleCount: sampleCount, horizon: horizon),

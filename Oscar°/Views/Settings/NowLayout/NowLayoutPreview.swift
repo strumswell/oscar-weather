@@ -26,7 +26,7 @@ struct SkyBand<Content: View>: View {
             ? snapshotCache.snapshot(from: weather, at: location.coordinates)
             : .twilight
         content
-            .background(AtmosphereSampler.skyGradient(snapshot: snapshot))
+            .background(AtmosphereSampler.skyGradient(snapshot: snapshot, horizon: AtmosphereSampler.appHorizon))
             .clipShape(.rect(cornerRadius: 26))
             .environment(\.colorScheme, .dark)
     }
