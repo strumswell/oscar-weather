@@ -89,7 +89,7 @@ struct ForecastSmallView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .widgetAccentable()
-                RainBarsChart(values: entry.rain, height: 30, axis: axis)
+                RainBarsChart(values: entry.rain, height: 30, axis: axis, hasBarShadow: true)
             }
             .accessibilityElement(children: .combine)
         }
@@ -405,7 +405,8 @@ private struct ForecastRainBlock: View {
             RainBarsChart(
                 values: entry.rain,
                 height: !isLarge && entry.rainNow != nil ? 40 : 52,
-                axis: .times(start: entry.date, timeZone: entry.timeZone)
+                axis: .times(start: entry.date, timeZone: entry.timeZone),
+                hasBarShadow: true
             )
         }
         .accessibilityElement(children: .combine)

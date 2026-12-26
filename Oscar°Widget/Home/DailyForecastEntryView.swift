@@ -70,6 +70,7 @@ struct DailyForecastRow: View {
     let minTemp: Double
     let maxTemp: Double
     var compact = false
+    @Environment(\.widgetRenderingMode) private var renderingMode
     private var units: Units { SettingService.resolvedUnits }
 
     var body: some View {
@@ -106,7 +107,8 @@ struct DailyForecastRow: View {
                     focusHigh: nil,
                     minTemp: minTemp,
                     maxTemp: maxTemp,
-                    unit: units.temperature
+                    unit: units.temperature,
+                    hasBarShadow: renderingMode == .fullColor
                 )
                 .frame(idealWidth: 30)
                 .frame(height: 6)

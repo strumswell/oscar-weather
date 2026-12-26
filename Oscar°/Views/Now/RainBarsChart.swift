@@ -53,6 +53,7 @@ struct RainBarsChart: View {
     var axis: Axis = .span
     var ceiling = RainIntensity.ceiling
     var summary: String? = nil
+    var hasBarShadow = false
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var isFullColor: Bool { renderingMode == .fullColor }
@@ -63,7 +64,7 @@ struct RainBarsChart: View {
                 ForEach(0..<RainNowcastSummary.maxBars, id: \.self) { index in
                     let value = values.indices.contains(index) ? values[index] : nil
                     RoundedRectangle(cornerRadius: 1.5)
-                        .fill(fill(value))
+                        .fill(fill(value).shadow(.drop(color: shadowColor(value), radius: 0.75, y: 0.5)))
                         .frame(height: barHeight(value ?? 0))
                         .frame(maxWidth: .infinity)
                 }
@@ -91,6 +92,10 @@ struct RainBarsChart: View {
             return isFullColor ? .white.opacity(0.2) : .secondary.opacity(0.35)
         }
         return isFullColor ? RainIntensity.color(value) : .primary
+    }
+
+    private func shadowColor(_ value: Double?) -> Color {
+        hasBarShadow && isFullColor && (value ?? 0) > 0 ? .black.opacity(0.25) : .clear
     }
 
     private var gridlines: some View {

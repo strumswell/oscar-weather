@@ -2,20 +2,20 @@ import simd
 import SwiftUI
 
 enum AtmosphereSampler {
-    static func skyGradient(snapshot: AtmosphereSnapshot, sampleCount: Int = 8) -> LinearGradient {
+    static func skyGradient(snapshot: AtmosphereSnapshot, sampleCount: Int = 8, horizon: Float = 1) -> LinearGradient {
         LinearGradient(
-            stops: skyStops(snapshot: snapshot, sampleCount: sampleCount),
+            stops: skyStops(snapshot: snapshot, sampleCount: sampleCount, horizon: horizon),
             startPoint: .top,
             endPoint: .bottom
         )
     }
 
-    static func skyStops(snapshot: AtmosphereSnapshot, sampleCount: Int = 8) -> [Gradient.Stop] {
+    static func skyStops(snapshot: AtmosphereSnapshot, sampleCount: Int = 8, horizon: Float = 1) -> [Gradient.Stop] {
         let count = max(2, sampleCount)
         return (0..<count).map { index in
             let location = Float(index) / Float(count - 1)
             return Gradient.Stop(
-                color: color(for: snapshot, horizonFactor: location),
+                color: color(for: snapshot, horizonFactor: location * horizon),
                 location: Double(location)
             )
         }

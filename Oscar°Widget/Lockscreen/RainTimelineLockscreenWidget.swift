@@ -301,7 +301,7 @@ private struct RainTimelineChartArea: View {
 
     var body: some View {
         if entry.hasRadarCoverage {
-            RainBarsChart(values: entry.bars, height: height, axis: axis)
+            RainBarsChart(values: entry.bars, height: height, axis: axis, hasBarShadow: true)
         } else {
             Text("Radar ist für diesen Ort nicht verfügbar")
                 .font(.caption)

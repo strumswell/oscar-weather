@@ -19,6 +19,6 @@ final class WeatherAtmosphericAdapter {
             Self.logger.debug("AtmosphericAdapter: condition=\(String(describing: snapshot.condition), privacy: .public) cloud=\(snapshot.cloudCoverage, privacy: .public) precip=\(snapshot.precipitationAmount, privacy: .public)")
         }
 
-        return AtmosphereSampler.skyGradient(snapshot: snapshot, sampleCount: 12)
+        return AtmosphereSampler.skyGradient(snapshot: snapshot, sampleCount: 12, horizon: 0.5)
     }
 }

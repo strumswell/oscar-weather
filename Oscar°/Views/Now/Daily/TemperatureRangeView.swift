@@ -8,6 +8,7 @@ struct TemperatureRangeView: View {
   let minTemp: Double
   let maxTemp: Double
   let unit: TemperatureUnit
+  var hasBarShadow = false
   @ScaledMetric(relativeTo: .caption2) var labelGlyphWidth: CGFloat = 6
 
   var body: some View {
@@ -38,6 +39,15 @@ struct TemperatureRangeView: View {
             Capsule()
               .frame(width: selectedWidth, height: 4)
               .offset(x: lowPosition)
+          }
+          .background(alignment: .leading) {
+            if hasBarShadow {
+              Capsule()
+                .fill(.black.opacity(0.25))
+                .frame(width: selectedWidth, height: 4)
+                .offset(x: lowPosition, y: 0.5)
+                .blur(radius: 0.75)
+            }
           }
           .offset(y: barYOffset)
         if let focusLowValue,

@@ -85,7 +85,7 @@ struct NowLayoutSettingsView: View {
         withAnimation(.snappy) {
             settingsService.resetArrangements()
             settingsService.headMetricOrderRaw = nil
-            settingsService.hiddenHeadMetricsRaw = nil
+            settingsService.shownHeadMetricsRaw = nil
         }
     }
 }

@@ -96,8 +96,8 @@ final class SettingService {
     var headMetricOrderRaw: [String]? {
         didSet { UserDefaults.standard.set(headMetricOrderRaw, forKey: "headMetricOrder") }
     }
-    var hiddenHeadMetricsRaw: [String]? {
-        didSet { UserDefaults.standard.set(hiddenHeadMetricsRaw, forKey: "hiddenHeadMetrics") }
+    var shownHeadMetricsRaw: [String]? {
+        didSet { UserDefaults.standard.set(shownHeadMetricsRaw, forKey: "shownHeadMetrics") }
     }
     var favoriteStationIDs: [String] {
         didSet {
@@ -221,7 +221,8 @@ final class SettingService {
         hiddenNowSectionsRaw = UserDefaults.standard.stringArray(forKey: "hiddenNowSections")
         stageNowSectionsRaw = UserDefaults.standard.stringArray(forKey: "stageNowSections")
         headMetricOrderRaw = UserDefaults.standard.stringArray(forKey: "headMetricOrder")
-        hiddenHeadMetricsRaw = UserDefaults.standard.stringArray(forKey: "hiddenHeadMetrics")
+        Self.migrateHiddenHeadMetricsIfNeeded()
+        shownHeadMetricsRaw = UserDefaults.standard.stringArray(forKey: "shownHeadMetrics")
         let favoriteStations = Self.defaults.stringArray(forKey: "favoriteStationIDs")
             ?? UserDefaults.standard.stringArray(forKey: "favoriteStationIDs") ?? []
         Self.defaults.set(favoriteStations, forKey: "favoriteStationIDs")
@@ -266,6 +267,16 @@ final class SettingService {
         Self.defaults.set(value, forKey: key)
         nc.post(name: .watchSettingsDidChange, object: nil)
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private static func migrateHiddenHeadMetricsIfNeeded() {
+        guard let hidden = UserDefaults.standard.stringArray(forKey: "hiddenHeadMetrics") else { return }
+        let metricsIn1_0 = [
+            "cloudCover", "wind", "windDirection", "feelsLike", "humidity",
+            "uvIndex", "pressure", "precipitationChance", "gusts", "measured",
+        ]
+        UserDefaults.standard.set(metricsIn1_0.filter { !hidden.contains($0) }, forKey: "shownHeadMetrics")
+        UserDefaults.standard.removeObject(forKey: "hiddenHeadMetrics")
     }
 
     private static func migrateUnitsFromCoreDataIfNeeded() {

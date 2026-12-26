@@ -155,7 +155,7 @@ struct RadarNowcastPanel: View {
             }
             Spacer(minLength: 0)
             if bars.contains(where: { $0 > 0 }) {
-                RainBarsChart(values: bars, height: 40, axis: .span)
+                RainBarsChart(values: bars, height: 40, axis: .span, hasBarShadow: true)
                     .accessibilityHidden(true)
             } else if let forecastStart {
                 Text("Laut Vorhersage")
