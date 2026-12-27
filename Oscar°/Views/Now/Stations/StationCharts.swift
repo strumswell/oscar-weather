@@ -323,11 +323,7 @@ struct StationChart: View {
         ForEach(placed, id: \.0.time) { arrow, value in
             PointMark(x: .value("Zeit", arrow.time), y: .value(primary.label, value))
                 .symbol {
-                    Image(systemName: "location.north.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.teal.mix(with: .black, by: 0.25))
-                        .shadow(color: .black, radius: 2)
-                        .rotationEffect(.degrees(arrow.value + 180))
+                    WindArrow(direction: arrow.value)
                 }
         }
     }
@@ -415,6 +411,29 @@ struct StationChart: View {
         let span = next.time.timeIntervalSince(lower.time)
         guard span <= maxGap else { return nil }
         return lower.value + (next.value - lower.value) * date.timeIntervalSince(lower.time) / span
+    }
+}
+
+private struct WindArrow: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let direction: Double
+
+    var body: some View {
+        let outline = colorScheme == .dark ? Color(white: 0.17) : .teal.mix(with: .black, by: 0.35)
+        ZStack {
+            ForEach(0..<12, id: \.self) { step in
+                let angle = Double(step) * .pi / 6
+                symbol(outline).offset(x: cos(angle) * 1.2, y: sin(angle) * 1.2)
+            }
+            symbol(.teal)
+        }
+        .rotationEffect(.degrees(direction + 180))
+    }
+
+    private func symbol(_ color: Color) -> some View {
+        Image(systemName: "location.north.fill")
+            .font(.system(size: 10))
+            .foregroundStyle(color)
     }
 }
 
