@@ -325,8 +325,8 @@ struct StationChart: View {
                 .symbol {
                     Image(systemName: "location.north.fill")
                         .font(.system(size: 10))
-                        .foregroundStyle(.teal)
-                        .shadow(color: .teal.mix(with: .black, by: 0.35), radius: 0.8)
+                        .foregroundStyle(Color.primary)
+                        .shadow(color: Color(light: .white, dark: .black), radius: 1)
                         .rotationEffect(.degrees(arrow.value + 180))
                 }
         }
