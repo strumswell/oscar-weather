@@ -1,22 +1,25 @@
 import SwiftUI
 
 struct LocationCityRow: View {
-    @ObservedObject var city: City
+    let personalization: PlacePersonalization
+    let isDefault: Bool
     let isNotificationPlace: Bool
     let conditions: CityConditions?
     let isSelected: Bool
     let backdropPaused: Bool
+    let isSorting: Bool
     let onSelect: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
     let onToggleDefault: () -> Void
     let onNotifyHere: (() -> Void)?
+    let onSort: (() -> Void)?
 
     var body: some View {
         Button(action: onSelect) {
             CityCard(
-                personalization: city.personalization,
-                isDefault: city.isDefault,
+                personalization: personalization,
+                isDefault: isDefault,
                 isNotificationPlace: isNotificationPlace,
                 conditions: conditions,
                 isSelected: isSelected,
@@ -24,7 +27,15 @@ struct LocationCityRow: View {
             )
         }
         .buttonStyle(LocationCardButtonStyle())
-        .placeRowActions(isDefault: city.isDefault, onEdit: onEdit, onToggleDefault: onToggleDefault, onNotifyHere: onNotifyHere, onDelete: onDelete)
+        .placeRowActions(
+            isDefault: isDefault,
+            isSorting: isSorting,
+            onEdit: onEdit,
+            onToggleDefault: onToggleDefault,
+            onSort: onSort,
+            onNotifyHere: onNotifyHere,
+            onDelete: onDelete
+        )
         .listRowStyling()
     }
 }

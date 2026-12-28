@@ -56,8 +56,10 @@ extension View {
 
     func placeRowActions(
         isDefault: Bool,
+        isSorting: Bool,
         onEdit: @escaping () -> Void,
         onToggleDefault: @escaping () -> Void,
+        onSort: (() -> Void)? = nil,
         onNotifyHere: (() -> Void)? = nil,
         onDelete: (() -> Void)? = nil
     ) -> some View {
@@ -73,18 +75,25 @@ extension View {
         }
         return self
             .contextMenu {
-                editButton
-                defaultButton
-                if let onNotifyHere {
-                    Button(action: onNotifyHere) {
-                        Label("Mitteilungen hier", systemImage: "bell")
+                if !isSorting {
+                    editButton
+                    if let onSort {
+                        Button(action: onSort) {
+                            Label("Umsortieren", systemImage: "arrow.up.arrow.down")
+                        }
                     }
-                }
-                if let onDelete {
-                    Button(role: .destructive, action: onDelete) {
-                        Label("Löschen", systemImage: "trash")
+                    defaultButton
+                    if let onNotifyHere {
+                        Button(action: onNotifyHere) {
+                            Label("Mitteilungen hier", systemImage: "bell")
+                        }
                     }
-                    .tint(.red)
+                    if let onDelete {
+                        Button(role: .destructive, action: onDelete) {
+                            Label("Löschen", systemImage: "trash")
+                        }
+                        .tint(.red)
+                    }
                 }
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: onDelete != nil) {
@@ -101,5 +110,6 @@ extension View {
                 defaultButton
                     .tint(.yellow)
             }
+            .disabled(isSorting)
     }
 }

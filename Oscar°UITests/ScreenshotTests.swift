@@ -111,7 +111,7 @@ final class ScreenshotTests: XCTestCase {
 
     func test02Forecast() {
         let app = launch(scene: "nowForecast", extraArguments: isPad ? [
-            "-oscarRadarLayer", "NO",
+            "-oscarRadarLayer", "<false/>",
             "-cloudLayerActive", "YES",
         ] : [])
         waitForNowContent(app)
@@ -152,7 +152,7 @@ final class ScreenshotTests: XCTestCase {
     func test04MapTemp() {
         let app = launch(scene: "mapTemp", extraArguments: [
             "-autoPresentMap", "YES",
-            "-oscarRadarLayer", "NO",
+            "-oscarRadarLayer", "<false/>",
             "-activeTileLayer", "icon_temp",
             "-showIsobars", "YES",
             "-mapInitialZoom", isPad ? "6.4" : "6",
@@ -166,7 +166,7 @@ final class ScreenshotTests: XCTestCase {
         try skipOnPad()
         let app = launch(scene: "mapWind", extraArguments: [
             "-autoPresentMap", "YES",
-            "-oscarRadarLayer", "NO",
+            "-oscarRadarLayer", "<false/>",
             "-activeTileLayer", "icon_wind",
             "-mapInitialZoom", "6",
         ])
@@ -179,7 +179,7 @@ final class ScreenshotTests: XCTestCase {
         try skipOnPad()
         let app = launch(scene: "mapPressure", extraArguments: [
             "-autoPresentMap", "YES",
-            "-oscarRadarLayer", "NO",
+            "-oscarRadarLayer", "<false/>",
             "-activeTileLayer", "icon_pressure",
             "-mapInitialZoom", "6",
         ])

@@ -119,7 +119,7 @@ final class ScreenshotFixtureServer: URLProtocol {
         case (3, "cells"):
             return json { _ in SyntheticRadar.cellsJSON() }
         case (3, "coverage") where !isClouds:
-            return rawGrid { _ in SyntheticRadar.coverage() }
+            return rawGrid { _ in Data() }
         case (4, "snow") where parts[3] == "terrain" && !isClouds:
             return rawGrid { _ in SyntheticRadar.snowTerrain() }
         case (4, "snow") where parts[3] == "relief" && !isClouds:

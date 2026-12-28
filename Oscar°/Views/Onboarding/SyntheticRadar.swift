@@ -81,25 +81,6 @@ enum SyntheticRadar {
 
     static func snowTerrain() -> Data { rawValueGrid(snowTerrainPixels(), width: gridWidth, height: gridHeight) }
 
-    static func coverage() -> Data {
-        let w = 284, h = 200
-        let sites: [(lat: Double, lon: Double, km: Double)] = [(51.8, 9.6, 260), (48.6, 12.2, 230)]
-        let mN = mercY(north), mS = mercY(south)
-        var pixels = [UInt8](repeating: 0, count: w * h)
-        for y in 0..<h {
-            let lat = latFromMercY(mN + (mS - mN) * (Double(y) + 0.5) / Double(h))
-            for x in 0..<w {
-                let lon = west + (east - west) * (Double(x) + 0.5) / Double(w)
-                let seen = sites.contains { site in
-                    let dx = (lon - site.lon) * 111 * cos(site.lat * .pi / 180), dy = (lat - site.lat) * 111
-                    return dx * dx + dy * dy < site.km * site.km
-                }
-                pixels[y * w + x] = seen ? 255 : 0
-            }
-        }
-        return rawValueGrid(pixels, width: w, height: h)
-    }
-
     private static func snowTerrainPixels() -> [UInt8] {
         let w = gridWidth, h = gridHeight
         var pixels = [UInt8](repeating: 0, count: w * h)

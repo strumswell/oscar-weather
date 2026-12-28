@@ -57,6 +57,7 @@ public final class CityService {
         } catch {
             Self.logger.error("City save failed: \(error.localizedDescription, privacy: .public)")
             context.rollback()
+            update()
         }
     }
     
@@ -183,10 +184,10 @@ public final class CityService {
     }
 
     func moveCity(from source: IndexSet, to destination: Int) {
-        var revisedCities = cities
-        revisedCities.move(fromOffsets: source, toOffset: destination)
+        guard destination <= cities.count else { return }
+        cities.move(fromOffsets: source, toOffset: destination)
 
-        for (index, city) in revisedCities.enumerated() {
+        for (index, city) in cities.enumerated() where city.orderIndex != Int64(index) {
             city.orderIndex = Int64(index)
         }
 

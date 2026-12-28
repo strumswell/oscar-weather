@@ -13,6 +13,7 @@ struct LocationsView: View {
     @State private var isSearchInFlight = false
     @State private var isMapPresented = false
     @State private var isSearchPresented = false
+    @State private var isSorting = false
     @State private var candidate: LocationCandidate?
     @State private var editTarget: LocationEditTarget?
     @State private var selectedCityURI: URL?
@@ -50,43 +51,54 @@ struct LocationsView: View {
                 .navigationTitle("Orte")
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button(action: presentMapPicker) {
-                            Image(systemName: "map")
-                                .overlay(alignment: .bottomTrailing) {
-                                    Image(systemName: "plus.circle.fill")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .symbolRenderingMode(.palette)
-                                        .foregroundStyle(Color(uiColor: .systemBackground), .primary)
-                                        .background {
-                                            Circle()
-                                                .fill(Color(uiColor: .systemBackground))
-                                                .scaleEffect(1.3)
-                                        }
-                                        .offset(x: 4, y: 4)
-                                }
+                    if isSorting {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(role: .confirm) { setSorting(false) }
                         }
-                        .accessibilityLabel(Text("Karte"))
-                        .accessibilityHint(Text("Öffnet die Karte"))
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            isSearchPresented = true
-                        } label: {
-                            Image(systemName: "plus")
+                    } else {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button(action: presentMapPicker) {
+                                Image(systemName: "map")
+                                    .overlay(alignment: .bottomTrailing) {
+                                        Image(systemName: "plus.circle.fill")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .symbolRenderingMode(.palette)
+                                            .foregroundStyle(Color(uiColor: .systemBackground), .primary)
+                                            .background {
+                                                Circle()
+                                                    .fill(Color(uiColor: .systemBackground))
+                                                    .scaleEffect(1.3)
+                                            }
+                                            .offset(x: 4, y: 4)
+                                    }
+                            }
+                            .accessibilityLabel(Text("Karte"))
+                            .accessibilityHint(Text("Öffnet die Karte"))
                         }
-                        .accessibilityLabel(Text("Ort hinzufügen"))
-                        .accessibilityHint(Text("Öffnet die Suche"))
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                isSearchPresented = true
+                            } label: {
+                                Image(systemName: "plus")
+                            }
+                            .accessibilityLabel(Text("Ort hinzufügen"))
+                            .accessibilityHint(Text("Öffnet die Suche"))
+                        }
                     }
                 }
         }
         .searchable(text: $searchText, isPresented: $isSearchPresented, placement: .navigationBarDrawer)
         .searchPresentationToolbarBehavior(horizontalSizeClass == .regular ? .avoidHidingContent : .automatic)
         .onChange(of: isSearchPresented) { _, presented in
-            if !presented { searchText = "" }
+            if presented {
+                setSorting(false)
+            } else {
+                searchText = ""
+            }
         }
         .onChange(of: presentation.selectedTab) {
             isSearchPresented = false
+            setSorting(false)
         }
         .onChange(of: presentation.placesSearchRequests) {
             isSearchPresented = true
@@ -138,7 +150,10 @@ struct LocationsView: View {
     }
 
     private var locationList: some View {
-        List {
+        // City rows must not read CityService.cities, not even via notifications: List then shows a wrong order after a drop.
+        let cities = cities
+        let notificationCity = notifications.enabled ? notifications.notificationCity : nil
+        return List {
             if isSearching {
                 searchResultRows
             } else {
@@ -150,10 +165,9 @@ struct LocationsView: View {
 
                 Section {
                     ForEach(cities, id: \.objectID) { city in
-                        cityRow(city)
+                        cityRow(city, in: cities, isNotificationPlace: city == notificationCity)
                     }
                     .onMove(perform: locationService.city.moveCity)
-                    .onDelete(perform: locationService.city.deleteCity)
                 }
 
                 if cities.isEmpty {
@@ -169,6 +183,7 @@ struct LocationsView: View {
                 }
             }
         }
+        .environment(\.editMode, .constant(isSorting ? .active : .inactive))
         .listStyle(.plain)
         .listRowSpacing(0)
         .scrollIndicators(.hidden)
@@ -187,6 +202,7 @@ struct LocationsView: View {
             isDefault: locationService.city.defaultIsCurrentLocation,
             isNotificationPlace: isNotificationPlace,
             backdropPaused: cardBackdropsPaused,
+            isSorting: isSorting,
             onSelect: selectCurrentLocation,
             onEdit: { editTarget = .currentLocation },
             onToggleDefault: {
@@ -199,21 +215,23 @@ struct LocationsView: View {
         )
     }
 
-    private func cityRow(_ city: City) -> some View {
-        let isNotificationPlace = notifications.isNotificationPlace(city)
-        return LocationCityRow(
-            city: city,
+    private func cityRow(_ city: City, in cities: [City], isNotificationPlace: Bool) -> some View {
+        LocationCityRow(
+            personalization: city.personalization,
+            isDefault: city.isDefault,
             isNotificationPlace: isNotificationPlace,
             conditions: conditionsStore.conditions(
                 for: CLLocationCoordinate2D(latitude: city.lat, longitude: city.lon)
             ),
             isSelected: city.objectID.uriRepresentation() == selectedCityURI,
             backdropPaused: cardBackdropsPaused,
+            isSorting: isSorting,
             onSelect: { select(city) },
             onEdit: { editTarget = .city(city) },
             onDelete: { delete(city) },
             onToggleDefault: { locationService.city.setDefault(city: city.isDefault ? nil : city) },
-            onNotifyHere: notifications.enabled && !isNotificationPlace ? { notifications.setNotificationPlace(city) } : nil
+            onNotifyHere: notifications.enabled && !isNotificationPlace ? { notifications.setNotificationPlace(city) } : nil,
+            onSort: cities.count > 1 ? { setSorting(true) } : nil
         )
         .accessibilityActions {
             if let index = cities.firstIndex(of: city) {
@@ -275,6 +293,7 @@ struct LocationsView: View {
         conditionCoordinates
             .map(LocationService.outboundCoordinate)
             .map { "\($0.latitude),\($0.longitude)" }
+            .sorted()
             .joined(separator: ";")
     }
 
@@ -310,6 +329,11 @@ struct LocationsView: View {
             sync.setEnabled(false)
             sync.dismissNotice()
         }
+    }
+
+    private func setSorting(_ sorting: Bool) {
+        if sorting { isSearchPresented = false }
+        withAnimation { isSorting = sorting }
     }
 
     private func presentMapPicker() {

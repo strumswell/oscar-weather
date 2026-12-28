@@ -6,6 +6,7 @@ struct CurrentLocationRow: View {
     let isDefault: Bool
     let isNotificationPlace: Bool
     let backdropPaused: Bool
+    let isSorting: Bool
     let onSelect: () -> Void
     let onEdit: () -> Void
     let onToggleDefault: () -> Void
@@ -21,9 +22,8 @@ struct CurrentLocationRow: View {
             )
         }
         .buttonStyle(LocationCardButtonStyle())
-        .placeRowActions(isDefault: isDefault, onEdit: onEdit, onToggleDefault: onToggleDefault, onNotifyHere: onNotifyHere)
+        .placeRowActions(isDefault: isDefault, isSorting: isSorting, onEdit: onEdit, onToggleDefault: onToggleDefault, onNotifyHere: onNotifyHere)
         .listRowStyling()
         .moveDisabled(true)
-        .deleteDisabled(true)
     }
 }
