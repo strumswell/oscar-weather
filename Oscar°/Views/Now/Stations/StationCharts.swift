@@ -323,15 +323,17 @@ struct StationChart: View {
         ForEach(placed, id: \.0.time) { arrow, value in
             PointMark(x: .value("Zeit", arrow.time), y: .value(primary.label, value))
                 .symbol {
-                    let outline = Color(light: .teal.mix(with: .black, by: 0.35), dark: Color(white: 0.17))
-                    Image(systemName: "location.north.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.teal)
-                        .shadow(color: outline, radius: 0, x: 1)
-                        .shadow(color: outline, radius: 0, x: -1)
-                        .shadow(color: outline, radius: 0, y: 1)
-                        .shadow(color: outline, radius: 0, y: -1)
-                        .rotationEffect(.degrees(arrow.value + 180))
+                    let symbol = Image(systemName: "location.north.fill").font(.system(size: 10))
+                    ZStack {
+                        ForEach(0..<8) { step in
+                            let angle = Double(step) * .pi / 4
+                            symbol
+                                .foregroundStyle(Color.teal.mix(with: .black, by: 0.35))
+                                .offset(x: cos(angle), y: sin(angle))
+                        }
+                        symbol.foregroundStyle(.teal)
+                    }
+                    .rotationEffect(.degrees(arrow.value + 180))
                 }
         }
     }
