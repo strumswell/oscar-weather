@@ -46,6 +46,9 @@ struct Oscar_Watch_Watch_AppApp: App {
                     guard status == .denied || status == .restricted else { return }
                     CityService.shared.selectSavedPlaceIfNoGPS()
                 }
+                .task(id: scenePhase) {
+                    if scenePhase == .active { await weather.keepUpdating(at: location) }
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -59,7 +62,7 @@ struct Oscar_Watch_Watch_AppApp: App {
             weather.apply(snapshot: snapshot, location: location)
         }
 
-        if let lastRefreshStart, Date.now.timeIntervalSince(lastRefreshStart) < 60 {
+        if let lastRefreshStart, (0..<60).contains(Date.now.timeIntervalSince(lastRefreshStart)) {
             return
         }
         lastRefreshStart = .now

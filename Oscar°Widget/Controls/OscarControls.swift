@@ -49,21 +49,26 @@ struct WeatherControlProvider: ControlValueProvider {
     func currentValue() async throws -> WeatherControlValue {
         let place = await widgetPlace(for: nil)
         let coordinates = place.coordinates
-        async let forecastRequest = WidgetForecast.forecast(coordinates, maxAge: 600)
+        async let forecastRequest = WidgetForecast.forecast(coordinates)
         async let radarRequest = WidgetForecast.radar(coordinates)
         let name = await place.locationName()
-        let forecast = (try? await forecastRequest)?.value
+        let fetched = try? await forecastRequest
+        let forecast = fetched?.value
         let series = try? await radarRequest
 
         let now = Date()
+        let time = trueTime(now)
         let timeZone = forecast?.locationTimeZone ?? .current
-        let subtitle = series.map { RainNowcastSummary.headline(for: RainNowcastSummary.points(from: $0, now: now), now: now, timeZone: timeZone) }
-        guard let current = forecast?.current else {
+        let points = RainNowcastSummary.points(from: series, now: time)
+        let rain = points.isEmpty ? nil : RainNowcastSummary.headline(for: points, now: time, timeZone: timeZone)
+        let subtitle = fetched.flatMap { staleText($0.fetchedAt, at: now, timeZone: timeZone) } ?? rain
+        guard let current = forecast?.synced(to: now).current else {
             return WeatherControlValue(title: name, subtitle: subtitle, symbol: "cloud.sun")
         }
-        let precipitation = series?.rate(at: now) ?? current.precipitation ?? 0
+        let radarRate = series?.rate(at: time)
+        let precipitation = radarRate ?? (current.precipitation ?? 0) * 4
         let code = WeatherConditionLabel.code(
-            weathercode: current.weathercode, radarRate: series?.rate(at: now), radarKind: series?.kind(at: now))
+            weathercode: current.weathercode, radarRate: radarRate, radarKind: series?.kind(at: time))
         let symbol = WeatherSymbol.sfSymbol(
             weathercode: Double(code),
             isDay: current.is_day ?? 1,

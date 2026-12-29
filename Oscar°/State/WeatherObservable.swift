@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import OSLog
 import SwiftUI
 
 enum WeatherLoadingQuery: String, CaseIterable, Comparable {
@@ -38,20 +39,29 @@ enum WeatherLoadState {
 @MainActor
 @Observable
 final class Weather {
+    typealias ForecastPayload = Operations.getForecast.Output.Ok.Body.jsonPayload
+    typealias AirPayload = Operations.getAirQuality.Output.Ok.Body.jsonPayload
+
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Oscar", category: "Weather")
+
     var isLoading: Bool = false
     var loadState: WeatherLoadState = .idle
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var refreshRequestedWhileBusy = false
     @ObservationIgnored private var queuedRefreshOnlyIfStale = true
-    @ObservationIgnored private var forecastFetchedAt: Date?
+    @ObservationIgnored private var rawForecast = ForecastPayload(latitude: 0, longitude: 0)
+    @ObservationIgnored private(set) var forecastFetchedAt: Date?
     @ObservationIgnored private var forecastModel: ForecastModelPreference?
-    @ObservationIgnored private var airFetchedAt: Date?
+    @ObservationIgnored private var forecastCoordinates: CLLocationCoordinate2D?
+    @ObservationIgnored private(set) var airFetchedAt: Date?
+    @ObservationIgnored private var airCoordinates: CLLocationCoordinate2D?
     @ObservationIgnored private var nameIsFromGPS = true
     @ObservationIgnored private var geocodedName = ""
     var loadingQueries: Set<WeatherLoadingQuery> = []
-    var forecast: Operations.getForecast.Output.Ok.Body.jsonPayload
+    var forecast = ForecastPayload(latitude: 0, longitude: 0)
+    private(set) var outdatedDataTime: Date?
     var alerts: AlertResponse
-    var air: Operations.getAirQuality.Output.Ok.Body.jsonPayload
+    var air = AirPayload(latitude: 0, longitude: 0)
     var time: Double
     var precipSeries: PrecipSeriesResponse?
     var cloudSeries: CloudSeriesResponse?
@@ -69,16 +79,43 @@ final class Weather {
     
     init() {
         time = 0
-        forecast = Operations.getForecast.Output.Ok.Body.jsonPayload.init(
-            latitude: 0.0,
-            longitude: 0.0,
-            current: .init(cloudcover: 0.0, time: 0.0, temperature: 20.0, windspeed: 0.0, wind_direction_10m: 0.0, weathercode: 0.0)
-        )
         alerts = .oscar(.empty)
-        air = Operations.getAirQuality.Output.Ok.Body.jsonPayload.init(latitude: 0, longitude: 0, hourly: nil)
         precipSeries = nil
     }
     
+    func setForecast(_ raw: ForecastPayload) {
+        rawForecast = raw
+        forecast = raw.synced(to: .now)
+        let outdated = raw.dataTime.flatMap { DeviceClock.now.timeIntervalSince($0) > 2 * 3600 ? $0 : nil }
+        outdatedDataTime = outdated
+    }
+
+    func updateNow() {
+        setForecast(rawForecast)
+    }
+
+    func keepUpdating(at location: Location) async {
+        while !Task.isCancelled {
+            updateNow()
+            try? await Task.sleep(for: .seconds(5 * 60))
+            if !Task.isCancelled, !Self.isRecent(forecastFetchedAt, within: 30 * 60) {
+                await Task { await refresh(location: location, onlyIfStale: true) }.value
+            }
+        }
+    }
+
+    var outdatedText: String? {
+        guard let outdatedDataTime else { return nil }
+        let timeZone = forecast.locationTimeZone
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        var time = SettingService.formattedTime(outdatedDataTime, timeZone: timeZone)
+        if !calendar.isDate(outdatedDataTime, inSameDayAs: DeviceClock.now) {
+            time = SettingService.formattedShortWeekday(outdatedDataTime, timeZone: timeZone) + " " + time
+        }
+        return String(localized: "Stand \(time)", comment: "Widget: Daten von HH:MM")
+    }
+
     func updateTime() {
         let dayBegin = self.forecast.hourly?.time.first ?? 0
         self.time = (Date.now.timeIntervalSince1970-dayBegin)/86400.0
@@ -109,15 +146,15 @@ extension Weather {
     }
 
     private enum UpdateResponse {
-        case forecast(Operations.getForecast.Output.Ok.Body.jsonPayload)
-        case airQuality(Operations.getAirQuality.Output.Ok.Body.jsonPayload?)
+        case forecast(ForecastPayload)
+        case airQuality(AirPayload?)
         case precipSeries(RadarOutcome)
         case cloudSeries(CloudOutcome)
     }
 
     private struct Fetched {
-        let forecast: Operations.getForecast.Output.Ok.Body.jsonPayload
-        let air: Operations.getAirQuality.Output.Ok.Body.jsonPayload?
+        let forecast: ForecastPayload
+        let air: AirPayload?
         let radar: RadarOutcome
         let cloud: CloudOutcome
     }
@@ -128,6 +165,7 @@ extension Weather {
         client: APIClient = .shared,
         locationService: LocationService = .shared
     ) async {
+        updateNow()
         guard !isRefreshing else {
             refreshRequestedWhileBusy = true
             queuedRefreshOnlyIfStale = queuedRefreshOnlyIfStale && onlyIfStale
@@ -156,37 +194,37 @@ extension Weather {
 
         let newPlace = await resolvePlace(of: location, locationService: locationService)
         let coordinates = location.coordinates
-        if !onlyIfStale {
-            forecastFetchedAt = nil
-            airFetchedAt = nil
-        }
         let model = SettingService.resolvedForecastModelPreference
-        let samePlace = onlyIfStale && holdsData(for: coordinates)
-        let reuseForecast = samePlace && model == forecastModel
-            && forecastFetchedAt.map { Date.now.timeIntervalSince($0) < 10 * 60 } == true
-        let reuseAir = samePlace && airFetchedAt.map { Date.now.timeIntervalSince($0) < 3 * 3600 } == true
+        let reuseForecast = onlyIfStale && canReuseForecast(at: coordinates, model: model)
+        let reuseAir = onlyIfStale && canReuseAir(at: coordinates)
 
         do {
             let fetched = try await fetchAll(
                 coordinates: coordinates,
                 client: client,
-                reusedForecast: reuseForecast ? forecast : nil,
+                reusedForecast: reuseForecast ? rawForecast : nil,
                 reusedAir: reuseAir ? air : nil
             )
-            applyFetched(fetched, coordinates: coordinates, location: location, locationService: locationService)
-            let fresh = fetched.forecast.isFresh
             if !reuseForecast {
-                forecastFetchedAt = fresh ? .now : nil
+                forecastFetchedAt = Self.fetchTime(of: fetched.forecast)
                 forecastModel = model
+                forecastCoordinates = coordinates
+                #if DEBUG
+                Self.logDifference(in: fetched.forecast)
+                #endif
             }
             if !reuseAir {
-                airFetchedAt = fresh && fetched.air != nil ? .now : nil
+                let airIsCurrent = (reuseForecast || fetched.forecast.isFresh)
+                    && fetched.air.map { Self.startsToday($0, in: fetched.forecast.locationTimeZone) } == true
+                airFetchedAt = airIsCurrent ? .now : nil
+                airCoordinates = coordinates
                 #if os(iOS)
-                if fresh, let air = fetched.air {
-                    WidgetCache.store(air, WidgetCache.key("air", coordinates))
+                if airIsCurrent, let air = fetched.air {
+                    WidgetCache.store(air, WidgetCache.key("air2", coordinates))
                 }
                 #endif
             }
+            applyFetched(fetched, coordinates: coordinates, location: location, locationService: locationService)
             try await loadAlertsAndStations(
                 coordinates: coordinates, location: location, client: client, locationService: locationService,
                 generation: generation)
@@ -218,8 +256,8 @@ extension Weather {
     private func fetchAll(
         coordinates: CLLocationCoordinate2D,
         client: APIClient,
-        reusedForecast: Operations.getForecast.Output.Ok.Body.jsonPayload?,
-        reusedAir: Operations.getAirQuality.Output.Ok.Body.jsonPayload?
+        reusedForecast: ForecastPayload?,
+        reusedAir: AirPayload?
     ) async throws -> Fetched {
         var forecastResponse = reusedForecast
         var airQualityResponse = reusedAir
@@ -285,12 +323,15 @@ extension Weather {
         location: Location,
         locationService: LocationService
     ) {
-        let samePlace = holdsData(for: coordinates)
-        forecast = fetched.forecast
+        let samePlace = Self.isNear(heldDataCoordinates, coordinates)
+        setForecast(fetched.forecast)
         if let airQualityResponse = fetched.air {
             air = airQualityResponse
         } else if !samePlace {
-            air = Operations.getAirQuality.Output.Ok.Body.jsonPayload.init(latitude: 0, longitude: 0, hourly: nil)
+            air = AirPayload(latitude: 0, longitude: 0)
+        }
+        if outdatedDataTime == nil, !Self.startsToday(air, in: forecast.locationTimeZone) {
+            air = AirPayload(latitude: 0, longitude: 0)
         }
         if case .fetched(let value) = fetched.radar {
             precipSeries = value
@@ -315,15 +356,18 @@ extension Weather {
         loadState = .loaded
         isLoading = false
 
-        if let airQualityResponse = fetched.air, locationService.knownCoordinates() != nil {
+        if locationService.knownCoordinates() != nil {
             let snapshot = WeatherSnapshot(
                 forecast: fetched.forecast,
-                air: airQualityResponse,
+                air: air,
                 precipSeries: precipSeries,
-                coordinates: CodableCoordinate(LocationService.outboundCoordinate(coordinates)),
+                coordinates: CodableCoordinate(LocationService.outboundCoordinate(forecastCoordinates ?? coordinates)),
                 locationName: location.name,
-                savedAt: fetched.forecast.isFresh
-                    ? .now : Date(timeIntervalSince1970: fetched.forecast.current?.time ?? 0)
+                savedAt: forecastFetchedAt ?? .distantPast,
+                forecastFetchedAt: forecastFetchedAt,
+                forecastModel: forecastModel,
+                airFetchedAt: airFetchedAt,
+                airCoordinates: airCoordinates.map { CodableCoordinate(LocationService.outboundCoordinate($0)) }
             )
             Task.detached {
                 WeatherSnapshotStore.save(snapshot)
@@ -344,12 +388,51 @@ extension Weather {
         return true
     }
 
-    private func holdsData(for coordinates: CLLocationCoordinate2D) -> Bool {
-        heldDataCoordinates.map {
+    func canReuseForecast(at coordinates: CLLocationCoordinate2D, model: ForecastModelPreference) -> Bool {
+        model == forecastModel
+            && Self.isNear(forecastCoordinates, coordinates)
+            && Self.isRecent(forecastFetchedAt, within: 30 * 60)
+            && rawForecast.dayIndex(at: DeviceClock.now) == 0
+    }
+
+    func canReuseAir(at coordinates: CLLocationCoordinate2D) -> Bool {
+        Self.isNear(airCoordinates, coordinates)
+            && Self.isRecent(airFetchedAt, within: 6 * 3600)
+            && Self.startsToday(air, in: rawForecast.locationTimeZone)
+    }
+
+    private static func isNear(_ held: CLLocationCoordinate2D?, _ coordinates: CLLocationCoordinate2D) -> Bool {
+        held.map {
             CLLocation(latitude: $0.latitude, longitude: $0.longitude)
                 .distance(from: CLLocation(latitude: coordinates.latitude, longitude: coordinates.longitude)) < 1_000
         } ?? false
     }
+
+    private static func isRecent(_ fetchedAt: Date?, within limit: TimeInterval) -> Bool {
+        fetchedAt.map { (0..<limit).contains(Date.now.timeIntervalSince($0)) } ?? false
+    }
+
+    static func fetchTime(of forecast: ForecastPayload) -> Date? {
+        forecast.isFresh ? .now : forecast.dataTime?.addingTimeInterval(-DeviceClock.offset)
+    }
+
+    static func startsToday(_ air: AirPayload, in timeZone: TimeZone, now: Date = DeviceClock.now) -> Bool {
+        guard let first = air.hourly?.time?.first else { return false }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.isDate(Date(timeIntervalSince1970: first + 3600), inSameDayAs: now)
+    }
+
+    #if DEBUG
+    private static func logDifference(in raw: ForecastPayload) {
+        guard raw.isFresh, let current = raw.current else { return }
+        let calculated = raw.synced(to: .now).current
+        guard calculated?.temperature != current.temperature
+            || calculated?.weathercode != current.weathercode
+            || calculated?.is_day != current.is_day else { return }
+        logger.notice("Calculated now \(String(describing: calculated), privacy: .public) differs from \(String(describing: current), privacy: .public)")
+    }
+    #endif
 
     private func loadAlertsAndStations(
         coordinates: CLLocationCoordinate2D,
@@ -385,8 +468,13 @@ extension Weather {
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            forecast = snapshot.forecast
+            setForecast(snapshot.forecast)
+            forecastFetchedAt = snapshot.forecastFetchedAt
+            forecastModel = snapshot.forecastModel
+            forecastCoordinates = snapshot.coordinates.coordinate
             air = snapshot.air
+            airFetchedAt = snapshot.airFetchedAt
+            airCoordinates = (snapshot.airCoordinates ?? snapshot.coordinates).coordinate
             precipSeries = snapshot.precipSeries
             heldDataCoordinates = snapshot.coordinates.coordinate
             updateTime()
@@ -404,7 +492,7 @@ extension Weather {
         let hourlyStartTime = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
         let hourlyTimes = (0..<36).map { hourlyStartTime + Double($0) * hourlyTimeInterval }
         
-        mockWeather.forecast = Operations.getForecast.Output.Ok.Body.jsonPayload(
+        mockWeather.setForecast(ForecastPayload(
             latitude: 51.34,
             longitude: 12.379999,
             elevation: 109.0,
@@ -444,11 +532,11 @@ extension Weather {
                 precipitation: 0.0,
                 is_day: 1.0
             )
-        )
+        ))
         
         mockWeather.time = 0.5
         mockWeather.alerts = .oscar(.empty)
-        mockWeather.air = Operations.getAirQuality.Output.Ok.Body.jsonPayload(latitude: 51.34, longitude: 12.379999, hourly: nil)
+        mockWeather.air = AirPayload(latitude: 51.34, longitude: 12.379999)
         mockWeather.precipSeries = nil
 
         return mockWeather

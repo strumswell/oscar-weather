@@ -11,8 +11,9 @@ struct WatchDailyView: View {
 
     var body: some View {
         let daily = weather.forecast.daily
-        let count = dayCount(daily)
-        let scale = temperatureScale(daily, count: count)
+        let today = weather.forecast.dayIndex(at: DeviceClock.now)
+        let days = displayedDays(daily, from: today)
+        let scale = temperatureScale(daily, days: days)
         let units = SettingService.shared.units
         let timeZone = weather.forecast.locationTimeZone
         let weekdayFormatter = Self.weekdayFormatter(timeZone: timeZone)
@@ -24,20 +25,29 @@ struct WatchDailyView: View {
                     .padding(.bottom, 2)
                     .accessibilityAddTraits(.isHeader)
 
-                if count == 0 {
+                if days.isEmpty {
                     Text("Keine Daten")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(0..<count, id: \.self) { day in
+                    ForEach(days, id: \.self) { day in
                         row(
                             day: day,
+                            isToday: day == today,
                             daily: daily,
                             scale: scale,
                             units: units,
                             weekdayFormatter: weekdayFormatter
                         )
                     }
+                }
+
+                if let text = weather.outdatedText {
+                    Text(text)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 4)
                 }
             }
             .padding(.horizontal, 2)
@@ -46,6 +56,7 @@ struct WatchDailyView: View {
 
     private func row(
         day: Int,
+        isToday: Bool,
         daily: Components.Schemas.DailyResponse?,
         scale: (min: Double, max: Double),
         units: Units,
@@ -59,7 +70,7 @@ struct WatchDailyView: View {
         spokenWeekday.timeZone = weekdayFormatter.timeZone
 
         return HStack(spacing: 6) {
-            Text(day == 0 ? String(localized: "Heute") : weekdayFormatter.string(from: date))
+            Text(isToday ? String(localized: "Heute") : weekdayFormatter.string(from: date))
                 .font(.system(size: textSize, weight: .medium, design: .rounded))
                 .frame(minWidth: 42, alignment: .leading)
                 .lineLimit(1)
@@ -103,33 +114,31 @@ struct WatchDailyView: View {
         .background(.white.opacity(0.08), in: .rect(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([
-            day == 0 ? String(localized: "Heute") : date.formatted(spokenWeekday),
+            isToday ? String(localized: "Heute") : date.formatted(spokenWeekday),
             WeatherConditionLabel.text(for: Int(code ?? 0)),
             "\(String(localized: "Tiefstwert")) \(units.temperatureString(low))",
             "\(String(localized: "Höchstwert")) \(units.temperatureString(high))"
         ].joined(separator: ", "))
     }
 
-    private func dayCount(_ daily: Components.Schemas.DailyResponse?) -> Int {
-        guard let daily else { return 0 }
-        return min(
-            Self.maxDays,
-            [
-                daily.time.count,
-                daily.temperature_2m_min?.count ?? 0,
-                daily.temperature_2m_max?.count ?? 0,
-                daily.weathercode?.count ?? 0
-            ].min() ?? 0
-        )
+    private func displayedDays(_ daily: Components.Schemas.DailyResponse?, from today: Int?) -> Range<Int> {
+        guard let daily, let today else { return 0..<0 }
+        let availableCount = [
+            daily.time.count,
+            daily.temperature_2m_min?.count ?? 0,
+            daily.temperature_2m_max?.count ?? 0,
+            daily.weathercode?.count ?? 0
+        ].min() ?? 0
+        return today..<max(today, min(availableCount, today + Self.maxDays))
     }
 
     private func temperatureScale(
         _ daily: Components.Schemas.DailyResponse?,
-        count: Int
+        days: Range<Int>
     ) -> (min: Double, max: Double) {
-        guard count > 0,
-              let lows = daily?.temperature_2m_min?.prefix(count),
-              let highs = daily?.temperature_2m_max?.prefix(count),
+        guard !days.isEmpty,
+              let lows = daily?.temperature_2m_min?[days],
+              let highs = daily?.temperature_2m_max?[days],
               let min = lows.min(),
               let max = highs.max()
         else {

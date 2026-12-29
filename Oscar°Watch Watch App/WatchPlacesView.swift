@@ -52,8 +52,11 @@ struct WatchPlacesView: View {
             gpsPlaceName = await locationService.getGPSPlacemarkInfo().name
         }
         .task(id: cityService.cities.map(\.objectID)) {
-            let current = locationService.gpsAuthorized ? [locationService.gpsLocation] : []
-            await conditionsStore.refresh(coordinates: current + cityService.cities.map(coordinate))
+            while !Task.isCancelled {
+                let current = locationService.gpsAuthorized ? [locationService.gpsLocation] : []
+                await conditionsStore.refresh(coordinates: current + cityService.cities.map(coordinate))
+                try? await Task.sleep(for: .seconds(5 * 60))
+            }
         }
     }
 

@@ -10,6 +10,7 @@ extension SettingService {
         showsMinutes: Bool = true
     ) -> String {
         let mode = resolvedTimeFormatPreference
+        let showsMinutes = showsMinutes || isPartialHour(date, timeZone: timeZone)
         let key = "time|\(mode.rawValue)|\(showsMinutes)|\(timeZone?.identifier ?? "local")"
         return format(date, key: key) {
             $0.locale = .autoupdatingCurrent
@@ -40,12 +41,20 @@ extension SettingService {
         case .h12: true
         case .system: TimeFormatPreference.systemUses12Hour()
         }
-        let key = "hour|\(uses12h)|\(timeZone?.identifier ?? "local")"
+        let showsMinutes = isPartialHour(date, timeZone: timeZone)
+        let key = "hour|\(uses12h)|\(showsMinutes)|\(timeZone?.identifier ?? "local")"
         return format(date, key: key) {
             $0.locale = .autoupdatingCurrent
             $0.timeZone = timeZone
-            $0.dateFormat = uses12h ? TimeFormatPreference.twelveHourFormat("h", separator: "") : "HH"
+            $0.dateFormat = uses12h
+                ? TimeFormatPreference.twelveHourFormat(showsMinutes ? "h:mm" : "h", separator: "")
+                : showsMinutes ? "HH:mm" : "HH"
         }
+    }
+
+    nonisolated static func isPartialHour(_ date: Date, timeZone: TimeZone? = nil) -> Bool {
+        let offset = (timeZone ?? .current).secondsFromGMT(for: date)
+        return offset % 3600 != 0 && (Int(date.timeIntervalSince1970) + offset) % 3600 >= 60
     }
 
     nonisolated static func formattedDateTime(_ date: Date, timeZone: TimeZone? = nil) -> String {

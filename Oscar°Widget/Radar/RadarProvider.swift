@@ -78,20 +78,21 @@ struct RadarProvider: AppIntentTimelineProvider {
         entry.timeZone = forecast?.locationTimeZone ?? .current
         if let forecast {
             entry.sky = await WeatherAtmosphericAdapter.widgetGradient(
-                weather: forecast, precipSeries: series, coordinates: place.coordinates
+                weather: forecast, precipSeries: series, coordinates: place.coordinates, at: now
             )
         }
 
         return nowcastEntryDates(refreshMinutes: 15, now: now).map { date in
             var dated = entry
             dated.date = date
-            let points = RainNowcastSummary.points(from: series, now: date)
+            let time = trueTime(date)
+            let points = RainNowcastSummary.points(from: series, now: time)
             dated.bars = RainNowcastSummary.values(points)
             dated.headline = points.isEmpty
                 ? String(localized: "Keine Radardaten")
-                : RainNowcastSummary.headline(for: points, now: date, timeZone: entry.timeZone)
+                : RainNowcastSummary.headline(for: points, now: time, timeZone: entry.timeZone)
             if !dated.bars.contains(where: { $0 > 0 }), let forecast {
-                dated.forecastStart = Self.forecastRainStart(in: forecast, after: date)
+                dated.forecastStart = Self.forecastRainStart(in: forecast, after: time)
             }
             return dated
         }

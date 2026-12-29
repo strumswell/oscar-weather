@@ -41,6 +41,14 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
       return (response, HTTPBody(data))
     }
 
+    if root["current"] == nil,
+      let temperatures = (root["hourly"] as? [String: Any])?["temperature_2m"] as? [Any],
+      temperatures.allSatisfy({ $0 is NSNull })
+    {
+      return (HTTPResponse(status: .badGateway), nil)
+    }
+    sanitizeMinutely(&root)
+
     let models = queryParameters(from: request)["models"]
     if let models, models != "best_match" {
       sanitizeSeries(&root, key: "hourly", coreFields: Self.coreHourly, nullableFields: Self.nullableHourly)
@@ -55,6 +63,17 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
       return (response, HTTPBody(data))
     }
     return (response, HTTPBody(cleaned))
+  }
+
+  private func sanitizeMinutely(_ root: inout [String: Any]) {
+    guard let block = root["minutely_15"] as? [String: Any], let time = block["time"] as? [NSNumber] else {
+      root.removeValue(forKey: "minutely_15")
+      return
+    }
+    root["minutely_15"] = block.filter { _, values in
+      guard let values = values as? [Any], values.count == time.count else { return false }
+      return values.allSatisfy { $0 is NSNumber || $0 is NSNull }
+    }
   }
 
   private func sanitizeSeries(

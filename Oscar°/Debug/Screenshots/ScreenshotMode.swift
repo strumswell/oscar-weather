@@ -58,6 +58,8 @@ enum ScreenshotMode {
         URLProtocol.registerClass(ScreenshotFixtureServer.self)
         APIClient.stagingMiddlewares = [ScreenshotFixtureMiddleware()]
         APIClient.stagedFetch = { ScreenshotFixtureServer.stagedFetch($0) }
+        AppGroup.defaults.removeObject(forKey: "deviceClockOffset")
+        AppGroup.defaults.register(defaults: ["deviceClockOffset": ScreenshotFixtures.storyNow.timeIntervalSinceNow])
         #if !os(watchOS)
         seedPlaces(for: scene)
         seedSettings(for: scene)

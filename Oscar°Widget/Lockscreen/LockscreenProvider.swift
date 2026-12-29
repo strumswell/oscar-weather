@@ -21,12 +21,27 @@ func nowcastEntryDates(refreshMinutes: Int, now: Date = WidgetClock.now()) -> [D
     stride(from: 0, to: refreshMinutes + 15, by: 5).map { now.addingTimeInterval(Double($0) * 60) }
 }
 
+func trueTime(_ deviceDate: Date) -> Date {
+    deviceDate.addingTimeInterval(DeviceClock.offset)
+}
+
+func entryDate(atTrueTime time: Double) -> Date {
+    Date(timeIntervalSince1970: time + 1 - DeviceClock.offset)
+}
+
+func addingLaterHours(to dates: [Date], from hours: [Double]?) -> [Date] {
+    guard let next = dates.last?.addingTimeInterval(5 * 60) else { return dates }
+    let start = trueTime(next).timeIntervalSince1970
+    let later = (hours ?? []).filter { $0 > start }.prefix(6)
+    return dates + [next] + later.map(entryDate(atTrueTime:))
+}
+
 func minutesFromNow(_ minutes: Int) -> Date {
     Calendar.current.date(byAdding: .minute, value: minutes, to: Date())!
 }
 
 func staleText(_ fetchedAt: Date, at date: Date, timeZone: TimeZone = .current) -> String? {
-    guard date.timeIntervalSince(fetchedAt) > 3600 else { return nil }
+    guard date.timeIntervalSince(fetchedAt) > 2 * 3600 else { return nil }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     var time = SettingService.formattedTime(fetchedAt, timeZone: timeZone)
@@ -124,37 +139,38 @@ struct LockscreenProvider: PlaceTimelineSource {
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [TemperatureLockScreenEntry] {
         let coordinates = place.coordinates
         async let radarRequest = WidgetForecast.radar(coordinates)
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates, maxAge: 600)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
         let precipSeries = try? await radarRequest
         let timeZone = weather.locationTimeZone
-
-        let today = weather.dayIndex(at: Date())
-        let reportedMin = weather.daily?.temperature_2m_min?[safe: today]
-        let reportedMax = weather.daily?.temperature_2m_max?[safe: today]
-        let temperatureNow = weather.current?.temperature ?? 0
-        let lowerTemperature = min(reportedMin ?? temperatureNow, reportedMax ?? temperatureNow)
-        let upperTemperature = max(reportedMin ?? temperatureNow, reportedMax ?? temperatureNow)
-        let temperatureMin = lowerTemperature < upperTemperature ? lowerTemperature : lowerTemperature - 0.5
-        let temperatureMax = lowerTemperature < upperTemperature ? upperTemperature : upperTemperature + 0.5
-        let weathercode = weather.current?.weathercode ?? 0
-        let isDay = weather.current?.is_day ?? 0
-        let modelPrecipitation = weather.current?.precipitation ?? 0
         let probabilities = weather.hourly?.precipitation_probability ?? []
+        let radarDates = nowcastEntryDates(refreshMinutes: refreshMinutes + 20)
 
-        return nowcastEntryDates(refreshMinutes: refreshMinutes).map { date in
-            let radarRate = precipSeries?.rate(at: date)
-            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate, radarKind: precipSeries?.kind(at: date))
-            let icon = WeatherSymbol.sfSymbol(weathercode: Double(code), isDay: isDay, isRaining: code >= 51, precipitation: radarRate ?? 0)
-            let points = RainNowcastSummary.points(from: precipSeries, now: date)
-            let rainHeadline = points.contains { $0.precipitation > 0 } ? RainNowcastSummary.headline(for: points, now: date, timeZone: timeZone) : nil
-            let probability = probabilities[safe: weather.hourIndex(at: date)] ?? nil
+        return addingLaterHours(to: radarDates, from: weather.hourly?.time).compactMap { date in
+            guard let current = weather.synced(to: date).current else { return nil }
+            let time = trueTime(date)
+            let radar = radarDates.contains(date) ? precipSeries : nil
+
+            let today = weather.dayIndex(at: time)
+            let reportedMin = weather.daily?.temperature_2m_min?[safe: today] ?? current.temperature
+            let reportedMax = weather.daily?.temperature_2m_max?[safe: today] ?? current.temperature
+            let lowerTemperature = min(reportedMin, reportedMax)
+            let upperTemperature = max(reportedMin, reportedMax)
+            let temperatureMin = lowerTemperature < upperTemperature ? lowerTemperature : lowerTemperature - 0.5
+            let temperatureMax = lowerTemperature < upperTemperature ? upperTemperature : upperTemperature + 0.5
+
+            let radarRate = radar?.rate(at: time)
+            let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate, radarKind: radar?.kind(at: time))
+            let icon = WeatherSymbol.sfSymbol(weathercode: Double(code), isDay: current.is_day ?? 0, isRaining: code >= 51, precipitation: radarRate ?? 0)
+            let points = RainNowcastSummary.points(from: radar, now: time)
+            let rainHeadline = points.contains { $0.precipitation > 0 } ? RainNowcastSummary.headline(for: points, now: time, timeZone: timeZone) : nil
+            let probability = probabilities[safe: weather.hourIndex(at: time)] ?? nil
             return TemperatureLockScreenEntry(
                 date: date,
                 temperatureMin: temperatureMin,
                 temperatureMax: temperatureMax,
-                temperatureNow: temperatureNow,
+                temperatureNow: current.temperature,
                 icon: icon,
-                precipitation: radarRate ?? modelPrecipitation,
+                precipitation: radarRate ?? (current.precipitation ?? 0) * 4,
                 precipitationProbability: Int(probability ?? 0),
                 condition: WeatherConditionLabel.text(for: code),
                 rainHeadline: rainHeadline,

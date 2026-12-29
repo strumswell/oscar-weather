@@ -10,7 +10,6 @@ struct UVIndexLockScreenEntry: TimelineEntry {
 }
 
 struct UVIndexProvider: PlaceTimelineSource {
-    let client = APIClient.shared
     let refreshMinutes = 30
 
     func placeholder(in context: Context) -> UVIndexLockScreenEntry {
@@ -18,10 +17,10 @@ struct UVIndexProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [UVIndexLockScreenEntry] {
-        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 3600) {
-            try await client.getAirQuality(coordinates: place.coordinates)
+        let air = try await WidgetForecast.air(place.coordinates)
+        return addingLaterHours(to: [Date()], from: air.hourly?.time).map { date in
+            UVIndexLockScreenEntry(date: date, uvIndex: Self.currentUVIndex(from: air, now: trueTime(date)), cityID: place.cityID)
         }
-        return [UVIndexLockScreenEntry(date: Date(), uvIndex: Self.currentUVIndex(from: air, now: Date()), cityID: place.cityID)]
     }
 
     static func currentUVIndex(

@@ -130,7 +130,7 @@ private struct MinimapSeries: View {
             context.draw(label, at: CGPoint(x: dayX + 3, y: height + 2), anchor: .topLeading)
         }
 
-        let nowX = x(Date.now.timeIntervalSince1970)
+        let nowX = x(DeviceClock.now.timeIntervalSince1970)
         if nowX > 0, nowX < width {
             context.fill(
                 Path(CGRect(x: nowX - 0.5, y: 0, width: 1, height: height)),

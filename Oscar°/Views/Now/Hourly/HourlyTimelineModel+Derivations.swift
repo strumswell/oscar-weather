@@ -22,10 +22,10 @@ extension HourlyTimelineModel {
         guard let first = times.first, let last = times.last else { return [] }
         var calendar = Calendar.current
         calendar.timeZone = timeZone
-        let now = Date.now
+        let now = DeviceClock.now
 
         var marks: [DayMark] = []
-        var dayStart = calendar.startOfDay(for: Date(timeIntervalSince1970: first))
+        var dayStart = calendar.startOfDay(for: Date(timeIntervalSince1970: first + 3600))
         while dayStart.timeIntervalSince1970 <= last {
             let start = max(dayStart.timeIntervalSince1970, first)
             let weekday = HourlyFormatting.weekdayString(

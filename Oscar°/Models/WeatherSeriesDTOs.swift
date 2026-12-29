@@ -146,7 +146,7 @@ extension CloudSeriesResponse {
     private static let dwellSamples = 3
     private static let horizon: TimeInterval = 100 * 60
 
-    func trend(now: Date = .now) -> CloudTrend? {
+    func trend(now: Date = DeviceClock.now) -> CloudTrend? {
         let sorted = series.sorted { $0.timestamp < $1.timestamp }
         let past = sorted.filter { $0.timestamp <= now }
         let future = sorted.filter { $0.timestamp > now && $0.timestamp <= now.addingTimeInterval(Self.horizon) }

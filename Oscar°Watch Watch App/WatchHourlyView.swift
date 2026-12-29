@@ -112,7 +112,11 @@ struct WatchHourlyView: View {
         if item.isNow {
             return String(localized: "Jetzt")
         }
-        return formatter.string(from: Date(timeIntervalSince1970: item.timestamp))
+        let date = Date(timeIntervalSince1970: item.timestamp)
+        if SettingService.isPartialHour(date, timeZone: formatter.timeZone) {
+            return SettingService.formattedTime(date, timeZone: formatter.timeZone)
+        }
+        return formatter.string(from: date)
     }
 
     private static func hourFormatter(timeZone: TimeZone) -> DateFormatter {

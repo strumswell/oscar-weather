@@ -82,3 +82,118 @@ struct WidgetCityTests {
         #expect(abs(point.y - size.height / 2) <= 0.5)
     }
 }
+
+@MainActor
+struct CityConditionsTests {
+    private let start = 1_798_502_400.0
+    private let leipzig = CLLocationCoordinate2D(latitude: 51.34, longitude: 12.373)
+
+    private func entry(temperature: [Double?] = [1, 2, 3], weathercode: [Double?] = [0, 3, 61]) -> BatchEntry {
+        BatchEntry(
+            latitude: 51.34,
+            longitude: 12.373,
+            utc_offset_seconds: 3_600,
+            minutely_15: .init(
+                time: (0..<3).map { start + Double($0) * 900 },
+                temperature: temperature,
+                weathercode: weathercode,
+                is_day: [1, 0, 0]
+            )
+        )
+    }
+
+    private func conditions(_ entry: BatchEntry, _ seconds: Double, clockOffset: Double = 0) -> CityConditions? {
+        CityConditionsStore.makeConditions(
+            entry: entry, coordinate: leipzig, radar: nil,
+            at: Date(timeIntervalSince1970: start + seconds), clockOffset: clockOffset
+        )
+    }
+
+    @Test(arguments: [(0.0, 1.0), (899, 1), (900, 2), (2_699, 3)])
+    func lastSlotAtOrBeforeTheDateCounts(seconds: Double, temperature: Double) {
+        #expect(conditions(entry(), seconds)?.temperature == temperature)
+    }
+
+    @Test
+    func codeAndDaylightComeFromTheSameSlot() {
+        #expect(conditions(entry(), 0)?.isDay == true)
+        #expect(conditions(entry(), 1_800)?.isDay == false)
+        #expect(conditions(entry(), 1_800)?.weathercode == 61)
+    }
+
+    @Test(arguments: [-1.0, 2_700, 86_400])
+    func datesWithoutASlotHaveNoConditions(seconds: Double) {
+        #expect(conditions(entry(), seconds) == nil)
+    }
+
+    @Test
+    func nullValuesHaveNoConditions() {
+        #expect(conditions(entry(temperature: [1, nil, 3]), 900) == nil)
+        #expect(conditions(entry(weathercode: [0, nil, 61]), 900) == nil)
+        #expect(conditions(entry(temperature: [1]), 900) == nil)
+        #expect(conditions(BatchEntry(latitude: 0, longitude: 0, utc_offset_seconds: 0), 0) == nil)
+    }
+
+    @Test
+    func clockOffsetMovesTheSlot() {
+        #expect(conditions(entry(), 900 - 7_200, clockOffset: 7_200)?.temperature == 2)
+    }
+
+    @Test
+    func batchMustMatchThePlaces() throws {
+        let single = #"{"latitude":1,"longitude":2,"minutely_15":{"time":[0,900],"temperature":[null,4.5]}}"#
+        #expect(try CityConditionsStore.decodeBatch(Data(single.utf8), count: 1).first?.minutely_15?.temperature == [nil, 4.5])
+        #expect(try CityConditionsStore.decodeBatch(Data("[\(single),\(single)]".utf8), count: 2).count == 2)
+        #expect(throws: URLError.self) { try CityConditionsStore.decodeBatch(Data(single.utf8), count: 2) }
+        #expect(throws: URLError.self) { try CityConditionsStore.decodeBatch(Data("[\(single),\(single)]".utf8), count: 3) }
+    }
+
+    @Test(arguments: [(0.0, true), (1_799, true), (1_800, false), (-60, false)])
+    func heldPlacesAreRecentForHalfAnHour(age: Double, recent: Bool) {
+        let now = Date(timeIntervalSince1970: start)
+        let city = HeldCity(entry: entry(), coordinate: leipzig, fetchedAt: now.addingTimeInterval(-age))
+        #expect(city.isRecent(at: now) == recent)
+    }
+}
+
+struct ClassicReuseTests {
+    private let day = 1_798_502_400.0
+    private let leipzig = CLLocationCoordinate2D(latitude: 51.34, longitude: 12.373)
+    private var now: Date { Date(timeIntervalSince1970: day + 12 * 3_600 - DeviceClock.offset) }
+
+    private func held(age: Double = 600, firstDay: Double = 0) -> ClassicHeldForecast {
+        ClassicHeldForecast(
+            payload: .init(
+                utc_offset_seconds: 0,
+                timezone: "GMT",
+                daily: .init(time: [day + firstDay * 86_400, day + (firstDay + 1) * 86_400])
+            ),
+            fetchedAt: now.addingTimeInterval(-age),
+            coordinate: leipzig,
+            model: .bestMatch
+        )
+    }
+
+    @Test(arguments: [(0.0, true), (1_799, true), (1_800, false), (-60, false)])
+    func forecastIsReusedForHalfAnHour(age: Double, reusable: Bool) {
+        #expect(held(age: age).isReusable(at: leipzig, model: .bestMatch, now: now) == reusable)
+    }
+
+    @Test
+    func travellingNeedsANewForecast() {
+        let nearby = CLLocationCoordinate2D(latitude: 51.347, longitude: 12.373)
+        let away = CLLocationCoordinate2D(latitude: 51.35, longitude: 12.373)
+        #expect(held().isReusable(at: nearby, model: .bestMatch, now: now))
+        #expect(!held().isReusable(at: away, model: .bestMatch, now: now))
+    }
+
+    @Test
+    func anotherModelNeedsANewForecast() {
+        #expect(!held().isReusable(at: leipzig, model: .dwdICON, now: now))
+    }
+
+    @Test
+    func forecastFromYesterdayIsNotReused() {
+        #expect(!held(firstDay: -1).isReusable(at: leipzig, model: .bestMatch, now: now))
+    }
+}

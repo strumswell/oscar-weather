@@ -139,6 +139,9 @@ enum ScreenshotFixtures {
         let temperatureShift =
             (override("screenshotTemperature").flatMap(Double.init) ?? temperatureNow) - temperatureNow
         let weathercodeNow = override("screenshotWeathercode").flatMap(Double.init)
+        let currentWeathercode = weathercodeNow ?? byStory(rain: weathercode(0), sunny: weathercode(0), showers: 2)
+        let currentTime = dayStart.timeIntervalSince1970 + Double(hourIndex) * 3600
+        let slots = -2..<4
 
         let dts = (0..<hourCount).map { $0 - hourIndex }
         let hourly: [String: Any] = [
@@ -256,14 +259,20 @@ enum ScreenshotFixtures {
                 "precipitation_probability_max": "%",
                 "weathercode": "wmo code",
             ],
+            "minutely_15": [
+                "time": slots.map { currentTime + Double($0) * 900 },
+                "temperature_2m": slots.map { _ in temperatureNow + temperatureShift },
+                "weathercode": slots.map { _ in currentWeathercode },
+                "precipitation": slots.map { _ in precipitation(0) / 4 },
+            ],
             "current": [
                 "cloudcover": approachingStory ? 55 : byStory(rain: 100, sunny: 20, showers: 45),
-                "time": dayStart.timeIntervalSince1970 + Double(hourIndex) * 3600,
+                "time": currentTime,
                 "temperature": temperatureNow + temperatureShift,
                 "windspeed": byStory(rain: 32, sunny: 11, showers: 15),
                 "wind_direction_10m": 245,
-                "weathercode": (weathercodeNow ?? byStory(rain: weathercode(0), sunny: weathercode(0), showers: 2)) as Double,
-                "precipitation": precipitation(0),
+                "weathercode": currentWeathercode,
+                "precipitation": precipitation(0) / 4,
                 "is_day": isDayNow,
             ],
         ]
@@ -365,11 +374,7 @@ enum ScreenshotFixtures {
 
     static func precipSeriesJSON(for url: URL? = nil) -> [String: Any] {
         let formatter = ISO8601DateFormatter()
-        #if os(watchOS)
-        let now = Date()
-        #else
         let now = storyNow
-        #endif
         let peak: Double = ScreenshotMode.scene == .places
             ? (url.map { isNear($0, place: essen) } == true ? 3.4 : 0)
             : byStory(rain: 7.4, sunny: 0, showers: 0)
@@ -583,23 +588,25 @@ enum ScreenshotFixtures {
     }
 
     static func conditionsBatchJSON(for url: URL) -> [[String: Any]] {
-        queryCoordinates(url).map { coordinate in
+        let slots = -2..<192
+        func constant(_ value: Double) -> [Double] { Array(repeating: value, count: slots.count) }
+        return queryCoordinates(url).map { coordinate in
             let pinned = pinnedConditions(at: coordinate)
             return [
                 "latitude": coordinate.latitude,
                 "longitude": coordinate.longitude,
                 "utc_offset_seconds": TimeZone.current.secondsFromGMT(),
-                "current": [
-                    "time": storyNow.timeIntervalSince1970,
-                    "temperature": pinned.temperature,
-                    "weathercode": pinned.weathercode,
-                    "cloudcover": pinned.cloudcover,
-                    "windspeed": pinned.windspeed,
-                    "wind_direction_10m": 245,
-                    "precipitation": pinned.precipitation,
-                    "is_day": isDayNow,
-                    "relativehumidity_2m": pinned.humidity,
-                    "pressure_msl": pinned.pressure,
+                "minutely_15": [
+                    "time": slots.map { storyNow.timeIntervalSince1970 + Double($0) * 900 },
+                    "temperature": constant(pinned.temperature),
+                    "weathercode": constant(pinned.weathercode),
+                    "cloudcover": constant(pinned.cloudcover),
+                    "windspeed": constant(pinned.windspeed),
+                    "wind_direction_10m": constant(245),
+                    "precipitation": constant(pinned.precipitation / 4),
+                    "is_day": constant(isDayNow),
+                    "relativehumidity_2m": constant(pinned.humidity),
+                    "pressure_msl": constant(pinned.pressure),
                 ] as [String: Any],
             ] as [String: Any]
         }

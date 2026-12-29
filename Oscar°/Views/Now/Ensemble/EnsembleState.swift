@@ -115,7 +115,7 @@ final class EnsembleState {
     var eyebrowLabel: String {
         guard let day = selectedDay else { return "" }
         let date = Date(timeIntervalSince1970: day.noon)
-        return HourlyFormatting.dayLabel(timestamp: day.noon, timeZone: timeZone, now: .now)
+        return HourlyFormatting.dayLabel(timestamp: day.noon, timeZone: timeZone, now: DeviceClock.now)
             + " · " + SettingService.formattedDayMonth(date, timeZone: timeZone)
     }
 

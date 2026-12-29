@@ -21,6 +21,7 @@ struct DailyForecastEntry: TimelineEntry {
     let backgroundGradient: LinearGradient
     var cityID: String? = nil
     var staleNote: String? = nil
+    var nextDay: Date? = nil
 
     static var placeholder: DailyForecastEntry {
         let samples: [(String, Double, Double, Double?)] = [

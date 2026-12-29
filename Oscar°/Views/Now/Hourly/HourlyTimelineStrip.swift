@@ -98,7 +98,7 @@ struct HourlyTimelineStrip: View {
             height = size.height
             chartHeight = size.height - HourlyTimelineStrip.axisHeight
             windowSeconds = model.windowSeconds
-            nowTime = Date.now.timeIntervalSince1970
+            nowTime = DeviceClock.now.timeIntervalSince1970
             self.windowStart = windowStart
             showsDay = model.dayWindow != nil
 

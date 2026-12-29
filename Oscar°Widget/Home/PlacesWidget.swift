@@ -1,4 +1,4 @@
-// The saved places in app order, each a small sky card, from one batched current-conditions request.
+// The saved places in app order, each a small sky card, from one batched request.
 import CoreData
 import CoreLocation
 import SwiftUI
@@ -37,40 +37,64 @@ struct PlacesProvider: TimelineProvider {
         let limit = Self.limit(for: context.family)
         Task {
             do {
-                let entry = try await Self.entry(limit: limit)
-                completion(Timeline(entries: [entry], policy: .after(minutesFromNow(60))))
+                let entries = try await Self.entries(limit: limit)
+                completion(Timeline(entries: entries, policy: .after(minutesFromNow(60))))
             } catch {
                 completion(Timeline(entries: [], policy: .after(minutesFromNow(15))))
             }
         }
     }
 
+    private typealias Fetched = (value: [BatchEntry], fetchedAt: Date)
+
     private static func limit(for family: WidgetFamily) -> Int {
         family == .systemLarge ? 6 : 3
     }
 
-    private static func entry(limit: Int) async throws -> PlacesEntry {
-        let places = Array(await savedPlaces().prefix(limit))
-        guard !places.isEmpty else { return PlacesEntry(date: .now, rows: []) }
+    private static let entryMinutes = [0, 15, 30, 45, 60, 120, 180, 240, 300, 360, 420]
+    @MainActor private static var running: [String: Task<Fetched, any Error>] = [:]
 
-        let coordinates = places.map(\.coordinates)
-        let key = "places" + coordinates.map { WidgetCache.key("", $0) }.joined()
-        let (batch, _) = try await WidgetCache.fetch(key, maxAge: 600) {
-            try await CityConditionsStore.fetchBatch(coordinates: coordinates)
-        }
-        return PlacesEntry(date: .now, rows: await rows(places: places, batch: batch))
+    @MainActor
+    private static func entries(limit: Int) async throws -> [PlacesEntry] {
+        let places = Array(await savedPlaces().prefix(limit))
+        guard !places.isEmpty else { return [PlacesEntry(date: .now, rows: [])] }
+
+        let batch = try await Self.batch(coordinates: places.map(\.coordinates))
+        let entries = entryMinutes.map(minutesFromNow)
+            .map { PlacesEntry(date: $0, rows: rows(places: places, batch: batch, at: $0)) }
+            .filter { !$0.rows.isEmpty }
+        guard !entries.isEmpty else { throw URLError(.resourceUnavailable) }
+        return entries
     }
 
     @MainActor
-    private static func rows(places: [Place], batch: [BatchCurrentEntry]) -> [PlacesEntry.Row] {
-        zip(places, batch).compactMap { place, item in
+    private static func batch(coordinates: [CLLocationCoordinate2D]) async throws -> Fetched {
+        let key = "places2" + coordinates.map { WidgetCache.key("", $0) }.joined()
+        if let task = running[key] { return try await task.value }
+        let task = Task { try await load(coordinates, key) }
+        running[key] = task
+        defer { running[key] = nil }
+        return try await task.value
+    }
+
+    private static func load(_ coordinates: [CLLocationCoordinate2D], _ key: String) async throws -> Fetched {
+        try await WidgetCache.fetch(key, maxAge: 55 * 60) {
+            try await CityConditionsStore.fetchBatch(coordinates: coordinates)
+        }
+    }
+
+    @MainActor
+    private static func rows(places: [Place], batch: Fetched, at date: Date) -> [PlacesEntry.Row] {
+        zip(places, batch.value).compactMap { place, item in
             guard let conditions = CityConditionsStore.makeConditions(
-                entry: item, coordinate: place.coordinates, radar: nil
+                entry: item, coordinate: place.coordinates, radar: nil, at: date
             ) else { return nil }
             return PlacesEntry.Row(
                 id: place.id,
                 name: place.name,
-                status: conditions.conditionText,
+                status: [conditions.conditionText, staleText(batch.fetchedAt, at: date)]
+                    .compactMap { $0 }
+                    .joined(separator: " · "),
                 icon: WeatherSymbol.sfSymbol(weathercode: Double(conditions.weathercode), isDay: conditions.isDay),
                 temperature: conditions.temperature,
                 gradient: AtmosphereSampler.skyGradient(snapshot: conditions.snapshot)

@@ -44,43 +44,46 @@ final class HomeProvider: PlaceTimelineSource {
         let coordinates = place.coordinates
         let locationName = await place.locationName()
         async let radarRequest = WidgetForecast.radar(coordinates)
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates, maxAge: 600)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
         let precipSeries = try? await radarRequest
 
         let timeZone = weather.locationTimeZone
-        let temperatureNow = weather.current?.temperature ?? 0
-        let weathercode = weather.current?.weathercode ?? 0
-        let isDay = weather.current?.is_day ?? 0
-        let days = DailyForecastProvider.days(from: weather, count: 5, labelsToday: false)
-        let gradient = await WeatherAtmosphericAdapter.widgetGradient(
-            weather: weather, precipSeries: precipSeries, coordinates: coordinates
-        )
+        let radarDates = nowcastEntryDates(refreshMinutes: refreshMinutes + 20)
+        var entries: [HomeEntry] = []
 
-        return nowcastEntryDates(refreshMinutes: refreshMinutes).map { date in
-            let radarRate = precipSeries?.rate(at: date)
-            let code = WeatherConditionLabel.code(weathercode: weathercode, radarRate: radarRate, radarKind: precipSeries?.kind(at: date))
-            let points = RainNowcastSummary.points(from: precipSeries, now: date)
+        for date in addingLaterHours(to: radarDates, from: weather.hourly?.time) {
+            guard let current = weather.synced(to: date).current else { continue }
+            let time = trueTime(date)
+            let radar = radarDates.contains(date) ? precipSeries : nil
+            let days = DailyForecastProvider.days(from: weather, at: time, count: 5, labelsToday: false)
+            let radarRate = radar?.rate(at: time)
+            let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate, radarKind: radar?.kind(at: time))
+            let points = RainNowcastSummary.points(from: radar, now: time)
             let rainingNow = (points.first?.precipitation ?? 0) > 0
-            return HomeEntry(
+            let gradient = await WeatherAtmosphericAdapter.widgetGradient(
+                weather: weather, precipSeries: radar, coordinates: coordinates, at: date
+            )
+            entries.append(HomeEntry(
                 date: date,
                 location: locationName,
-                temperatureNow: temperatureNow,
-                temperatureMin: days.first?.low ?? temperatureNow,
-                temperatureMax: days.first?.high ?? temperatureNow,
-                icon: WeatherSymbol.sfSymbol(weathercode: Double(code), isDay: isDay, isRaining: code >= 51, precipitation: radarRate ?? 0),
+                temperatureNow: current.temperature,
+                temperatureMin: days.first?.low ?? current.temperature,
+                temperatureMax: days.first?.high ?? current.temperature,
+                icon: WeatherSymbol.sfSymbol(weathercode: Double(code), isDay: current.is_day ?? 0, isRaining: code >= 51, precipitation: radarRate ?? 0),
                 condition: WeatherConditionLabel.text(for: code),
-                hours: Self.hours(from: weather, after: date),
+                hours: Self.hours(from: weather, after: time),
                 days: days,
                 rain: RainNowcastSummary.values(points),
-                rainHeadline: points.isEmpty ? nil : RainNowcastSummary.headline(for: points, now: date, timeZone: timeZone),
+                rainHeadline: points.isEmpty ? nil : RainNowcastSummary.headline(for: points, now: time, timeZone: timeZone),
                 rainDetail: rainingNow ? nil : RainNowcastSummary.peakText(in: points, withTime: true, timeZone: timeZone),
                 rainNow: rainingNow ? points.first?.precipitation : nil,
                 backgroundGradient: gradient,
                 cityID: place.cityID,
                 staleNote: staleText(fetchedAt, at: date, timeZone: timeZone),
                 timeZone: timeZone
-            )
+            ))
         }
+        return entries
     }
 
     private static func hours(
@@ -181,16 +184,18 @@ extension WeatherAtmosphericAdapter {
     nonisolated static func widgetGradient(
         weather: Operations.getForecast.Output.Ok.Body.jsonPayload,
         precipSeries: PrecipSeriesResponse?,
-        coordinates: CLLocationCoordinate2D
+        coordinates: CLLocationCoordinate2D,
+        at date: Date
     ) async -> LinearGradient {
         let dayBegin = weather.hourly?.time.first ?? 0
-        let now = WidgetClock.now()
+        let synced = weather.synced(to: date)
+        let time = trueTime(date)
         return await MainActor.run {
             let weatherForRendering = Weather()
-            weatherForRendering.time = (now.timeIntervalSince1970 - Double(dayBegin)) / 86400.0
-            weatherForRendering.forecast = weather
+            weatherForRendering.time = (time.timeIntervalSince1970 - Double(dayBegin)) / 86400.0
+            weatherForRendering.forecast = synced
             weatherForRendering.precipSeries = precipSeries
-            return WeatherAtmosphericAdapter().getWidgetFullGradient(from: weatherForRendering, at: coordinates, for: now)
+            return WeatherAtmosphericAdapter().getWidgetFullGradient(from: weatherForRendering, at: coordinates, for: time)
         }
     }
 }

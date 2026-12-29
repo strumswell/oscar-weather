@@ -2,6 +2,7 @@
 
 import CoreLocation
 import Foundation
+import HTTPTypes
 import SwiftUI
 
 struct CityConditions {
@@ -19,54 +20,80 @@ struct CityConditions {
     }
 }
 
+struct HeldCity {
+    let entry: BatchEntry
+    let coordinate: CLLocationCoordinate2D
+    let fetchedAt: Date
+
+    func isRecent(at now: Date = .now) -> Bool {
+        (0..<30 * 60).contains(now.timeIntervalSince(fetchedAt))
+    }
+
+    func isShowable(at now: Date = .now) -> Bool {
+        (0..<2 * 3600).contains(now.timeIntervalSince(fetchedAt))
+    }
+}
+
 @MainActor
 @Observable
 final class CityConditionsStore {
     static let shared = CityConditionsStore()
 
     private(set) var conditions: [String: CityConditions] = [:]
-    private(set) var isLoading = false
-    private var lastFetch: (keys: Set<String>, at: Date)?
+    @ObservationIgnored private var held: [String: HeldCity] = [:]
+    @ObservationIgnored private var radars: [String: (series: PrecipSeriesResponse?, fetchedAt: Date)] = [:]
+    @ObservationIgnored private var running: Task<Void, Never>?
 
     func conditions(for coordinate: CLLocationCoordinate2D) -> CityConditions? {
         conditions[Self.key(for: coordinate)]
     }
 
-    func refresh(coordinates: [CLLocationCoordinate2D], force: Bool = false) async {
-        let outbound = coordinates.map(LocationService.outboundCoordinate)
-        guard !outbound.isEmpty else { return }
-
-        let fetchKeys = Set(outbound.map(Self.key(for:)))
-        if !force,
-           let lastFetch,
-           fetchKeys.isSubset(of: lastFetch.keys),
-           Date.now.timeIntervalSince(lastFetch.at) < 5 * 60 {
-            return
+    func refresh(coordinates: [CLLocationCoordinate2D]) async {
+        let previous = running
+        let task = Task {
+            await previous?.value
+            await load(coordinates.map(LocationService.outboundCoordinate))
         }
-        guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
+        running = task
+        await task.value
+    }
 
-        do {
-            async let radarTask = Self.fetchRadar(coordinates: outbound)
-            let entries = try await Self.fetchBatch(coordinates: outbound)
-            let radarByKey = await radarTask
-            var updated = conditions.filter { fetchKeys.contains($0.key) }
-            for (requested, entry) in zip(outbound, entries) {
-                let key = Self.key(for: requested)
-                updated[key] = Self.makeConditions(
-                    entry: entry,
-                    coordinate: requested,
-                    radar: radarByKey[key]
-                )
-            }
-            conditions = updated
-            lastFetch = (fetchKeys, .now)
-        } catch is CancellationError {
-            return
-        } catch {
-            return
+    private func load(_ coordinates: [CLLocationCoordinate2D]) async {
+        let keys = Set(coordinates.map(Self.key(for:)))
+        held = held.filter { keys.contains($0.key) || $0.value.isRecent() }
+        recalculate()
+
+        let outdated = coordinates.filter { held[Self.key(for: $0)]?.isRecent() != true }
+        let withoutRadar = coordinates.filter { !hasRadar(for: $0, within: 5 * 60) }
+        async let radarTask = Self.fetchRadar(coordinates: withoutRadar)
+        let entries = (try? await Self.fetchBatch(coordinates: outdated)) ?? []
+        for (coordinate, entry) in zip(outdated, entries) {
+            held[Self.key(for: coordinate)] = HeldCity(entry: entry, coordinate: coordinate, fetchedAt: .now)
         }
+        let radarByKey = await radarTask
+        for key in withoutRadar.map(Self.key(for:)) {
+            radars[key] = (radarByKey[key], .now)
+        }
+        recalculate()
+    }
+
+    private func hasRadar(for coordinate: CLLocationCoordinate2D, within limit: TimeInterval) -> Bool {
+        guard let radar = radars[Self.key(for: coordinate)] else { return false }
+        return (0..<limit).contains(Date.now.timeIntervalSince(radar.fetchedAt))
+    }
+
+    private func recalculate() {
+        var updated: [String: CityConditions] = [:]
+        for (key, city) in held where city.isShowable() {
+            updated[key] = Self.makeConditions(
+                entry: city.entry,
+                coordinate: city.coordinate,
+                radar: hasRadar(for: city.coordinate, within: 20 * 60) ? radars[key]?.series : nil,
+                at: .now
+            )
+        }
+        conditions = updated
+        radars = radars.filter { held[$0.key] != nil }
     }
 
     private static func fetchRadar(
@@ -95,11 +122,22 @@ final class CityConditionsStore {
     }
 
     static func makeConditions(
-        entry: BatchCurrentEntry,
+        entry: BatchEntry,
         coordinate: CLLocationCoordinate2D,
-        radar: PrecipSeriesResponse?
+        radar: PrecipSeriesResponse?,
+        at date: Date,
+        clockOffset: TimeInterval = DeviceClock.offset
     ) -> CityConditions? {
-        guard let current = entry.current else { return nil }
+        let time = date.timeIntervalSince1970 + clockOffset
+        guard let slots = entry.minutely_15,
+              let index = slots.time.lastIndex(where: { $0 <= time }),
+              time - slots.time[index] < 900
+        else { return nil }
+
+        func value(_ values: [Double?]?) -> Double? { values?[safe: index] ?? nil }
+
+        guard let temperature = value(slots.temperature), let weathercode = value(slots.weathercode) else { return nil }
+        let isDay = value(slots.is_day)
 
         let shell = Weather()
         shell.precipSeries = radar
@@ -108,78 +146,86 @@ final class CityConditionsStore {
             longitude: entry.longitude,
             utc_offset_seconds: entry.utc_offset_seconds,
             hourly: .init(
-                time: [current.time],
-                relativehumidity_2m: current.relativehumidity_2m.map { [$0] },
-                pressure_msl: current.pressure_msl.map { [$0] }
+                time: [slots.time[index]],
+                relativehumidity_2m: value(slots.relativehumidity_2m).map { [$0] },
+                pressure_msl: value(slots.pressure_msl).map { [$0] }
             ),
             current: .init(
-                cloudcover: current.cloudcover ?? 0,
-                time: current.time,
-                temperature: current.temperature ?? 0,
-                windspeed: current.windspeed ?? 0,
-                wind_direction_10m: current.wind_direction_10m ?? 0,
-                weathercode: current.weathercode ?? 0,
-                precipitation: current.precipitation,
-                is_day: current.is_day
+                cloudcover: value(slots.cloudcover) ?? 0,
+                time: slots.time[index],
+                temperature: temperature,
+                windspeed: value(slots.windspeed) ?? 0,
+                wind_direction_10m: value(slots.wind_direction_10m) ?? 0,
+                weathercode: weathercode,
+                precipitation: value(slots.precipitation),
+                is_day: isDay
             )
         )
-        let snapshot = AtmosphereWeatherMapper.snapshot(from: shell, at: coordinate)
 
-        guard let temperature = current.temperature else { return nil }
         return CityConditions(
             temperature: temperature,
-            weathercode: WeatherConditionLabel.code(Int(current.weathercode ?? 0), radar: radar),
-            isDay: current.is_day == 1,
-            snapshot: snapshot
+            weathercode: WeatherConditionLabel.code(Int(weathercode), radar: radar),
+            isDay: isDay == 1,
+            snapshot: AtmosphereWeatherMapper.snapshot(from: shell, at: coordinate)
         )
     }
 
-    static func fetchBatch(
-        coordinates: [CLLocationCoordinate2D]
-    ) async throws -> [BatchCurrentEntry] {
+    static func fetchBatch(coordinates: [CLLocationCoordinate2D]) async throws -> [BatchEntry] {
+        guard !coordinates.isEmpty else { return [] }
         var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         components.queryItems = [
             URLQueryItem(name: "latitude", value: coordinates.map { String($0.latitude) }.joined(separator: ",")),
             URLQueryItem(name: "longitude", value: coordinates.map { String($0.longitude) }.joined(separator: ",")),
             URLQueryItem(
-                name: "current",
+                name: "minutely_15",
                 value: "temperature,weathercode,cloudcover,windspeed,wind_direction_10m,precipitation,is_day,"
                     + "relativehumidity_2m,pressure_msl"
             ),
+            URLQueryItem(name: "forecast_minutely_15", value: "192"),
+            URLQueryItem(name: "past_minutely_15", value: "2"),
             URLQueryItem(name: "timeformat", value: "unixtime"),
             URLQueryItem(name: "timezone", value: "auto"),
         ]
         guard let url = components.url else { throw URLError(.badURL) }
 
         var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         request.addAPIContactIdentity()
+        let sentAt = Date.now
         let (data, http) = try await APIClient.fetchWithRetry(request)
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
-
-        let decoder = JSONDecoder()
-        if let list = try? decoder.decode([BatchCurrentEntry].self, from: data) {
-            return list
+        if let date = http.value(forHTTPHeaderField: "Date"),
+           let offset = DeviceClock.measuredOffset(from: [.date: date], sentAt: sentAt) {
+            DeviceClock.offset = offset
         }
-        return [try decoder.decode(BatchCurrentEntry.self, from: data)]
+        return try decodeBatch(data, count: coordinates.count)
+    }
+
+    static func decodeBatch(_ data: Data, count: Int) throws -> [BatchEntry] {
+        let decoder = JSONDecoder()
+        let entries = try (try? decoder.decode([BatchEntry].self, from: data))
+            ?? [decoder.decode(BatchEntry.self, from: data)]
+        guard entries.count == count else { throw URLError(.cannotParseResponse) }
+        return entries
     }
 }
 
-struct BatchCurrentEntry: Codable, Sendable {
-    struct Current: Codable, Sendable {
-        let time: Double
-        let temperature: Double?
-        let weathercode: Double?
-        let cloudcover: Double?
-        let windspeed: Double?
-        let wind_direction_10m: Double?
-        let precipitation: Double?
-        let is_day: Double?
-        let relativehumidity_2m: Double?
-        let pressure_msl: Double?
+struct BatchEntry: Codable, Sendable {
+    struct Slots: Codable, Sendable {
+        var time: [Double]
+        var temperature: [Double?]?
+        var weathercode: [Double?]?
+        var cloudcover: [Double?]?
+        var windspeed: [Double?]?
+        var wind_direction_10m: [Double?]?
+        var precipitation: [Double?]?
+        var is_day: [Double?]?
+        var relativehumidity_2m: [Double?]?
+        var pressure_msl: [Double?]?
     }
 
     let latitude: Double
     let longitude: Double
     let utc_offset_seconds: Int?
-    let current: Current?
+    var minutely_15: Slots?
 }

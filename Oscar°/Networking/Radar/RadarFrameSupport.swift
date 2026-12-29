@@ -84,7 +84,7 @@ func parseFrameDate(_ timestamp: String) -> Date? {
     PrecipSeriesDate.parse(timestamp)
 }
 
-func closestTimestampIndex(in dates: [Date?], now: Date = Date()) -> Int {
+func closestTimestampIndex(in dates: [Date?], now: Date = DeviceClock.now) -> Int {
     let diffs = dates.map { $0.map { abs(now.timeIntervalSince($0)) } ?? .infinity }
     return diffs.indices.min { diffs[$0] < diffs[$1] } ?? 0
 }
@@ -96,7 +96,7 @@ private func lastObservedFrame(_ infos: [RadarFrameInfo], now: Date) -> (index: 
     return (index, date)
 }
 
-func recentRadarFrames(_ infos: [RadarFrameInfo], now: Date = Date()) -> [RadarFrameInfo] {
+func recentRadarFrames(_ infos: [RadarFrameInfo], now: Date = DeviceClock.now) -> [RadarFrameInfo] {
     let cutoff = (lastObservedFrame(infos, now: now)?.date ?? now).addingTimeInterval(-25 * 60)
     return infos.filter { info in
         guard let date = parseFrameDate(info.timestamp) else { return true }
@@ -104,7 +104,7 @@ func recentRadarFrames(_ infos: [RadarFrameInfo], now: Date = Date()) -> [RadarF
     }
 }
 
-func liveFrameIndex(_ infos: [RadarFrameInfo], now: Date = Date()) -> Int? {
+func liveFrameIndex(_ infos: [RadarFrameInfo], now: Date = DeviceClock.now) -> Int? {
     guard !infos.isEmpty else { return nil }
     return lastObservedFrame(infos, now: now)?.index
         ?? closestTimestampIndex(in: infos.map { parseFrameDate($0.timestamp) }, now: now)

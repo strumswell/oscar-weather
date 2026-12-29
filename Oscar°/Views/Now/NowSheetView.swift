@@ -12,7 +12,7 @@ struct NowSheetView: View {
                 .presentationSizing(.page)
         case .ensemble:
             NavigationStack {
-                EnsembleView(initialDate: .now)
+                EnsembleView(initialDate: DeviceClock.now)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button(role: .close) { dismiss() }

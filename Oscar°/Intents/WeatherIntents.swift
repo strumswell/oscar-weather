@@ -20,7 +20,7 @@ struct RainNowcastIntent: AppIntent {
             return .result(dialog: "Für \(name) gibt es keine Radardaten.", view: EmptyView())
         }
         let timeZone = await forecast?.locationTimeZone ?? .current
-        let now = Date()
+        let now = DeviceClock.now
         let points = RainNowcastSummary.points(from: series, now: now)
         let headline = RainNowcastSummary.headline(for: points, now: now, timeZone: timeZone)
         var spoken = "\(name): \(RainNowcastSummary.spokenHeadline(for: points, now: now, timeZone: timeZone))"
@@ -48,14 +48,17 @@ struct CurrentWeatherIntent: AppIntent {
         let name = await place.locationName()
         async let radar = try? APIClient.shared.getRadarSeries(coordinates: place.coordinates)
         let weather = try await siriForecast(place.coordinates)
-        guard let current = weather.current,
-              let high = weather.daily?.temperature_2m_max?.first,
-              let low = weather.daily?.temperature_2m_min?.first else {
+        let now = DeviceClock.now
+        let today = weather.dayIndex(at: now)
+        guard weather.isFresh,
+              let current = weather.current,
+              let high = weather.daily?.temperature_2m_max?[safe: today],
+              let low = weather.daily?.temperature_2m_min?[safe: today] else {
             return .result(dialog: "Für \(name) gibt es gerade keine Wetterdaten.", view: EmptyView())
         }
         let radarSeries = await radar
-        let radarRate = radarSeries?.rate(at: Date())
-        let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate, radarKind: radarSeries?.kind(at: Date()))
+        let radarRate = radarSeries?.rate(at: now)
+        let code = WeatherConditionLabel.code(weathercode: current.weathercode, radarRate: radarRate, radarKind: radarSeries?.kind(at: now))
         let units = SettingService.resolvedUnits
         let snippet = CurrentWeatherSnippet(
             place: name,

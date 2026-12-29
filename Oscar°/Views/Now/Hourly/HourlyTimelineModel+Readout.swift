@@ -19,7 +19,7 @@ extension HourlyTimelineModel {
     }
 
     private var dayLabel: String {
-        HourlyFormatting.dayLabel(timestamp: scrubTime, timeZone: timeZone, now: .now)
+        HourlyFormatting.dayLabel(timestamp: scrubTime, timeZone: timeZone, now: DeviceClock.now)
     }
 
     var eyebrowLabel: String {

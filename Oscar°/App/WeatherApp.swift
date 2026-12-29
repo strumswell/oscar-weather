@@ -204,8 +204,11 @@ struct WeatherApp: App {
                 await ScreenshotMode.stageOnAppear()
                 #endif
                 hydrateFromCache()
-                await weather.refresh(location: location)
+                await weather.refresh(location: location, onlyIfStale: true)
                 await NotificationSettingsManager.shared.configureOnLaunch()
+            }
+            .task(id: scenePhase) {
+                if scenePhase == .active { await weather.keepUpdating(at: location) }
             }
             .task {
                 await TestFlightMembership.stampIfNeeded()

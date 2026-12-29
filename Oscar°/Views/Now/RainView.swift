@@ -27,9 +27,9 @@ struct RainView: View {
                     timeZone: timeZone,
                     summary: RainNowcastSummary.spokenHeadline(
                         for: (weather.precipSeries?.series ?? [])
-                            .filter { $0.timestamp > Date.now.addingTimeInterval(-150) }
+                            .filter { $0.timestamp > DeviceClock.now.addingTimeInterval(-150) }
                             .sorted { $0.timestamp < $1.timestamp },
-                        now: .now,
+                        now: DeviceClock.now,
                         timeZone: timeZone
                     )
                 )
@@ -52,7 +52,7 @@ struct RainView: View {
     }
 
     private static func fromNow(_ points: [PrecipChartPoint]) -> [PrecipChartPoint] {
-        let now = Date()
+        let now = DeviceClock.now
         let sorted = points.sorted { $0.date < $1.date }
         guard sorted.contains(where: { $0.date >= now }) else { return [] }
         if let startIndex = sorted.lastIndex(where: { $0.date <= now }) {

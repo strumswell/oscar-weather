@@ -200,6 +200,7 @@ struct NowView: View {
                 Text(String(reflecting: weather.forecast))
             }
         }
+        OutdatedDataLabel()
     }
 
     private func forecastScroll(@ViewBuilder content: () -> some View) -> some View {
@@ -274,6 +275,22 @@ struct NowView: View {
 
     private var firstPageMinHeight: CGFloat? {
         (stageSize?.height).map { $0 - Self.scrollTopPadding + Self.firstPageOvershoot }
+    }
+}
+
+struct OutdatedDataLabel: View {
+    @Environment(Weather.self) private var weather
+
+    var body: some View {
+        if let text = weather.outdatedText {
+            Text(text)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.7))
+                .shadow(color: .black.opacity(0.35), radius: 1)
+                .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 16)
+        }
     }
 }
 

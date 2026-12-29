@@ -92,11 +92,12 @@ final class APIClient: Sendable {
   class func get(url: URL, prepending middlewares: [any ClientMiddleware] = []) -> Client {
     let configuration = URLSessionConfiguration.default
     configuration.timeoutIntervalForRequest = OpenMeteoCustomer.timeout
+    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
     return Client(
       serverURL: url,
       transport: URLSessionTransport(configuration: .init(session: URLSession(configuration: configuration))),
       middlewares: Self.stagingMiddlewares + middlewares + [
-        CachingMiddleware(cacheTime: 60),
+        CachingMiddleware(cacheTime: 60, servesStale: !Bundle.main.bundlePath.hasSuffix(".appex")),
         UsageCountingMiddleware(),
         ContactIdentityMiddleware(),
         RetryingMiddleware(
@@ -112,9 +113,14 @@ final class APIClient: Sendable {
   func getForecast(
     coordinates: CLLocationCoordinate2D,
     forecastDays: Operations.getForecast.Input.Query.forecast_daysPayload? = ._14,
-    hourly: [Operations.getForecast.Input.Query.hourlyPayloadPayload]? = nil
+    hourly: [Operations.getForecast.Input.Query.hourlyPayloadPayload]? = nil,
+    includesCurrent: Bool = true
   ) async throws -> Operations.getForecast.Output.Ok.Body.jsonPayload {
-    var forecast = try await fetchForecast(coordinates: coordinates, forecastDays: forecastDays, hourly: hourly)
+    var forecast = try await fetchForecast(
+      coordinates: coordinates, forecastDays: forecastDays, hourly: hourly, includesCurrent: includesCurrent)
+    if let times = forecast.hourly?.time {
+      forecast.hourly?.time = Self.trueHours(times, utcOffset: forecast.utc_offset_seconds)
+    }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = forecast.locationTimeZone
     if let times = forecast.daily?.time {
@@ -130,10 +136,16 @@ final class APIClient: Sendable {
     return forecast
   }
 
+  static func trueHours(_ times: [Double], utcOffset: Int?) -> [Double] {
+    let shift = Double((utcOffset ?? 0) % 3600)
+    return shift == 0 ? times : times.map { $0 + shift }
+  }
+
   private func fetchForecast(
     coordinates: CLLocationCoordinate2D,
     forecastDays: Operations.getForecast.Input.Query.forecast_daysPayload?,
-    hourly: [Operations.getForecast.Input.Query.hourlyPayloadPayload]?
+    hourly: [Operations.getForecast.Input.Query.hourlyPayloadPayload]?,
+    includesCurrent: Bool
   ) async throws -> Operations.getForecast.Output.Ok.Body.jsonPayload {
     let outboundCoordinates = LocationService.outboundCoordinate(coordinates)
 
@@ -164,6 +176,12 @@ final class APIClient: Sendable {
       timezone: "auto",
       forecast_days: forecastDays
     )
+    if !includesCurrent { query.current = nil }
+    if forecastDays != ._1 {
+      query.minutely_15 = [.temperature_2m, .weathercode, .precipitation]
+      query.forecast_minutely_15 = 192
+      query.past_minutely_15 = 2
+    }
 
     let modelPreference = SettingService.resolvedForecastModelPreference
 
@@ -198,6 +216,9 @@ final class APIClient: Sendable {
       query.forecast_days = ._14
       query.hourly = nil
       query.current = nil
+      query.minutely_15 = nil
+      query.forecast_minutely_15 = nil
+      query.past_minutely_15 = nil
 
       let bestMatchResponse = try await openMeteo.getForecast(.init(query: query))
 
@@ -309,7 +330,10 @@ final class APIClient: Sendable {
     switch response {
     case let .ok(response):
       switch response.body {
-      case .json(let result):
+      case .json(var result):
+        if let times = result.hourly?.time {
+          result.hourly?.time = Self.trueHours(times, utcOffset: result.utc_offset_seconds)
+        }
         return result
       }
     case .undocumented(statusCode: _, _):
@@ -347,7 +371,8 @@ final class APIClient: Sendable {
       throw URLError(.badURL)
     }
 
-    let cacheKey = url.absoluteString
+    let cacheKey = String(
+      format: "%@_%.2f_%.2f", model.rawValue, outboundCoordinates.latitude, outboundCoordinates.longitude)
     let decoder = JSONDecoder()
     if let cachedData = await DailyEnsembleForecastCache.shared.data(for: cacheKey) {
       return try decoder.decode(DailyEnsembleForecastResponse.self, from: cachedData)
@@ -488,7 +513,81 @@ final class APIClient: Sendable {
 }
 
 extension Operations.getForecast.Output.Ok.Body.jsonPayload {
+  var dataTime: Date? {
+    let requestSlot = minutely_15?.time.first.map { $0 + 1800 + Double((utc_offset_seconds ?? 0) % 3600) }
+    return (current?.time ?? requestSlot).map(Date.init(timeIntervalSince1970:))
+  }
+
   var isFresh: Bool {
-    current.map { Date.now.timeIntervalSince1970 - $0.time < 1800 } == true
+    dataTime.map { (-300..<1200).contains(DeviceClock.now.timeIntervalSince($0)) } == true
+  }
+
+  func synced(to date: Date, clockOffset: TimeInterval = DeviceClock.offset) -> Self {
+    var payload = self
+    payload.current = calculatedCurrent(at: date.timeIntervalSince1970 + clockOffset)
+    return payload
+  }
+
+  private func calculatedCurrent(at time: Double) -> Components.Schemas.CurrentWeather? {
+    let slot = (time / 900).rounded(.down) * 900
+    let hours = hourly?.time ?? []
+    guard let next = hours.firstIndex(where: { $0 >= slot }), hours[next] - slot < 3600 else { return nil }
+    let previous = max(next - 1, 0)
+    let fraction = 1 - (hours[next] - slot) / 3600
+    let nearest = fraction < 0.5 ? previous : next
+
+    func interpolated(_ values: [Double]?) -> Double? {
+      guard let from = values?[safe: previous], let to = values?[safe: next] else { return nil }
+      return from + (to - from) * fraction
+    }
+
+    let quarter = minutely_15?.time.firstIndex(of: slot)
+    func quarterly(_ values: [Double?]?) -> Double? { values?[safe: quarter] ?? nil }
+
+    guard
+      let temperature = quarterly(minutely_15?.temperature_2m) ?? interpolated(hourly?.temperature_2m),
+      let weathercode = quarterly(minutely_15?.weathercode) ?? hourly?.weathercode?[safe: nearest]
+    else { return nil }
+
+    return .init(
+      cloudcover: interpolated(hourly?.cloudcover) ?? 0,
+      cloudcover_low: interpolated(hourly?.cloudcover_low),
+      cloudcover_mid: interpolated(hourly?.cloudcover_mid),
+      cloudcover_high: interpolated(hourly?.cloudcover_high),
+      time: slot,
+      temperature: temperature,
+      windspeed: interpolated(hourly?.windspeed_10m) ?? 0,
+      wind_direction_10m: hourly?.winddirection_10m?[safe: nearest] ?? 0,
+      weathercode: weathercode,
+      precipitation: quarterly(minutely_15?.precipitation) ?? hourly?.precipitation?[safe: next].map { $0 / 4 },
+      is_day: isDay(at: time)
+    )
+  }
+
+  private func isDay(at time: Double) -> Double? {
+    let sunrises = daily?.sunrise ?? []
+    let sunsets = daily?.sunset ?? []
+    if zip(sunrises, sunsets).contains(where: { $0 <= time && time < $1 }) { return 1 }
+    if let first = sunrises.first, let last = sunsets.last, first <= time, time <= last { return 0 }
+    return hourly?.is_day?[safe: hourly?.time.lastIndex(where: { $0 <= time })]
+  }
+
+  func hourIndex(at date: Date) -> Int? {
+    let hours = hourly?.time ?? []
+    let time = date.timeIntervalSince1970
+    return hours.indices.min { abs(time - hours[$0]) < abs(time - hours[$1]) }
+  }
+
+  func dayIndex(at date: Date) -> Int? {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = locationTimeZone
+    return daily?.time.firstIndex { calendar.isDate(Date(timeIntervalSince1970: $0), inSameDayAs: date) }
+  }
+}
+
+extension Array {
+  subscript(safe index: Int?) -> Element? {
+    guard let index, indices.contains(index) else { return nil }
+    return self[index]
   }
 }

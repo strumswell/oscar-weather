@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum ForecastModelPreference: String, CaseIterable, Identifiable {
+enum ForecastModelPreference: String, CaseIterable, Codable, Identifiable {
   case bestMatch = "best_match"
 
   case ecmwfIFS = "ecmwf_ifs"

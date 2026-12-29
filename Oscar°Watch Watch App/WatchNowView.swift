@@ -21,16 +21,19 @@ struct WatchNowView: View {
         let units = SettingService.shared.units
         let current = weather.forecast.current
         let daily = weather.forecast.daily
+        let today = weather.forecast.dayIndex(at: DeviceClock.now)
         let radarRate = weather.precipSeries?.currentRate
-        let forecastPrecipitation = current?.precipitation ?? 0
+        let forecastPrecipitation = (current?.precipitation ?? 0) * 4
         let isRaining = (radarRate ?? forecastPrecipitation) > 0
         let rainRate = radarRate ?? forecastPrecipitation
-        let radarKind = (radarRate ?? 0) > 0 ? weather.precipSeries?.kind(at: .now) : nil
+        let radarKind = (radarRate ?? 0) > 0 ? weather.precipSeries?.kind(at: DeviceClock.now) : nil
         let placeName = location.name.isEmpty ? String(localized: "Mein Standort") : location.name
-        let temperature = units.temperatureString(current?.temperature)
-        let condition = conditionDescription(weathercode: current?.weathercode, isRaining: isRaining, rate: rainRate, radarKind: radarKind)
-        let high = units.temperatureString(daily?.temperature_2m_max?.first)
-        let low = units.temperatureString(daily?.temperature_2m_min?.first)
+        let temperature = units.temperatureString(current?.temperature, placeholder: "–")
+        let condition = current.map {
+            conditionDescription(weathercode: $0.weathercode, isRaining: isRaining, rate: rainRate, radarKind: radarKind)
+        } ?? String(localized: "Keine Wetterdaten")
+        let high = units.temperatureString(daily?.temperature_2m_max?[safe: today], placeholder: "–")
+        let low = units.temperatureString(daily?.temperature_2m_min?[safe: today], placeholder: "–")
         let spoken = [
             placeName,
             temperature,
@@ -99,8 +102,8 @@ struct WatchNowView: View {
         }
     }
 
-    private func conditionDescription(weathercode: Double?, isRaining: Bool, rate: Double, radarKind: String?) -> String {
-        var code = Int(weathercode ?? 0)
+    private func conditionDescription(weathercode: Double, isRaining: Bool, rate: Double, radarKind: String?) -> String {
+        var code = Int(weathercode)
         if isRaining, code < 51 {
             code = rate >= 2.5 ? 61 : 51
         }

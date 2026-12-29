@@ -24,18 +24,21 @@ struct HourlyLockScreenProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [HourlyLockScreenEntry] {
-        let (weather, _) = try await WidgetForecast.forecast(place.coordinates, maxAge: 600)
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates)
         let placeName = await place.locationName()
         let times = weather.hourly?.time ?? []
         let temperatures = weather.hourly?.temperature_2m ?? []
         let hours = zip(times, temperatures).map { HourlyLockScreenEntry.Hour(time: Date(timeIntervalSince1970: $0), temperature: $1) }
 
-        return nowcastEntryDates(refreshMinutes: refreshMinutes).map { date in
-            HourlyLockScreenEntry(
+        let dates = addingLaterHours(to: nowcastEntryDates(refreshMinutes: refreshMinutes), from: times)
+        return dates.compactMap { date in
+            guard let current = weather.synced(to: date).current else { return nil }
+            let time = trueTime(date)
+            return HourlyLockScreenEntry(
                 date: date,
-                place: placeName,
-                temperatureNow: weather.current?.temperature,
-                hours: Array(hours.filter { $0.time > date }.prefix(6)),
+                place: staleText(fetchedAt, at: date, timeZone: weather.locationTimeZone) ?? placeName,
+                temperatureNow: current.temperature,
+                hours: Array(hours.filter { $0.time > time }.prefix(6)),
                 timeZone: weather.locationTimeZone,
                 cityID: place.cityID
             )

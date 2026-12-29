@@ -113,7 +113,7 @@ struct DailyRow: View {
   private var isToday: Bool {
     var calendar = Calendar.current
     calendar.timeZone = timeZone
-    return calendar.isDateInToday(date)
+    return calendar.isDate(date, inSameDayAs: DeviceClock.now)
   }
 
   // Hidden widest values keep the columns equally wide in every row.

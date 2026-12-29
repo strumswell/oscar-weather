@@ -86,6 +86,7 @@ final class MapLayers {
             try? await Task.sleep(for: .seconds(5 * 60))
             guard !Task.isCancelled else { break }
             await refreshIfStale()
+            await refreshCityChips()
         }
     }
 

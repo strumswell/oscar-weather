@@ -18,7 +18,7 @@ struct EnvironmentDetailView: View {
 
     private var maxTimeRange: ClosedRange<Date> {
         guard let start = time.first, let end = time.last else {
-            return Date.now...Date.now.addingTimeInterval(86_400)
+            return DeviceClock.now...DeviceClock.now.addingTimeInterval(86_400)
         }
 
         return Date(timeIntervalSince1970: start)...Date(timeIntervalSince1970: end)
@@ -29,7 +29,7 @@ struct EnvironmentDetailView: View {
     }
 
     private var referenceDate: Date {
-        guard let currentIndex else { return Date.now }
+        guard let currentIndex else { return DeviceClock.now }
         return Date(timeIntervalSince1970: time[currentIndex])
     }
 

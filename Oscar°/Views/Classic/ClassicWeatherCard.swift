@@ -5,14 +5,20 @@ import SwiftUI
 struct ClassicWeatherCard: View {
     let title: String
     let forecast: ClassicForecast?
-    let updatedAt: Date?
     let scale: CGFloat
     let onInfo: () -> Void
     let onMap: () -> Void
 
-    @State private var selectedDay = 0
+    @State private var pickedDay: Double?
 
     private var timeZone: TimeZone { forecast?.payload.locationTimeZone ?? .current }
+
+    private var today: Int { forecast?.payload.dayIndex(at: DeviceClock.now) ?? 0 }
+
+    private var selectedDay: Int {
+        let picked = forecast?.payload.daily?.time.firstIndex { $0 == pickedDay }
+        return max(picked ?? today, today)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,7 +52,8 @@ struct ClassicWeatherCard: View {
     private var header: some View {
         let current = forecast?.payload.current
         let daily = forecast?.payload.daily
-        let time = forecast == nil ? "" : SettingService.formattedTime(.now, timeZone: timeZone)
+        let selectedDay = selectedDay
+        let time = forecast == nil ? "" : SettingService.formattedTime(DeviceClock.now, timeZone: timeZone)
         let condition = forecast.map { WeatherConditionLabel.text(for: Int($0.currentWeatherCode)) } ?? ""
         let high = rounded(daily?.temperature_2m_max?[safe: selectedDay])
         let low = rounded(daily?.temperature_2m_min?[safe: selectedDay])
@@ -128,7 +135,7 @@ struct ClassicWeatherCard: View {
         var calendar = Calendar.current
         calendar.timeZone = timeZone
         let day = Date(timeIntervalSince1970: dayStart)
-        let earliest = Date.now.timeIntervalSince1970 - 3600
+        let earliest = DeviceClock.now.timeIntervalSince1970 - 3600
         var result: [Hour] = []
         for (index, time) in hourly.time.enumerated() {
             guard time >= earliest, calendar.isDate(Date(timeIntervalSince1970: time), inSameDayAs: day) else { continue }
@@ -145,10 +152,11 @@ struct ClassicWeatherCard: View {
     private var dayRows: some View {
         let daily = forecast?.payload.daily
         let count = daily?.time.count ?? 0
+        let selectedDay = selectedDay
         return VStack(spacing: 0) {
-            ForEach(0..<count, id: \.self) { index in
+            ForEach(today..<count, id: \.self) { index in
                 Button {
-                    selectedDay = index
+                    pickedDay = daily?.time[safe: index]
                 } label: {
                     dayRow(index: index, daily: daily)
                 }
@@ -209,7 +217,7 @@ struct ClassicWeatherCard: View {
             }
             .accessibilityLabel(Text("Karte"))
             Spacer()
-            if let updatedAt {
+            if let updatedAt = forecast?.updatedAt {
                 Text("\(Text("Aktualisiert").bold()) \(updatedAt.formatted(date: .numeric, time: .shortened))")
             }
             Spacer()
@@ -265,11 +273,5 @@ struct ClassicWeatherCard: View {
 
     private func rounded(_ value: Double?) -> String {
         SettingService.shared.units.temperatureString(value, placeholder: "–")
-    }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
     }
 }

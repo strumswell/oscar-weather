@@ -59,7 +59,7 @@ struct WeatherAlertInfo: Identifiable {
 }
 
 extension [WeatherAlertInfo] {
-    func sortedForDisplay(now: Date = Date()) -> [WeatherAlertInfo] {
+    func sortedForDisplay(now: Date = DeviceClock.now) -> [WeatherAlertInfo] {
         sorted {
             let l = Swift.max(0, $0.onset?.timeIntervalSince(now) ?? 0)
             let r = Swift.max(0, $1.onset?.timeIntervalSince(now) ?? 0)

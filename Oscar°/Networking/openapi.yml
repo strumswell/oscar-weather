@@ -287,6 +287,27 @@ paths:
               - 1
               - 7
               - 14
+        - name: minutely_15
+          in: query
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - temperature_2m
+                - weathercode
+                - precipitation
+        - name: forecast_minutely_15
+          in: query
+          description: Number of 15-minute steps from now on
+          schema:
+            type: integer
+        - name: past_minutely_15
+          in: query
+          description: Number of 15-minute steps before now
+          schema:
+            type: integer
         - name: models
           in: query
           description: Weather model
@@ -520,6 +541,27 @@ paths:
                   hourly_units:
                     $ref: "#/components/schemas/HourlyUnits"
                     description: For each selected hourly weather variable, the unit will be listed here.
+                  minutely_15:
+                    type: object
+                    required:
+                      - time
+                    properties:
+                      time:
+                        type: array
+                        items:
+                          type: number
+                      temperature_2m:
+                        type: [array, "null"]
+                        items:
+                          type: [number, "null"]
+                      weathercode:
+                        type: [array, "null"]
+                        items:
+                          type: [number, "null"]
+                      precipitation:
+                        type: [array, "null"]
+                        items:
+                          type: [number, "null"]
                   daily:
                     $ref: "#/components/schemas/DailyResponse"
                     description: For each selected daily weather variable, data will be returned as a numbering point array. Additionally a `time` array will be returned with ISO8601 timestamps.
@@ -624,6 +666,8 @@ paths:
                     type: number
                     example: 13.419.52
                     description: WGS84 of the center of the weather grid-cell which was used to generate this forecast. This coordinate might be up to 5 km away.
+                  utc_offset_seconds:
+                    type: integer
                   timezone_abbreviation:
                     type: string
                   hourly:

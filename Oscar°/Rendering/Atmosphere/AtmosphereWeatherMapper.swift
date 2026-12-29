@@ -12,39 +12,29 @@ enum AtmosphereWeatherMapper {
             return .fallback
         }
 
-        let now = Date.now.timeIntervalSince1970
+        let now = DeviceClock.now.timeIntervalSince1970
         if let date, abs(date.timeIntervalSince1970 - now) > 900 {
             return scrubbedSnapshot(from: weather, at: location, for: date)
         }
+        guard let current = weather.forecast.current else { return .twilight }
         let forecastTimes = weather.forecast.hourly?.time ?? []
         let currentTimestamp: Double
         if let first = forecastTimes.first, let last = forecastTimes.last, now >= first, now <= last {
             currentTimestamp = now
         } else {
-            currentTimestamp = weather.forecast.current?.time
-                ?? weather.forecast.hourly?.time.first.map { $0 + weather.time * 86_400 }
-                ?? now
+            currentTimestamp = current.time
         }
         let hourlyIndex = nearestIndex(to: currentTimestamp, in: weather.forecast.hourly?.time)
         let accumulationIndex = accumulationIndex(for: currentTimestamp, in: weather.forecast.hourly?.time)
-        let weatherCode = Int(weather.forecast.current?.weathercode
-            ?? value(at: hourlyIndex, in: weather.forecast.hourly?.weathercode)
-            ?? 0)
-        let condition = conditionFamily(for: weatherCode)
-        let cloudCoverage = normalized(
-            Float(weather.forecast.current?.cloudcover
-                  ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover)
-                  ?? 0),
-            max: 100
-        )
+        let condition = conditionFamily(for: Int(current.weathercode))
+        let cloudCoverage = normalized(Float(current.cloudcover), max: 100)
         let humidity = normalized(
             Float(value(at: hourlyIndex, in: weather.forecast.hourly?.relativehumidity_2m) ?? 50),
             max: 100
         )
-        let current = weather.forecast.current
-        let lowCover: Double = current?.cloudcover_low ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_low) ?? 0
-        let midCover: Double = current?.cloudcover_mid ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_mid) ?? 0
-        let highCover: Double = current?.cloudcover_high ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_high) ?? 0
+        let lowCover: Double = current.cloudcover_low ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_low) ?? 0
+        let midCover: Double = current.cloudcover_mid ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_mid) ?? 0
+        let highCover: Double = current.cloudcover_high ?? value(at: hourlyIndex, in: weather.forecast.hourly?.cloudcover_high) ?? 0
         let deck = CloudDeck(
             low: normalized(Float(lowCover), max: 100),
             mid: normalized(Float(midCover), max: 100),
@@ -52,15 +42,10 @@ enum AtmosphereWeatherMapper {
         )
         let radarRate = weather.precipSeries?.currentRate.map { Float($0) }
         let modelPrecipitation = Float(value(at: accumulationIndex, in: weather.forecast.hourly?.precipitation)
-            ?? weather.forecast.current?.precipitation
-            ?? 0)
+            ?? (current.precipitation ?? 0) * 4)
         let modelSnowfall = Float(value(at: accumulationIndex, in: weather.forecast.hourly?.snowfall) ?? 0)
-        let windSpeed = Float(weather.forecast.current?.windspeed
-            ?? value(at: hourlyIndex, in: weather.forecast.hourly?.windspeed_10m)
-            ?? 0)
-        let windDirection = Float(weather.forecast.current?.wind_direction_10m
-            ?? value(at: hourlyIndex, in: weather.forecast.hourly?.winddirection_10m)
-            ?? 0) * .pi / 180
+        let windSpeed = Float(current.windspeed)
+        let windDirection = Float(current.wind_direction_10m) * .pi / 180
 
         return precipitationAdjusted(
             utcOffsetSeconds: weather.forecast.utc_offset_seconds ?? 0,
@@ -72,7 +57,7 @@ enum AtmosphereWeatherMapper {
             humidity: humidity,
             deck: deck,
             radarRate: radarRate,
-            radarKind: weather.precipSeries?.kind(at: Date()),
+            radarKind: weather.precipSeries?.kind(at: DeviceClock.now),
             modelPrecipitation: modelPrecipitation,
             modelSnowfall: modelSnowfall,
             windSpeed: windSpeed,

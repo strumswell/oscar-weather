@@ -76,8 +76,8 @@ struct RootTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             refreshWeatherData(isForeground: true)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .weatherRefreshNeeded, object: nil)) { _ in
-            refreshWeatherData()
+        .onReceive(NotificationCenter.default.publisher(for: .weatherRefreshNeeded, object: nil)) { notification in
+            refreshWeatherData(onlyIfStale: notification.userInfo?["force"] == nil)
         }
         .onChange(of: weather.lastUpdated) { _, updated in
             if updated != nil, LocationService.shared.knownCoordinates() != nil { recordUsageConditions() }
@@ -170,10 +170,10 @@ struct RootTabView: View {
         )
     }
 
-    private func refreshWeatherData(isForeground: Bool = false) {
+    private func refreshWeatherData(isForeground: Bool = false, onlyIfStale: Bool = true) {
         withAnimation(.easeInOut(duration: 0.3)) { modelFallbackToast = nil }
         Task {
-            await weather.refresh(location: location, onlyIfStale: isForeground)
+            await weather.refresh(location: location, onlyIfStale: onlyIfStale)
             Task { await NotificationSettingsManager.shared.syncLocationUpdate() }
             if isForeground {
                 WidgetCenter.shared.reloadAllTimelines()
@@ -197,7 +197,7 @@ struct OscarCommands: Commands {
                     .keyboardShortcut("3")
                 Divider()
                 Button("Aktualisieren") {
-                    NotificationCenter.default.post(name: .weatherRefreshNeeded, object: nil)
+                    NotificationCenter.default.post(name: .weatherRefreshNeeded, object: nil, userInfo: ["force": true])
                 }
                 .keyboardShortcut("r")
             }

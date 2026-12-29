@@ -31,13 +31,17 @@ struct HeadView: View {
     .joined(separator: ", ")
   }
 
+  private var temperatureText: String {
+    settingsService.units.temperatureString(weather.forecast.current?.temperature, placeholder: "–")
+  }
+
   private var temperatureDescription: String {
-    let temperature = String(localized: "Temperatur \(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))")
+    let temperature = String(localized: "Temperatur \(temperatureText)")
     guard let current = weather.forecast.current else { return temperature }
     let code = WeatherConditionLabel.code(
       weathercode: current.weathercode,
       radarRate: weather.precipSeries?.currentRate,
-      radarKind: weather.precipSeries?.kind(at: .now)
+      radarKind: weather.precipSeries?.kind(at: DeviceClock.now)
     )
     return "\(temperature), \(WeatherConditionLabel.text(for: code))"
   }
@@ -184,7 +188,7 @@ struct HeadView: View {
       VStack(spacing: 0) {
         Spacer(minLength: compact ? 8 : Self.temperatureGapMinHeight)
 
-        Text(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))
+        Text(temperatureText)
           .foregroundStyle(Color(uiColor: .label))
           .font(.system(size: temperatureFontSize))
           .minimumScaleFactor(0.5)

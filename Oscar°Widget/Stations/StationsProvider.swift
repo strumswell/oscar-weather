@@ -30,7 +30,7 @@ struct StationsProvider: PlaceTimelineSource {
             date: now,
             stations: stations,
             head: stations.head(favorites: favorites),
-            isDay: sunIsUp(at: now, coordinates: coordinates),
+            isDay: sunIsUp(at: trueTime(now), coordinates: coordinates),
             cityID: place.cityID,
             timeZone: WidgetForecast.cachedTimeZone(coordinates)
         )]

@@ -33,7 +33,7 @@ actor DailyEnsembleForecastCache {
   func data(for key: String) -> Data? {
     let now = Date()
 
-    if let (timestamp, data) = memoryCache[key], now.timeIntervalSince(timestamp) < lifetime {
+    if let (timestamp, data) = memoryCache[key], (0..<lifetime).contains(now.timeIntervalSince(timestamp)) {
       return data
     }
 
@@ -44,7 +44,7 @@ actor DailyEnsembleForecastCache {
     guard
       let metadataData = try? Data(contentsOf: metadataURL),
       let metadata = try? JSONDecoder().decode(Metadata.self, from: metadataData),
-      now.timeIntervalSince(metadata.timestamp) < lifetime,
+      (0..<lifetime).contains(now.timeIntervalSince(metadata.timestamp)),
       let data = try? Data(contentsOf: bodyURL)
     else {
       try? fileManager.removeItem(at: metadataURL)

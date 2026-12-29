@@ -6,6 +6,7 @@ import SwiftUI
 struct LocationsView: View {
     @Environment(NowPresentationCoordinator.self) private var presentation
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @State private var searchText = ""
     @State private var searchResult: Components.Schemas.SearchResponse = .init()
     @State private var searchFailed = false
@@ -126,8 +127,12 @@ struct LocationsView: View {
         .task {
             selectedCityURI = locationService.city.getSelectedCity()?.objectID.uriRepresentation()
         }
-        .task(id: conditionsKey) {
-            await conditionsStore.refresh(coordinates: conditionCoordinates)
+        .task(id: showsLiveConditions ? conditionsKey : nil) {
+            guard showsLiveConditions else { return }
+            while !Task.isCancelled {
+                await conditionsStore.refresh(coordinates: conditionCoordinates)
+                try? await Task.sleep(for: .seconds(5 * 60))
+            }
         }
         .task(id: "\(searchRetries)|\(searchText)") {
             searchFailed = false
@@ -287,6 +292,10 @@ struct LocationsView: View {
             CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
         })
         return coordinates
+    }
+
+    private var showsLiveConditions: Bool {
+        scenePhase == .active && presentation.selectedTab == .places
     }
 
     private var conditionsKey: String {

@@ -66,8 +66,8 @@ final class HourlyTimelineModel {
               dayWindow.upperBound > domain.lowerBound else { return domain }
         return max(dayWindow.lowerBound, domain.lowerBound)...min(dayWindow.upperBound, domain.upperBound)
     }
-    private(set) var scrubTime: Double = Date.now.timeIntervalSince1970
-    private(set) var stageTime: Double = Date.now.timeIntervalSince1970
+    private(set) var scrubTime: Double = DeviceClock.now.timeIntervalSince1970
+    private(set) var stageTime: Double = DeviceClock.now.timeIntervalSince1970
     private(set) var hourTick = 0
 
     var windowStart: Double { dayWindow?.lowerBound ?? scrubTime - windowSeconds / 2 }
@@ -135,7 +135,7 @@ final class HourlyTimelineModel {
         nightRanges = Self.nightRanges(times: newTimes, isDay: hourly?.is_day ?? [])
         dayMarks = Self.dayMarks(times: newTimes, timeZone: timeZone)
 
-        scrubTime = clamped(firstLoad ? Date.now.timeIntervalSince1970 : scrubTime)
+        scrubTime = clamped(firstLoad ? DeviceClock.now.timeIntervalSince1970 : scrubTime)
         stageTime = quantized(scrubTime)
     }
 

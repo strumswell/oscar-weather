@@ -8,6 +8,10 @@ struct WeatherSnapshot: Codable {
     let coordinates: CodableCoordinate
     let locationName: String
     let savedAt: Date
+    var forecastFetchedAt: Date?
+    var forecastModel: ForecastModelPreference?
+    var airFetchedAt: Date?
+    var airCoordinates: CodableCoordinate?
 }
 
 enum WeatherSnapshotStore {

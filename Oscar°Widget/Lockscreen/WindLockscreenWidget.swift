@@ -22,25 +22,33 @@ struct WindProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [WindLockScreenEntry] {
-        let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates, maxAge: 600)
-        let now = WidgetClock.now()
-        let direction = weather.current?.wind_direction_10m
+        let (weather, fetchedAt) = try await WidgetForecast.forecast(place.coordinates)
+        let dates = addingLaterHours(to: nowcastEntryDates(refreshMinutes: refreshMinutes), from: weather.hourly?.time)
+        let hasWind = weather.hourly?.windspeed_10m?.isEmpty == false
+        let hasDirection = weather.hourly?.winddirection_10m?.isEmpty == false
+        var entries: [WindLockScreenEntry] = []
 
-        var entry = WindLockScreenEntry(
-            date: now,
-            speed: weather.current?.windspeed,
-            directionDegrees: direction,
-            compass: direction.map(compassDirection) ?? "",
-            gusts: weather.hourly?.windgusts_10m?[safe: weather.hourIndex(at: now)] ?? nil,
-            cityID: place.cityID,
-            staleNote: staleText(fetchedAt, at: now, timeZone: weather.locationTimeZone)
-        )
-        #if os(iOS)
-        if family == .systemSmall {
-            entry.sky = await WeatherAtmosphericAdapter.widgetGradient(weather: weather, precipSeries: nil, coordinates: place.coordinates)
+        for date in dates {
+            guard let current = weather.synced(to: date).current else { continue }
+            let direction = hasDirection ? current.wind_direction_10m : nil
+            var entry = WindLockScreenEntry(
+                date: date,
+                speed: hasWind ? current.windspeed : nil,
+                directionDegrees: direction,
+                compass: direction.map(compassDirection) ?? "",
+                gusts: weather.hourly?.windgusts_10m?[safe: weather.hourIndex(at: trueTime(date))] ?? nil,
+                cityID: place.cityID,
+                staleNote: staleText(fetchedAt, at: date, timeZone: weather.locationTimeZone)
+            )
+            #if os(iOS)
+            if family == .systemSmall {
+                entry.sky = await WeatherAtmosphericAdapter.widgetGradient(
+                    weather: weather, precipSeries: nil, coordinates: place.coordinates, at: date)
+            }
+            #endif
+            entries.append(entry)
         }
-        #endif
-        return [entry]
+        return entries
     }
 }
 
@@ -322,7 +330,7 @@ struct WindLockScreenWidget: Widget {
     WindLockScreenWidget()
 } timeline: {
     WindLockScreenEntry(date: .now, speed: 18, directionDegrees: 225, compass: "SW", gusts: 42)
-    WindLockScreenEntry(date: .now, speed: 18, directionDegrees: 225, compass: "SW", gusts: 42, staleNote: staleText(.now.addingTimeInterval(-7200), at: .now))
+    WindLockScreenEntry(date: .now, speed: 18, directionDegrees: 225, compass: "SW", gusts: 42, staleNote: staleText(.now.addingTimeInterval(-3 * 3600), at: .now))
     WindLockScreenEntry(date: .now, speed: nil, directionDegrees: nil, compass: "")
 }
 

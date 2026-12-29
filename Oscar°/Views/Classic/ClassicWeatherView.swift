@@ -27,9 +27,12 @@ struct ClassicWeatherView: View {
         .rotation3DEffect(.degrees(flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0)
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .task { await store.refresh() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refresh() } }
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                await store.refresh()
+                try? await Task.sleep(for: .seconds(5 * 60))
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .cityToggle)) { _ in
             Task { await store.refresh(onlyMissing: true) }
@@ -79,7 +82,6 @@ struct ClassicWeatherView: View {
                             ClassicWeatherCard(
                                 title: place.displayTitle(locationName: location.name),
                                 forecast: store.forecasts[place.id],
-                                updatedAt: store.updatedAt,
                                 scale: scale,
                                 onInfo: flip,
                                 onMap: { showsMap = true }

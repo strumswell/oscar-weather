@@ -26,35 +26,23 @@ enum HourlyForecastBuilder {
     let timeZone = forecast.locationTimeZone
     let sunEvents = SunEventIndex(daily: forecast.daily, timeZone: timeZone)
 
-    let anchor = max(forecast.current?.time ?? 0, Date.now.timeIntervalSince1970)
-    if let current = forecast.current,
-       let firstFutureIndex = hourly.time.firstIndex(where: { $0 > anchor }),
-       firstFutureIndex < availableCount {
-      var items: [HourlyTimelineItem] = forecast.isFresh
-        ? [.forecast(nowItem(current: current, precipSeries: precipSeries, units: units))]
-        : []
+    let now = DeviceClock.now.timeIntervalSince1970
+    var items: [HourlyTimelineItem] = forecast.current.map {
+      [.forecast(nowItem(current: $0, precipSeries: precipSeries, units: units))]
+    } ?? []
 
-      if !isLoading, firstFutureIndex > 0,
-         let sunEvent = sunEvents.item(forHourAt: hourly.time[firstFutureIndex - 1]),
-         sunEvent.timestamp > anchor {
-        items.append(.sunEvent(sunEvent))
-      }
-
-      items += hourlyItems(
-        range: firstFutureIndex...min(firstFutureIndex + 47, availableCount - 1),
-        hourly: hourly,
-        precipSeries: precipSeries,
-        units: units,
-        timeZone: timeZone,
-        sunEvents: sunEvents,
-        isLoading: isLoading
-      )
+    guard let firstFutureIndex = hourly.time.firstIndex(where: { $0 > now }), firstFutureIndex < availableCount else {
       return items
     }
 
-    let startIndex = min(localizedHourIndex(currentTime: forecast.current?.time, hours: hourly.time), availableCount - 1)
-    return hourlyItems(
-      range: startIndex...min(startIndex + 48, availableCount - 1),
+    if !isLoading, firstFutureIndex > 0,
+       let sunEvent = sunEvents.item(forHourAt: hourly.time[firstFutureIndex - 1]),
+       sunEvent.timestamp > now {
+      items.append(.sunEvent(sunEvent))
+    }
+
+    items += hourlyItems(
+      range: firstFutureIndex...min(firstFutureIndex + 47, availableCount - 1),
       hourly: hourly,
       precipSeries: precipSeries,
       units: units,
@@ -62,6 +50,7 @@ enum HourlyForecastBuilder {
       sunEvents: sunEvents,
       isLoading: isLoading
     )
+    return items
   }
 
   private static func hourlyItems(
@@ -106,12 +95,12 @@ enum HourlyForecastBuilder {
     precipSeries: PrecipSeriesResponse?,
     units: Units
   ) -> HourlyForecastItem {
-    let precipitation = precipSeries?.currentRate ?? current.precipitation ?? 0
+    let precipitation = precipSeries?.currentRate ?? (current.precipitation ?? 0) * 4
 
     var weatherCode = current.weathercode
     if let radarRate = precipSeries?.currentRate {
       weatherCode = Double(WeatherConditionLabel.code(
-        weathercode: weatherCode, radarRate: radarRate, radarKind: precipSeries?.kind(at: .now)))
+        weathercode: weatherCode, radarRate: radarRate, radarKind: precipSeries?.kind(at: DeviceClock.now)))
     } else if precipitation > 0, weatherCode < 51 {
       weatherCode = precipitation >= 2.5 ? 61 : 51
     }
@@ -135,49 +124,25 @@ enum HourlyForecastBuilder {
     !(forecast.hourly?.time.isEmpty ?? true)
   }
 
-  private static func localizedHourIndex(currentTime: Double?, hours: [Double]) -> Int {
-    guard let currentTime else { return 0 }
-    return hours.indices.min { abs(currentTime - hours[$0]) < abs(currentTime - hours[$1]) } ?? 0
-  }
-
   private struct SunEventIndex {
-    private var byDay: [Double: (sunrise: Double?, sunset: Double?)] = [:]
-    private var calendar: Calendar
+    private let events: [(kind: HourlySunEventItem.Kind, timestamp: Double)]
+    private let timeZone: TimeZone
 
     init(daily: Components.Schemas.DailyResponse?, timeZone: TimeZone) {
-      calendar = Calendar.current
-      calendar.timeZone = timeZone
-      let sunrises = daily?.sunrise ?? []
-      let sunsets = daily?.sunset ?? []
-      for (index, sunrise) in sunrises.enumerated() {
-        let day = calendar.startOfDay(for: Date(timeIntervalSince1970: sunrise)).timeIntervalSince1970
-        byDay[day] = (sunrise, sunsets.indices.contains(index) ? sunsets[index] : nil)
-      }
+      let sunrises = (daily?.sunrise ?? []).map { (kind: HourlySunEventItem.Kind.sunrise, timestamp: $0) }
+      let sunsets = (daily?.sunset ?? []).map { (kind: HourlySunEventItem.Kind.sunset, timestamp: $0) }
+      events = sunrises + sunsets
+      self.timeZone = timeZone
     }
 
-    func item(forHourAt hourlyTimestamp: Double) -> HourlySunEventItem? {
-      let hourDate = Date(timeIntervalSince1970: hourlyTimestamp)
-      guard let events = byDay[calendar.startOfDay(for: hourDate).timeIntervalSince1970] else { return nil }
-      let hour = calendar.component(.hour, from: hourDate)
-      if let sunrise = events.sunrise,
-         calendar.component(.hour, from: Date(timeIntervalSince1970: sunrise)) == hour {
-        return HourlySunEventItem(
-          kind: .sunrise,
-          timestamp: sunrise,
-          time: HourlyFormatting.timeString(timestamp: sunrise, timeZone: calendar.timeZone),
-          weekday: HourlyFormatting.weekdayString(timestamp: sunrise, timeZone: calendar.timeZone)
-        )
-      }
-      if let sunset = events.sunset,
-         calendar.component(.hour, from: Date(timeIntervalSince1970: sunset)) == hour {
-        return HourlySunEventItem(
-          kind: .sunset,
-          timestamp: sunset,
-          time: HourlyFormatting.timeString(timestamp: sunset, timeZone: calendar.timeZone),
-          weekday: HourlyFormatting.weekdayString(timestamp: sunset, timeZone: calendar.timeZone)
-        )
-      }
-      return nil
+    func item(forHourAt hour: Double) -> HourlySunEventItem? {
+      guard let event = events.first(where: { hour <= $0.timestamp && $0.timestamp < hour + 3600 }) else { return nil }
+      return HourlySunEventItem(
+        kind: event.kind,
+        timestamp: event.timestamp,
+        time: HourlyFormatting.timeString(timestamp: event.timestamp, timeZone: timeZone),
+        weekday: HourlyFormatting.weekdayString(timestamp: event.timestamp, timeZone: timeZone)
+      )
     }
   }
 }

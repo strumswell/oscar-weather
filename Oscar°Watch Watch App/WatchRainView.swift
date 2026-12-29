@@ -4,7 +4,7 @@ struct WatchRainView: View {
     @Environment(Weather.self) private var weather: Weather
 
     var body: some View {
-        let now = Date()
+        let now = DeviceClock.now
         let bars = RainNowcastSummary.points(from: weather.precipSeries, now: now)
 
         VStack(alignment: .leading, spacing: 4) {

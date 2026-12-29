@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 struct RainTimelineEntry: TimelineEntry {
-    let date: Date
+    var date: Date
     let points: [PrecipPoint]
     let headline: String
     let hasRadarCoverage: Bool
@@ -55,7 +55,8 @@ struct RainTimelineProvider: PlaceTimelineSource {
         return dates.map { date in
             var entry = radarFailed
                 ? Self.emptyEntry(now: date, headline: String(localized: "Radar nicht erreichbar"), hasRadarCoverage: true)
-                : Self.makeEntry(from: series, now: date, timeZone: timeZone)
+                : Self.makeEntry(from: series, now: trueTime(date), timeZone: timeZone)
+            entry.date = date
             entry.location = location
             entry.sky = sky
             entry.cityID = place.cityID
@@ -69,7 +70,7 @@ struct RainTimelineProvider: PlaceTimelineSource {
     ) async -> LinearGradient? {
         #if os(iOS)
         guard let weather else { return nil }
-        return await WeatherAtmosphericAdapter.widgetGradient(weather: weather, precipSeries: series, coordinates: coordinates)
+        return await WeatherAtmosphericAdapter.widgetGradient(weather: weather, precipSeries: series, coordinates: coordinates, at: WidgetClock.now())
         #else
         return nil
         #endif

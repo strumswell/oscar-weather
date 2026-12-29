@@ -4,6 +4,7 @@ import CoreLocation
 final class AtmosphereSnapshotCache {
     private struct Key: Equatable {
         let lastUpdated: Date?
+        let currentTime: Double?
         let latitude: Double
         let longitude: Double
         let timeBucket: Int
@@ -15,6 +16,7 @@ final class AtmosphereSnapshotCache {
     func snapshot(from weather: Weather, at location: CLLocationCoordinate2D) -> AtmosphereSnapshot {
         let key = Key(
             lastUpdated: weather.lastUpdated,
+            currentTime: weather.forecast.current?.time,
             latitude: location.latitude,
             longitude: location.longitude,
             timeBucket: Int(Date.now.timeIntervalSince1970 / 60)

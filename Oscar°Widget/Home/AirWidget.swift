@@ -19,9 +19,6 @@ struct AirEntry: TimelineEntry {
 }
 
 struct AirProvider: PlaceTimelineSource {
-    typealias Payload = Operations.getAirQuality.Output.Ok.Body.jsonPayload
-
-    let client = APIClient.shared
     let refreshMinutes = 180
 
     func placeholder(in context: Context) -> AirEntry {
@@ -33,19 +30,14 @@ struct AirProvider: PlaceTimelineSource {
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [AirEntry] {
-        let (air, _) = try await WidgetCache.fetch(WidgetCache.key("air", place.coordinates), maxAge: 3600) {
-            try await client.getAirQuality(coordinates: place.coordinates)
-        }
+        let air = try await WidgetForecast.air(place.coordinates)
         let location = await place.locationName()
-        let now = Date()
-        let hour = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now
-        let dates = [now] + stride(from: 3600.0, to: Double(refreshMinutes) * 60, by: 3600).map { hour.addingTimeInterval($0) }
-        return dates.map { date in
-            AirEntry(date: date, location: location, rows: Self.rows(from: air, at: date), cityID: place.cityID)
+        return addingLaterHours(to: [Date()], from: air.hourly?.time).map { date in
+            AirEntry(date: date, location: location, rows: Self.rows(from: air, at: trueTime(date)), cityID: place.cityID)
         }
     }
 
-    static func rows(from air: Payload, at date: Date) -> [AirRow] {
+    static func rows(from air: WidgetForecast.AirPayload, at date: Date) -> [AirRow] {
         let hourly = air.hourly
         let time = hourly?.time ?? []
         func value(_ values: [Double]?) -> Double? {

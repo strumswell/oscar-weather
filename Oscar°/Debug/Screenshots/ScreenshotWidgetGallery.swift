@@ -121,8 +121,6 @@ struct ScreenshotWidgetGallery: View {
     }
 
     private func load() async {
-        let storyNow = ScreenshotFixtures.storyNow
-        WidgetClock.now = { storyNow }
         if let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) {
             try? FileManager.default.removeItem(at: group.appending(path: "WidgetCache"))
         }

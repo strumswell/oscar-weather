@@ -227,14 +227,43 @@ extension String {
   }
 }
 
+nonisolated enum DeviceClock {
+  static var offset: TimeInterval {
+    get { AppGroup.defaults.double(forKey: "deviceClockOffset") }
+    set { if newValue != offset { AppGroup.defaults.set(newValue, forKey: "deviceClockOffset") } }
+  }
+
+  static var now: Date { Date.now.addingTimeInterval(offset) }
+
+  static func measuredOffset(from headers: HTTPFields, sentAt: Date, at now: Date = .now) -> TimeInterval? {
+    guard (0..<60).contains(now.timeIntervalSince(sentAt)) else { return nil }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = .gmt
+    formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+    guard headers[.age] == nil, let serverTime = headers[.date].flatMap(formatter.date(from:)) else { return nil }
+    let offset = serverTime.timeIntervalSince(now)
+    return abs(offset) > 300 ? offset : 0
+  }
+}
+
 nonisolated final class CachingMiddleware: ClientMiddleware {
   private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Oscar", category: "Cache")
   private let cacheTime: TimeInterval
   private let cacheStore: CacheStore
+  private let servesStale: Bool
+  private let setClockOffset: @Sendable (TimeInterval) -> Void
 
-  init(cacheTime: TimeInterval = 10, cacheStore: CacheStore = .shared) {
+  init(
+    cacheTime: TimeInterval = 10,
+    cacheStore: CacheStore = .shared,
+    servesStale: Bool = true,
+    setClockOffset: @escaping @Sendable (TimeInterval) -> Void = { DeviceClock.offset = $0 }
+  ) {
     self.cacheTime = cacheTime
     self.cacheStore = cacheStore
+    self.servesStale = servesStale
+    self.setClockOffset = setClockOffset
   }
 
   private func cacheKey(for request: HTTPRequest, baseURL: URL) -> String {
@@ -292,24 +321,26 @@ nonisolated final class CachingMiddleware: ClientMiddleware {
 
     let cached = await cacheStore.get(key)
 
-    if let (timestamp, cachedResponse, cachedData) = cached,
-      Date.now.timeIntervalSince(timestamp) < cacheTime
-    {
+    let age = cached.map { Date.now.timeIntervalSince($0.0) }
+
+    if let (_, cachedResponse, cachedData) = cached, let age, age >= 0, age < cacheTime {
       Self.logger.debug(" ---> Return cache for \(baseURL, privacy: .public)")
       return (cachedResponse, HTTPBody(cachedData))
     }
 
+    let sentAt = Date.now
     do {
       let (response, responseBody) = try await next(request, body, baseURL)
 
       if (200...299).contains(response.status.code), let responseBody = responseBody {
+        if let offset = DeviceClock.measuredOffset(from: response.headerFields, sentAt: sentAt) { setClockOffset(offset) }
         let data = try await Data(collecting: responseBody, upTo: 10 * 1024 * 1024)
         await cacheStore.set(key, value: (Date(), response, data))
         Self.logger.debug("Create cache for \(baseURL, privacy: .public)")
         return (response, HTTPBody(data))
       }
 
-      if response.status.code == 429 || response.status.code >= 500,
+      if servesStale, response.status.code == 429 || response.status.code >= 500,
         let (_, cachedResponse, cachedData) = cached
       {
         Self.logger.info(" ---> Return stale cache after HTTP \(response.status.code, privacy: .public) for \(baseURL, privacy: .public)")
@@ -317,7 +348,7 @@ nonisolated final class CachingMiddleware: ClientMiddleware {
       }
       return (response, responseBody)
     } catch {
-      if let (_, cachedResponse, cachedData) = cached {
+      if servesStale, let (_, cachedResponse, cachedData) = cached {
         Self.logger.info(" ---> Return stale cache after network failure for \(baseURL, privacy: .public)")
         return (cachedResponse, HTTPBody(cachedData))
       }

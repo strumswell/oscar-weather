@@ -24,11 +24,10 @@ struct HourlyView: View {
     let items = self.items
     let shouldShowPlaceholders = weather.isLoading && items.isEmpty
     let timeZone = weather.forecast.locationTimeZone
-    let now = Date(timeIntervalSince1970: weather.forecast.current?.time ?? 0)
     let firstID = items.first?.id
     let leadingItem = items.first { $0.id == leadingItemID }
     let dayLabel = leadingItem.map {
-      HourlyFormatting.dayLabel(timestamp: $0.timestamp, timeZone: timeZone, now: now)
+      HourlyFormatting.dayLabel(timestamp: $0.timestamp, timeZone: timeZone, now: DeviceClock.now)
     }
     let showDayBadge = leadingItemID != nil && leadingItemID != firstID && dayLabel != nil
 

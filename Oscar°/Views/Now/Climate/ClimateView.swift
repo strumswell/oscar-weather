@@ -13,7 +13,7 @@ struct ClimateView: View {
     private var unit: TemperatureUnit { SettingService.shared.temperatureUnit }
 
     private var todayHighCelsius: Double? {
-        weather.forecast.daily?.temperature_2m_max?.first
+        weather.forecast.daily?.temperature_2m_max?[safe: weather.forecast.dayIndex(at: DeviceClock.now)]
     }
 
     private var loadIdentity: String {

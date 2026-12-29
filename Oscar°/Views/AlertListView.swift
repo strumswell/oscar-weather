@@ -21,7 +21,7 @@ extension AlertResponse {
             case .oscar(let oscarAlerts):
                 oscarAlerts.alerts.map(WeatherAlertInfo.init(pointAlert:))
             }
-        let now = Date.now
+        let now = DeviceClock.now
         return infos.filter { ($0.expires ?? .distantFuture) > now }.sortedForDisplay(now: now)
     }
 }

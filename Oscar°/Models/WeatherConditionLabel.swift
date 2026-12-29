@@ -9,7 +9,7 @@ enum WeatherConditionLabel {
     }
 
     static func code(_ code: Int, radar: PrecipSeriesResponse?) -> Int {
-        self.code(weathercode: Double(code), radarRate: radar?.currentRate, radarKind: radar?.kind(at: .now))
+        self.code(weathercode: Double(code), radarRate: radar?.currentRate, radarKind: radar?.kind(at: DeviceClock.now))
     }
 
     static func code(_ code: Int, radarKind: String?) -> Int {

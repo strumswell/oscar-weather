@@ -23,7 +23,7 @@ struct ClimateProvider: PlaceTimelineSource {
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [ClimateEntry] {
         let (weather, _) = try await WidgetForecast.forecast(place.coordinates)
-        guard let todayHigh = weather.daily?.temperature_2m_max?[safe: weather.dayIndex(at: .now)],
+        guard let todayHigh = weather.daily?.temperature_2m_max?[safe: weather.dayIndex(at: DeviceClock.now)],
               let latitude = weather.latitude,
               let longitude = weather.longitude else {
             throw URLError(.cannotParseResponse)
@@ -31,7 +31,7 @@ struct ClimateProvider: PlaceTimelineSource {
         let summary = ClimateArchiveStore.cachedSummary(
             latitude: latitude,
             longitude: longitude,
-            today: .now,
+            today: DeviceClock.now,
             todayHigh: todayHigh
         )
         let location = await place.locationName()

@@ -38,7 +38,7 @@ extension PrecipSeriesResponse {
     func rate(at date: Date) -> Double? { nearest(to: date)?.precipitation }
 
     var currentRate: Double? {
-        rate(at: Date())
+        rate(at: DeviceClock.now)
     }
 
     func kind(at date: Date) -> String? { nearest(to: date)?.kind }

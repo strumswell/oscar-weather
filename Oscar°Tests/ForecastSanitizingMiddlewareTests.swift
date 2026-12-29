@@ -68,6 +68,33 @@ struct ForecastSanitizingMiddlewareTests {
         #expect(response.status == .badGateway)
     }
 
+    @Test
+    func missingCurrentNeedsHourlyTemperatures() async throws {
+        let (empty, _) = try await respond(path: "/v1/forecast?models=dmi_seamless", body: """
+        {"hourly":{"time":[1,2],"temperature_2m":[null,null]}}
+        """)
+        #expect(empty.status == .badGateway)
+        let (dailyOnly, _) = try await respond(path: "/v1/forecast?models=best_match", body: """
+        {"daily":{"time":[1,2],"temperature_2m_max":[1.0,2.0]}}
+        """)
+        #expect(dailyOnly.status == .ok)
+    }
+
+    @Test(arguments: ["best_match", "icon_seamless"])
+    func quarterHoursKeepNullsAndLoseBrokenFields(model: String) async throws {
+        let (_, json) = try await respond(path: "/v1/forecast?models=\(model)", body: """
+        {"minutely_15":{"time":[1,2,3],"temperature_2m":[1.0,null,3.0],"weathercode":["a",1,2],"precipitation":[0.1]}}
+        """)
+        let block = try #require(json?["minutely_15"] as? [String: Any])
+        #expect(block.keys.sorted() == ["temperature_2m", "time"])
+        #expect((block["temperature_2m"] as? [Any])?.count == 3)
+        let (_, broken) = try await respond(path: "/v1/forecast?models=\(model)", body: """
+        {"minutely_15":{"time":[1,null],"temperature_2m":[1.0,2.0]},"latitude":1.0}
+        """)
+        #expect(broken?["minutely_15"] == nil)
+        #expect(broken?["latitude"] != nil)
+    }
+
     @Test(arguments: ForecastModelPreference.allCases)
     func everyModelIsKnownToTheForecastQuery(_ model: ForecastModelPreference) {
         #expect(Operations.getForecast.Input.Query.modelsPayload(rawValue: model.apiValue) != nil)

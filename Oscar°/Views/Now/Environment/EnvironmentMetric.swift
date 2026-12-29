@@ -94,35 +94,21 @@ struct EnvironmentMetric: Identifiable {
 
 func currentEnvironmentHourIndex(
     time: [Double],
-    now: Date = .now,
-    calendar: Calendar = .current
+    now: Date = DeviceClock.now
 ) -> Int? {
-    guard !time.isEmpty else { return nil }
-
-    let currentHour = calendar.dateInterval(of: .hour, for: now)?.start ?? now
-    let currentHourTimestamp = currentHour.timeIntervalSince1970
-
-    if let exactIndex = time.firstIndex(where: { abs($0 - currentHourTimestamp) < 1 }) {
-        return exactIndex
-    }
-
-    if let latestAvailableIndex = time.lastIndex(where: { $0 <= currentHourTimestamp }) {
-        return latestAvailableIndex
-    }
-
-    return time.enumerated().min {
-        abs($0.element - currentHourTimestamp) < abs($1.element - currentHourTimestamp)
-    }?.offset
+    let timestamp = now.timeIntervalSince1970
+    let index = time.lastIndex { $0 <= timestamp } ?? 0
+    guard let hour = time[safe: index], abs(timestamp - hour) < 3600 else { return nil }
+    return index
 }
 
 func environmentValue<T>(
     from values: [T]?,
     time: [Double],
-    now: Date = .now,
-    calendar: Calendar = .current
+    now: Date = DeviceClock.now
 ) -> T? {
     guard let values,
-          let index = currentEnvironmentHourIndex(time: time, now: now, calendar: calendar),
+          let index = currentEnvironmentHourIndex(time: time, now: now),
           index < values.count else {
         return nil
     }

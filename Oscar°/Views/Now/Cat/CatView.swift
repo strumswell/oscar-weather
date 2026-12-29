@@ -56,7 +56,7 @@ private struct HeadCat: View {
         let towardEast = -sin(now.wind_direction_10m * .pi / 180)
         return CatWeather(
             isNight: (now.is_day ?? 1) == 0,
-            rain: now.precipitation ?? 0,
+            rain: (now.precipitation ?? 0) * 4,
             isSnowing: (71...77).contains(code) || (85...86).contains(code),
             isStormy: code >= 95,
             isHotAndSunny: now.temperature >= 25 && now.cloudcover < 30 && (now.is_day ?? 1) == 1,

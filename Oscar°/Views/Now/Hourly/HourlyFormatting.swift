@@ -3,13 +3,14 @@ import Foundation
 enum HourlyFormatting {
   static func hourString(timestamp: Double, timeZone: TimeZone) -> String {
     let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
+    let time = SettingService.formattedTime(date, timeZone: timeZone, showsMinutes: false)
 
-    if SettingService.resolvedTimeFormatPreference == .h24 {
-      return "\(SettingService.formattedTime(date, timeZone: timeZone, showsMinutes: false)) \(String(localized: "Uhr"))"
+    if SettingService.resolvedTimeFormatPreference == .h24, !SettingService.isPartialHour(date, timeZone: timeZone) {
+      return "\(time) \(String(localized: "Uhr"))"
         .trimmingCharacters(in: .whitespaces)
     }
 
-    return SettingService.formattedTime(date, timeZone: timeZone, showsMinutes: false)
+    return time
   }
 
   static func timeString(timestamp: Double, timeZone: TimeZone) -> String {

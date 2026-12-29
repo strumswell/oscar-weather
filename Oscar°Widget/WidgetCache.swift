@@ -19,7 +19,7 @@ enum WidgetCache {
         fetch: () async throws -> T
     ) async throws -> (value: T, fetchedAt: Date) {
         let file = directory.appending(path: "\(key).json")
-        if maxAge > 0, let stored = load(T.self, from: file), WidgetClock.now().timeIntervalSince(stored.fetchedAt) < maxAge {
+        if maxAge > 0, let stored = load(T.self, from: file), (0..<maxAge).contains(WidgetClock.now().timeIntervalSince(stored.fetchedAt)) {
             return (stored.value, stored.fetchedAt)
         }
         do {
@@ -28,7 +28,7 @@ enum WidgetCache {
             store(value, key, fetchedAt: now)
             return (value, now)
         } catch {
-            guard let stored = load(T.self, from: file), WidgetClock.now().timeIntervalSince(stored.fetchedAt) < maxStale else { throw error }
+            guard let stored = load(T.self, from: file), (0..<maxStale).contains(WidgetClock.now().timeIntervalSince(stored.fetchedAt)) else { throw error }
             return (stored.value, stored.fetchedAt)
         }
     }

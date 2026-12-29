@@ -8,18 +8,19 @@ struct DailyView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(NowPresentationCoordinator.self) private var presentation
   private let settingsService = SettingService.shared
-  @State private var expandedDay: Int? = 0
+  @State private var expandedOffset: Int? = 0
 
   var body: some View {
     let showsPlaceholders = shouldShowPlaceholders
-    let dayNumber = showsPlaceholders ? placeholderDayCount : dailyDisplayCount
+    let days = displayedDays
+    let dayNumber = showsPlaceholders ? placeholderDayCount : days.count
     let temperatureScale = displayedTemperatureScale
     let heading = String(localized: "\(dayNumber)-Tage", comment: "Headline for Daily View")
     let units = settingsService.units
-    let highestPrecipitation = max(88.8, weather.forecast.daily?.precipitation_sum?.prefix(dayNumber).max() ?? 0)
+    let highestPrecipitation = max(88.8, weather.forecast.daily?.precipitation_sum?.prefix(days.upperBound).max() ?? 0)
 
     VStack(alignment: .leading) {
-      NowSectionHeader(showMore: hasDays ? { expandsDays ? presentation.present(.ensemble) : presentDetails(day: 0) } : nil) {
+      NowSectionHeader(showMore: hasDays ? { expandsDays ? presentation.present(.ensemble) : presentDetails(day: days.lowerBound) } : nil) {
         Text(heading)
       }
       .padding(.bottom)
@@ -32,14 +33,15 @@ struct DailyView: View {
               .redacted(reason: .placeholder)
           }
         } else {
-          ForEach(0..<dayNumber, id: \.self) { dayPos in
-            let isExpanded = expandsDays && expandedDay == dayPos
+          ForEach(days, id: \.self) { dayPos in
+            let offset = dayPos - days.lowerBound
+            let isExpanded = expandsDays && expandedOffset == offset
             let canOpen = opensDetails(dayPos)
-            if dayPos > 0 { Divider() }
+            if offset > 0 { Divider() }
             Button {
               guard canOpen else { return }
               if expandsDays {
-                withAnimation(.snappy) { expandedDay = isExpanded ? nil : dayPos }
+                withAnimation(.snappy) { expandedOffset = isExpanded ? nil : offset }
               } else {
                 presentDetails(day: dayPos)
               }
@@ -65,7 +67,7 @@ struct DailyView: View {
             .accessibilityHint(canOpen ? rowHint(isExpanded: isExpanded) : Text(verbatim: ""))
 
             if isExpanded, let day = dayRange(dayPos) {
-              DayDetailView(day: day, startTime: dayPos == 0 ? Date.now.timeIntervalSince1970 : day.lowerBound + 12 * 3_600)
+              DayDetailView(day: day, startTime: offset == 0 ? DeviceClock.now.timeIntervalSince1970 : day.lowerBound + 12 * 3_600)
                 .padding(.bottom, 12)
                 .transition(.opacity)
             }
@@ -99,7 +101,7 @@ extension DailyView {
     let date = Date(timeIntervalSince1970: timestamp)
     let precipitation = units.precipitationString(daily?.precipitation_sum?[dayPos] ?? 0, weatherCode: daily?.weathercode?[dayPos])
     return [
-      HourlyFormatting.dayLabel(timestamp: timestamp, timeZone: weather.forecast.locationTimeZone, now: .now),
+      HourlyFormatting.dayLabel(timestamp: timestamp, timeZone: weather.forecast.locationTimeZone, now: DeviceClock.now),
       SettingService.formattedDayMonth(date, timeZone: weather.forecast.locationTimeZone),
       WeatherConditionLabel.text(for: Int(dayWeatherCode(dayPos))),
       "\(String(localized: "Tiefstwert")) \(units.temperatureString(row.labelLow))",
@@ -113,12 +115,12 @@ extension DailyView {
   }
 
   private var shouldShowPlaceholders: Bool {
-    weather.isLoading && dailyDisplayCount == 0
+    weather.isLoading && !hasDays
   }
 
-  private var dailyDisplayCount: Int {
-    guard let daily = weather.forecast.daily else {
-      return 0
+  private var displayedDays: Range<Int> {
+    guard let daily = weather.forecast.daily, let today = weather.forecast.dayIndex(at: DeviceClock.now) else {
+      return 0..<0
     }
 
     let availableCount = [
@@ -129,15 +131,15 @@ extension DailyView {
       daily.temperature_2m_max?.count ?? 0
     ].min() ?? 0
 
-    return min(availableCount, 12)
+    return today..<max(today, min(availableCount, today + 12))
   }
 
   private var hasDays: Bool {
-    dailyDisplayCount > 0
+    !displayedDays.isEmpty
   }
 
   private var displayedTemperatureScale: (min: Double, max: Double) {
-    let rowTemperatures = (0..<dailyDisplayCount).map { temperatureRow(for: $0) }
+    let rowTemperatures = displayedDays.map { temperatureRow(for: $0) }
     let allTemperatures = rowTemperatures.flatMap { row in
       [
         row.barLow,
@@ -275,7 +277,7 @@ extension DailyView {
 
   private func presentDetails(day: Int) {
     guard hasDays else { return }
-    let noon = day == 0 ? nil : dailyTemperature(weather.forecast.daily?.time, at: day).map {
+    let noon = day == displayedDays.lowerBound ? nil : dailyTemperature(weather.forecast.daily?.time, at: day).map {
       Date(timeIntervalSince1970: $0 + 12 * 3_600)
     }
     presentation.present(.hourly(noon))

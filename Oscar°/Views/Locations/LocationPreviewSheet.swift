@@ -43,6 +43,7 @@ struct LocationPreviewSheet: View {
                         RainView()
                         HourlyView()
                         DailyView()
+                        OutdatedDataLabel()
                     }
                     .padding(.bottom, 12)
                 }
@@ -90,7 +91,7 @@ struct LocationPreviewSheet: View {
                 .foregroundStyle(Color(uiColor: .label))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-            Text(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))
+            Text(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature, placeholder: "–"))
                 .font(.system(size: temperatureFontSize))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
@@ -145,7 +146,7 @@ struct LocationPreviewSheet: View {
         do {
             async let radarTask = client.getRadarSeries(coordinates: candidate.coordinate)
             let forecast = try await client.getForecast(coordinates: candidate.coordinate)
-            weather.forecast = forecast
+            weather.setForecast(forecast)
             weather.precipSeries = (try? await radarTask) ?? nil
             weather.updateTime()
             weather.lastUpdated = .now

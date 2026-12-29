@@ -53,7 +53,6 @@ private struct ClassicThemePreview: View {
             ClassicWeatherCard(
                 title: place.displayTitle(locationName: location.name),
                 forecast: store.forecasts[place.id],
-                updatedAt: store.updatedAt,
                 scale: scale,
                 onInfo: {},
                 onMap: {}

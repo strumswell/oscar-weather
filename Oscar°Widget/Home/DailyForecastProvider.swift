@@ -13,15 +13,23 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: SelectCityIntent, in context: Context) async -> Timeline<DailyForecastEntry> {
         let entry = await makeEntry(for: configuration, family: context.family)
+        var entries = [entry]
+        if let nextDay = entry.nextDay {
+            let nextEntry = await makeEntry(for: configuration, family: context.family, at: nextDay)
+            if !nextEntry.days.isEmpty { entries.append(nextEntry) }
+        }
         let nextRefresh: TimeInterval = entry.days.isEmpty ? 15 * 60 : 60 * 60
-        return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(nextRefresh)))
+        return Timeline(entries: entries, policy: .after(.now.addingTimeInterval(nextRefresh)))
     }
 
-    private func makeEntry(for configuration: SelectCityIntent, family: WidgetFamily) async -> DailyForecastEntry {
+    private func makeEntry(
+        for configuration: SelectCityIntent, family: WidgetFamily, at date: Date = WidgetClock.now()
+    ) async -> DailyForecastEntry {
         let place = await widgetPlace(for: configuration.city?.id)
         let name = await place.locationName()
         do {
-            return try await forecastEntry(coordinates: place.coordinates, locationName: name, cityID: place.cityID, family: family)
+            return try await forecastEntry(
+                coordinates: place.coordinates, locationName: name, cityID: place.cityID, family: family, at: date)
         } catch {
             return .unavailable(location: name, cityID: place.cityID)
         }
@@ -31,36 +39,39 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
         coordinates: CLLocationCoordinate2D,
         locationName: String,
         cityID: String?,
-        family: WidgetFamily
+        family: WidgetFamily,
+        at date: Date = WidgetClock.now()
     ) async throws -> DailyForecastEntry {
         async let radarRequest = WidgetForecast.radar(coordinates)
         let (weather, fetchedAt) = try await WidgetForecast.forecast(coordinates)
         let precipSeries = try? await radarRequest
 
-        let days = Self.days(from: weather, count: family == .systemLarge ? 9 : 7)
+        let time = trueTime(date)
+        let days = Self.days(from: weather, at: time, count: family == .systemLarge ? 9 : 7)
 
         let lows = days.map(\.low)
         let highs = days.map(\.high)
 
         let gradient = await WeatherAtmosphericAdapter.widgetGradient(
-            weather: weather, precipSeries: precipSeries, coordinates: coordinates
+            weather: weather, precipSeries: precipSeries, coordinates: coordinates, at: date
         )
 
-        let now = WidgetClock.now()
         return DailyForecastEntry(
-            date: now,
+            date: date,
             location: locationName,
             days: days,
             minTemp: lows.min() ?? 0,
             maxTemp: highs.max() ?? 40,
             backgroundGradient: gradient,
             cityID: cityID,
-            staleNote: staleText(fetchedAt, at: now, timeZone: weather.locationTimeZone)
+            staleNote: staleText(fetchedAt, at: date, timeZone: weather.locationTimeZone),
+            nextDay: weather.daily?.time.first { $0 > time.timeIntervalSince1970 }.map(entryDate(atTrueTime:))
         )
     }
 
     static func days(
         from weather: Operations.getForecast.Output.Ok.Body.jsonPayload,
+        at time: Date,
         count: Int,
         labelsToday: Bool = true
     ) -> [DayForecast] {
@@ -72,7 +83,7 @@ struct DailyForecastProvider: AppIntentTimelineProvider {
         let codes: [Double]? = daily?.weathercode
         let probabilities: [Double?]? = daily?.precipitation_probability_max
         let sums: [Double]? = daily?.precipitation_sum
-        guard let firstDay = weather.dayIndex(at: WidgetClock.now()) else { return [] }
+        guard let firstDay = weather.dayIndex(at: time) else { return [] }
         let dayCount = min(times?.count ?? 0, firstDay + count)
 
         var days: [DayForecast] = []

@@ -28,6 +28,27 @@ struct ClassicForecast {
     let payload: Payload
     let sky: AtmosphereSnapshot
     let currentWeatherCode: Double
+    let updatedAt: Date
+}
+
+struct ClassicHeldForecast {
+    let payload: ClassicForecast.Payload
+    let fetchedAt: Date
+    let coordinate: CLLocationCoordinate2D
+    let model: ForecastModelPreference
+    var radar: PrecipSeriesResponse?
+
+    func isNear(_ other: CLLocationCoordinate2D) -> Bool {
+        CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            .distance(from: CLLocation(latitude: other.latitude, longitude: other.longitude)) < 1_000
+    }
+
+    func isReusable(at place: CLLocationCoordinate2D, model: ForecastModelPreference, now: Date = .now) -> Bool {
+        isNear(place)
+            && self.model == model
+            && (0..<30 * 60).contains(now.timeIntervalSince(fetchedAt))
+            && payload.dayIndex(at: now.addingTimeInterval(DeviceClock.offset)) == 0
+    }
 }
 
 @MainActor
@@ -37,11 +58,24 @@ final class ClassicForecastStore {
 
     private(set) var places: [ClassicPlace] = []
     private(set) var forecasts: [ClassicPlace.ID: ClassicForecast] = [:]
-    private(set) var updatedAt: Date?
+    @ObservationIgnored private var held: [ClassicPlace.ID: ClassicHeldForecast] = [:]
+    @ObservationIgnored private var running: Task<Void, Never>?
 
     private init() {}
 
     func refresh(onlyMissing: Bool = false, limit: Int = .max) async {
+        updatePlaces()
+        recalculate()
+        let previous = running
+        let task = Task {
+            await previous?.value
+            await load(onlyMissing: onlyMissing, limit: limit)
+        }
+        running = task
+        await task.value
+    }
+
+    private func updatePlaces() {
         var next: [ClassicPlace] = []
         if let gps = LocationService.shared.getGPSCoordinates() {
             next.append(ClassicPlace(
@@ -60,34 +94,56 @@ final class ClassicForecastStore {
             ))
         }
         places = next
+    }
 
-        let payloads = await withTaskGroup(of: (ClassicPlace.ID, Payload?, PrecipSeriesResponse?).self) { group in
-            for place in next.prefix(limit) where !onlyMissing || forecasts[place.id] == nil {
+    private func load(onlyMissing: Bool, limit: Int) async {
+        let model = SettingService.shared.forecastModelPreference
+        let results = await withTaskGroup(of: (ClassicPlace, Payload?, PrecipSeriesResponse?).self) { group in
+            for place in places.prefix(limit) where !onlyMissing || forecasts[place.id] == nil {
+                let needsForecast = held[place.id]?.isReusable(at: place.coordinate, model: model) != true
                 group.addTask {
                     async let radar = try? APIClient.shared.getRadarSeries(coordinates: place.coordinate)
-                    let payload = try? await APIClient.shared.getForecast(coordinates: place.coordinate)
-                    return (place.id, payload, await radar)
+                    var payload: Payload?
+                    if needsForecast {
+                        payload = try? await APIClient.shared.getForecast(coordinates: place.coordinate)
+                    }
+                    return (place, payload, await radar)
                 }
             }
-            var result: [ClassicPlace.ID: (Payload, PrecipSeriesResponse?)] = [:]
-            for await (id, payload, radar) in group {
-                if let payload { result[id] = (payload, radar) }
-            }
-            return result
+            var results: [(ClassicPlace, Payload?, PrecipSeriesResponse?)] = []
+            for await result in group { results.append(result) }
+            return results
         }
-        var fetched: [ClassicPlace.ID: ClassicForecast] = [:]
-        for place in next {
-            guard let (payload, radar) = payloads[place.id] else { continue }
-            fetched[place.id] = ClassicForecast(
+        for (place, payload, radar) in results {
+            if let payload {
+                let dataTime = (payload.dataTime ?? .distantPast).addingTimeInterval(-DeviceClock.offset)
+                held[place.id] = ClassicHeldForecast(
+                    payload: payload,
+                    fetchedAt: dataTime > .now.addingTimeInterval(-900) ? .now : dataTime,
+                    coordinate: place.coordinate,
+                    model: model
+                )
+            }
+            held[place.id]?.radar = radar
+        }
+        recalculate()
+    }
+
+    private func recalculate() {
+        var updated: [ClassicPlace.ID: ClassicForecast] = [:]
+        for place in places {
+            guard let forecast = held[place.id], forecast.isNear(place.coordinate) else { continue }
+            let payload = forecast.payload.synced(to: .now)
+            guard let current = payload.current else { continue }
+            updated[place.id] = ClassicForecast(
                 payload: payload,
-                sky: Self.sky(for: payload, radar: radar, at: place.coordinate),
-                currentWeatherCode: Double(WeatherConditionLabel.code(Int(payload.current?.weathercode ?? 0), radar: radar))
+                sky: Self.sky(for: payload, radar: forecast.radar, at: place.coordinate),
+                currentWeatherCode: Double(WeatherConditionLabel.code(Int(current.weathercode), radar: forecast.radar)),
+                updatedAt: forecast.fetchedAt
             )
         }
-
-        forecasts = forecasts.filter { entry in next.contains { $0.id == entry.key } }
-        forecasts.merge(fetched) { _, new in new }
-        if !fetched.isEmpty { updatedAt = .now }
+        forecasts = updated
+        held = held.filter { updated[$0.key] != nil }
     }
 
     private typealias Payload = ClassicForecast.Payload

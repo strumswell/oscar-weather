@@ -11,14 +11,15 @@ struct SunEntry: TimelineEntry {
 
     var isDaytime: Bool {
         guard let sunrise, let sunset else { return false }
-        return sunrise <= date && date < sunset
+        let time = trueTime(date)
+        return sunrise <= time && time < sunset
     }
 
     var nextEvent: Date? { isDaytime ? sunset : sunrise }
 
     var progress: Double? {
         guard isDaytime, let sunrise, let sunset else { return nil }
-        return date.timeIntervalSince(sunrise) / sunset.timeIntervalSince(sunrise)
+        return trueTime(date).timeIntervalSince(sunrise) / sunset.timeIntervalSince(sunrise)
     }
 
     var eventLabel: String {
@@ -58,9 +59,11 @@ struct SunProvider: PlaceTimelineSource {
         let now = Date()
         let end = now.addingTimeInterval(Double(refreshMinutes) * 60)
         let ticks = stride(from: now, to: end, by: 15 * 60)
-        let events = days.flatMap { [$0.sunrise, $0.sunset] }.filter { $0 > now && $0 < end }
+        let events = days.flatMap { [$0.sunrise, $0.sunset] }
+            .map { entryDate(atTrueTime: $0.timeIntervalSince1970) }
+            .filter { $0 > now && $0 < end }
         return (Array(ticks) + events).sorted().map { date in
-            let day = days.first { $0.sunset > date }
+            let day = days.first { $0.sunset > trueTime(date) }
             return SunEntry(
                 date: date,
                 sunrise: day?.sunrise,
