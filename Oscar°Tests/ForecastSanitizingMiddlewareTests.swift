@@ -61,6 +61,22 @@ struct ForecastSanitizingMiddlewareTests {
     }
 
     @Test
+    func missingSunshineKeepsTheDays() async throws {
+        let (_, json) = try await respond(path: "/v1/forecast?models=ukmo_seamless", body: """
+        {"daily":{"time":[1,2,3],"temperature_2m_max":[1.0,2.0,3.0],"sunshine_duration":[3600.0,null,null]}}
+        """)
+        var daily = try #require(json?["daily"] as? [String: Any])
+        func decoded() throws -> Components.Schemas.DailyResponse {
+            try JSONDecoder().decode(
+                Components.Schemas.DailyResponse.self, from: JSONSerialization.data(withJSONObject: daily))
+        }
+        #expect(try decoded().time.count == 3)
+        #expect(try decoded().sunshine_duration == [3_600, nil, nil])
+        daily["sunshine_duration"] = nil
+        #expect(try decoded().sunshine_duration == nil)
+    }
+
+    @Test
     func allNullCurrentBecomesBadGateway() async throws {
         let (response, _) = try await respond(path: "/v1/forecast?models=kma_seamless", body: """
         {"current":{"time":1797192000,"cloudcover":null,"temperature":null,"wind_direction_10m":null,"weathercode":null,"windspeed":null,"precipitation":null,"is_day":0},"hourly":{"time":[1797188400,1797192000],"temperature_2m":[null,null],"weathercode":[null,null],"is_day":[0,0]}}

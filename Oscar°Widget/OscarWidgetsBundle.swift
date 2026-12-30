@@ -7,6 +7,7 @@ struct OscarWidgetsBundle: WidgetBundle {
     var body: some Widget {
         #if os(iOS)
         NowTodayWidget()
+        HourlyForecastWidget()
         RadarWidget()
         DailyForecastWidget()
         PlacesWidget()

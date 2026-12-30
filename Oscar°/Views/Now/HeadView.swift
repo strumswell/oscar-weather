@@ -18,8 +18,7 @@ struct HeadView: View {
 
   private var metricsDescription: String {
     settingsService.headMetrics.compactMap { metric in
-      metric.value(in: weather).map { value in
-        let text = "\(String(localized: metric.title)) \(value)"
+      metric.spokenText(in: weather).map { text in
         guard metric == .cloudCover, let trend = weather.cloudSeries?.trend() else { return text }
         let time = SettingService.formattedTime(trend.at, timeZone: weather.forecast.locationTimeZone)
         let trendText = trend.direction == .clearing
@@ -201,36 +200,18 @@ struct HeadView: View {
 
         Spacer(minLength: compact ? 16 : Self.metricsGapMinHeight)
 
-        let metricsLayout = dynamicTypeSize.isAccessibilitySize
-          ? AnyLayout(VStackLayout(spacing: 8))
-          : AnyLayout(HStackLayout(spacing: 18))
-        metricsLayout {
-          ForEach(settingsService.headMetrics) { metric in
-            if let value = metric.value(in: weather) {
-              let item = HStack(spacing: 6) {
-                Image(systemName: metric.systemImage)
-                Text(value)
-                if metric == .cloudCover, let annotation = cloudTrendAnnotation {
-                  HStack(spacing: 2) {
-                    Image(systemName: annotation.arrow)
-                      .font(.system(size: 9, weight: .bold))
-                    Text(annotation.time)
-                      .font(.caption2.weight(.medium))
-                  }
-                  .foregroundStyle(Color(uiColor: .label).opacity(0.55))
-                }
-              }
-              .catShelf()
-              if metric == .measured, let id = weather.headStation?.id {
-                Button { presentation.present(.stations(id)) } label: { item }
-                  .buttonStyle(.plain)
-              } else {
-                item
-              }
-            }
+        ViewThatFits(in: .horizontal) {
+          Group {
+            metricsRow(spacing: 18, showsTrend: true)
+            metricsRow(spacing: 10, showsTrend: true)
           }
+          .fixedSize(horizontal: true, vertical: false)
+          metricsRow(spacing: 10, showsTrend: false)
         }
+        .padding(.horizontal, 16)
         .font(.subheadline.weight(.medium))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
         .foregroundStyle(Color(uiColor: .label).opacity(0.85))
         .shadow(radius: 3)
         .frame(maxWidth: .infinity, minHeight: 20)
@@ -263,6 +244,36 @@ struct HeadView: View {
     }
   }
 
+  private func metricsRow(spacing: CGFloat, showsTrend: Bool) -> some View {
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(spacing: 8))
+      : AnyLayout(HStackLayout(spacing: spacing))
+    return layout {
+      ForEach(settingsService.headMetrics) { metric in
+        if let value = metric.value(in: weather) {
+          let item = HStack(spacing: 6) {
+            HeadMetricLabel(metric: metric, value: value)
+            if showsTrend, metric == .cloudCover, let annotation = cloudTrendAnnotation {
+              HStack(spacing: 2) {
+                Image(systemName: annotation.arrow)
+                  .font(.system(size: 9, weight: .bold))
+                Text(annotation.time)
+                  .font(.caption2.weight(.medium))
+              }
+              .foregroundStyle(Color(uiColor: .label).opacity(0.55))
+            }
+          }
+          .catShelf()
+          if metric == .measured, let id = weather.headStation?.id {
+            Button { presentation.present(.stations(id)) } label: { item }
+              .buttonStyle(.plain)
+          } else {
+            item
+          }
+        }
+      }
+    }
+  }
 }
 
 extension HeadView {

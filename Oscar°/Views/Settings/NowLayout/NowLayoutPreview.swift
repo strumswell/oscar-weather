@@ -44,20 +44,28 @@ struct PreviewHead: View {
                 .lineLimit(1)
             Text(SettingService.shared.units.temperatureString(weather.forecast.current?.temperature))
                 .font(.system(size: 88, weight: .thin))
-            HStack(spacing: 18) {
-                ForEach(settingsService.headMetrics) { metric in
-                    if let value = metric.value(in: weather) {
-                        Label(value, systemImage: metric.systemImage)
-                    }
-                }
+            ViewThatFits(in: .horizontal) {
+                metricsRow(spacing: 18)
+                    .fixedSize()
+                metricsRow(spacing: 10)
             }
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.5)
             .frame(minHeight: 20)
         }
         .foregroundStyle(.white)
         .shadow(radius: 3)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 10)
+    }
+
+    private func metricsRow(spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
+            ForEach(settingsService.headMetrics) { metric in
+                if let value = metric.value(in: weather) {
+                    HeadMetricLabel(metric: metric, value: value)
+                }
+            }
+        }
     }
 }

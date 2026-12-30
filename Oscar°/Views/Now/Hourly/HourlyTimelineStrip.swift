@@ -15,6 +15,8 @@ struct HourlyTimelineStrip: View {
         let windowStart = model.windowStart
         let nightRanges = model.nightRanges
         let layout = model.layout(for: lens)
+        let windDirection = layout.showsDirectionArrows ? model.scrubbedWindDirection : nil
+        let directionText = windDirection.map { " " + WindDirectionFormat.lettersAndDegrees.string($0) } ?? ""
 
         GeometryReader { geometry in
             let width = max(geometry.size.width, 1)
@@ -66,7 +68,7 @@ struct HourlyTimelineStrip: View {
         .sensoryFeedback(.impact(weight: .light, intensity: 0.3), trigger: model.hourTick)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Zeitleiste"))
-        .accessibilityValue(Text(verbatim: model.accessibilityValue))
+        .accessibilityValue(Text(verbatim: model.accessibilityValue + directionText))
         .accessibilityAdjustableAction { direction in
             model.nudge(hours: direction == .increment ? 1 : -1)
         }

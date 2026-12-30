@@ -543,7 +543,7 @@ private struct RainActivityCompactTrailing: View {
     var body: some View {
         switch model.phase {
         case .upcoming:
-            Text(model.trailingStatus)
+            RainCompactText(text: model.trailingStatus)
                 .font(.caption2.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
@@ -551,10 +551,37 @@ private struct RainActivityCompactTrailing: View {
             RainSparkline(buckets: Array(model.forecastBuckets.prefix(8)))
                 .frame(width: 30, height: 12)
         case .ended:
-            Text(model.trailingStatus)
+            RainCompactText(text: model.trailingStatus)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
         }
+    }
+}
+
+private struct RainCompactText: View {
+    let text: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text)
+                .lineLimit(1)
+            VStack(spacing: 0) {
+                ForEach(lines, id: \.self) { line in
+                    Text(line)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var lines: [String] {
+        guard let first = text.firstIndex(where: \.isNumber),
+              let last = text.lastIndex(where: \.isNumber) else { return [text] }
+        return [text[..<first], text[first...last], text[text.index(after: last)...]]
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
     }
 }
 

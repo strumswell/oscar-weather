@@ -176,6 +176,9 @@ final class APIClient: Sendable {
       timezone: "auto",
       forecast_days: forecastDays
     )
+    #if os(iOS)
+    if hourly == nil { query.daily?.append(.sunshine_duration) }
+    #endif
     if !includesCurrent { query.current = nil }
     if forecastDays != ._1 {
       query.minutely_15 = [.temperature_2m, .weathercode, .precipitation]
@@ -251,6 +254,8 @@ final class APIClient: Sendable {
           iconDaily.weathercode?.append(contentsOf: codes.dropFirst(startIndex))
           iconDaily.sunrise?.append(contentsOf: sunrises.dropFirst(startIndex))
           iconDaily.sunset?.append(contentsOf: sunsets.dropFirst(startIndex))
+          iconDaily.sunshine_duration?.append(
+            contentsOf: (bestMatchDaily.sunshine_duration ?? []).dropFirst(startIndex))
 
           iconForecast.daily = iconDaily
           return iconForecast

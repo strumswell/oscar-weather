@@ -71,8 +71,16 @@ struct LocationPreviewSheet: View {
         .safeAreaInset(edge: .bottom) {
             actionBar
         }
+        .ignoresSafeArea(.keyboard)
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
+        .sheet(item: $presentation.sheet) { sheet in
+            if case .hourly(let target) = sheet {
+                HourlyDetailView(initialTarget: target) { actionBar }
+                    .presentationSizing(.page)
+            }
+        }
+        .presentationSizing(.page)
         .environment(weather)
         .environment(previewLocation)
         .environment(presentation)

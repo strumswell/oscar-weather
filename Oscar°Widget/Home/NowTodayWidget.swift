@@ -3,6 +3,7 @@ import WidgetKit
 
 struct NowTodayEntryView: View {
     let entry: HomeEntry
+    var isHourly = false
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -20,27 +21,48 @@ struct NowTodayEntryView: View {
     private var content: some View {
         switch family {
         case .systemMedium:
-            ForecastMediumView(entry: entry)
+            ForecastMediumView(entry: entry, isHourly: isHourly)
         case .systemLarge:
-            ForecastLargeView(entry: entry)
+            ForecastLargeView(entry: entry, isHourly: isHourly)
         default:
-            ForecastSmallView(entry: entry)
+            ForecastSmallView(entry: entry, isHourly: isHourly)
         }
     }
 }
 
 struct ForecastSmallView: View {
     let entry: HomeEntry
+    var isHourly = false
     private var units: Units { SettingService.resolvedUnits }
 
     var body: some View {
         if entry.hasRain {
             rain
+        } else if isHourly {
+            hourly
         } else {
             ForecastCurrentColumn(entry: entry, showsCondition: true)
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+    }
+
+    private var hourly: some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .top, spacing: 4) {
+                ForecastPlaceTitle(entry: entry, font: .subheadline)
+                Spacer(minLength: 0)
+                Text(units.temperatureString(entry.temperatureNow))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .fixedSize()
+                    .widgetAccentable()
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(Text(entry.condition))
+            ForecastHourCurve(entry: entry, count: 3)
+        }
+        .padding(14)
     }
 
     private var rain: some View {
@@ -112,6 +134,7 @@ struct ForecastSmallView: View {
 
 private struct ForecastMediumView: View {
     let entry: HomeEntry
+    let isHourly: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -123,6 +146,8 @@ private struct ForecastMediumView: View {
                 Link(destination: .oscarRadar(entry.cityID)) {
                     ForecastRainBlock(entry: entry, isLarge: false)
                 }
+            } else if isHourly {
+                ForecastHourCurve(entry: entry, count: 5)
             } else {
                 ForecastDayList(days: entry.days, count: 5, compact: true)
             }
@@ -133,9 +158,37 @@ private struct ForecastMediumView: View {
 
 private struct ForecastLargeView: View {
     let entry: HomeEntry
+    let isHourly: Bool
     private var units: Units { SettingService.resolvedUnits }
 
     var body: some View {
+        if isHourly, !entry.hasRain {
+            ViewThatFits(in: .vertical) {
+                hourlyLayout(dayCount: 4)
+                hourlyLayout(dayCount: 3)
+                hourlyLayout(dayCount: 2)
+            }
+        } else {
+            layout
+        }
+    }
+
+    private func hourlyLayout(dayCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                .layoutPriority(2)
+            separator
+            ForecastHourCurve(entry: entry, count: 8)
+                .frame(idealHeight: 104, maxHeight: 140)
+                .layoutPriority(1)
+            separator
+            days(dayCount)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var layout: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
             separator
@@ -330,7 +383,7 @@ private struct ForecastHourStrip: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(hours) { hour in
+            ForEach(hours.prefix(6)) { hour in
                 VStack(spacing: 6) {
                     Text(hour.label)
                         .font(.caption.weight(.semibold))
@@ -428,7 +481,7 @@ struct NowTodayWidget: Widget {
         }
         .contentMarginsDisabled()
         .configurationDisplayName(String(localized: "Vorhersage"))
-        .description(String(localized: "Aktuelle Wetterbedingungen und Temperaturen für heute."))
+        .description(String(localized: "Aktuelles Wetter und Vorhersage. Kündigt sich Regen an, erscheint hier der Regenverlauf."))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

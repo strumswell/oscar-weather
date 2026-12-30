@@ -138,6 +138,8 @@
 		258EE2F62B5EF58100AE942B /* RetryClientMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258EE2EC2B5EF4E900AE942B /* RetryClientMiddleware.swift */; };
 		259623D02A2BD6BF00BA75F6 /* HomeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259623CF2A2BD6BF00BA75F6 /* HomeProvider.swift */; };
 		259623D32A2BD79200BA75F6 /* NowTodayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259623D12A2BD72C00BA75F6 /* NowTodayWidget.swift */; };
+		A7C41E5B9D2F48306B1E7A02 /* HourlyForecastWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C41E5B9D2F48306B1E7A01 /* HourlyForecastWidget.swift */; };
+		A7C41E5B9D2F48306B1E7A03 /* HourlyForecastWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C41E5B9D2F48306B1E7A01 /* HourlyForecastWidget.swift */; };
 		259704E52757D7E800DFCA53 /* AlertListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259704E42757D7E800DFCA53 /* AlertListView.swift */; };
 		2598E9362C7291D2004A9D5E /* CacheMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2598E9352C7291D2004A9D5E /* CacheMiddleware.swift */; };
 		2598E93A2C729273004A9D5E /* CacheMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2598E9352C7291D2004A9D5E /* CacheMiddleware.swift */; };
@@ -888,6 +890,7 @@
 		258EE2EC2B5EF4E900AE942B /* RetryClientMiddleware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetryClientMiddleware.swift; sourceTree = "<group>"; };
 		259623CF2A2BD6BF00BA75F6 /* HomeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeProvider.swift; sourceTree = "<group>"; };
 		259623D12A2BD72C00BA75F6 /* NowTodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowTodayWidget.swift; sourceTree = "<group>"; };
+		A7C41E5B9D2F48306B1E7A01 /* HourlyForecastWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HourlyForecastWidget.swift; sourceTree = "<group>"; };
 		259704E42757D7E800DFCA53 /* AlertListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertListView.swift; sourceTree = "<group>"; };
 		2598E9352C7291D2004A9D5E /* CacheMiddleware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheMiddleware.swift; sourceTree = "<group>"; };
 		25A1C0012F8D000100000001 /* APIContactIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIContactIdentity.swift; sourceTree = "<group>"; };
@@ -1524,6 +1527,7 @@
 			children = (
 				259623CF2A2BD6BF00BA75F6 /* HomeProvider.swift */,
 				259623D12A2BD72C00BA75F6 /* NowTodayWidget.swift */,
+				A7C41E5B9D2F48306B1E7A01 /* HourlyForecastWidget.swift */,
 				DFDA11042FEE000000000001 /* DailyForecastWidget.swift */,
 				DFDA11052FEE000000000001 /* WidgetCityIntent.swift */,
 				8A88ABA983C050FAB0B0E026 /* DailyForecastEntry.swift */,
@@ -3220,6 +3224,7 @@
 				5B7CA5EA5CA94E888E3CADBE /* HomeProvider.swift in Sources */,
 				AE80E6C80CD959DF3768FF47 /* RadarWidget.swift in Sources */,
 				1FAC8EB56525932AF6E88D4D /* NowTodayWidget.swift in Sources */,
+				A7C41E5B9D2F48306B1E7A03 /* HourlyForecastWidget.swift in Sources */,
 				8A9F68C9785CA34F8158565C /* RadarProvider.swift in Sources */,
 				AA4B7CAC5F9EB8EE4501B6C6 /* RainTimelineLockscreenWidget.swift in Sources */,
 				7E9B3DF673B69F4845517280 /* WindLockscreenWidget.swift in Sources */,
@@ -3271,6 +3276,7 @@
 				253F70892950FA0F000BD4C0 /* RadarWidget.swift in Sources */,
 				2512E9592C398CCA004670E4 /* SettingService.swift in Sources */,
 				259623D32A2BD79200BA75F6 /* NowTodayWidget.swift in Sources */,
+				A7C41E5B9D2F48306B1E7A02 /* HourlyForecastWidget.swift in Sources */,
 				DFDA11042FEE000000000002 /* DailyForecastWidget.swift in Sources */,
 				DFDA11052FEE000000000003 /* WidgetCityIntent.swift in Sources */,
 				DFDA11042FEE000000000003 /* TemperatureRangeView.swift in Sources */,
@@ -3739,6 +3745,7 @@
 				EXCLUDED_SOURCE_FILE_NAMES = (
 					HomeProvider.swift,
 					NowTodayWidget.swift,
+					HourlyForecastWidget.swift,
 					DailyForecastEntry.swift,
 					DailyForecastProvider.swift,
 					DailyForecastEntryView.swift,

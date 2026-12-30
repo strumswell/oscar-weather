@@ -4,7 +4,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class EnsembleState {
-    var model: DailyEnsembleModel = .ecmwfIFS025Ensemble
+    var model: DailyEnsembleModel {
+        didSet { UserDefaults.standard.set(model.rawValue, forKey: "ensembleModel") }
+    }
     var selectedIndex = 0
     private(set) var days: [EnsembleDay] = []
     private(set) var isLoading = true
@@ -13,6 +15,10 @@ final class EnsembleState {
     var units: Units { SettingService.shared.units }
 
     @ObservationIgnored private var loadGeneration = 0
+
+    init() {
+        model = DailyEnsembleModel(rawValue: UserDefaults.standard.string(forKey: "ensembleModel") ?? "") ?? .ecmwfIFS025Ensemble
+    }
 
     var selectedDay: EnsembleDay? {
         days.indices.contains(selectedIndex) ? days[selectedIndex] : nil

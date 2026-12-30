@@ -14,6 +14,7 @@ struct NowLayoutSettingsView: View {
         settingsService.arrangementsAreDefault
             && settingsService.headMetricOrder == HeadMetric.allCases
             && settingsService.hiddenHeadMetrics == HeadMetric.defaultHidden
+            && settingsService.windDirectionFormat == .letters
     }
 
     private var metricsFull: Bool {
@@ -59,16 +60,26 @@ struct NowLayoutSettingsView: View {
             Section {
                 ForEach(settingsService.headMetricOrder, id: \.self) { metric in
                     let isHidden = settingsService.hiddenHeadMetrics.contains(metric)
-                    CheckRow(isOn: !isHidden) {
-                        settingsService.hiddenHeadMetrics.formSymmetricDifference([metric])
-                    } label: {
-                        Label { Text(metric.title) } icon: { Image(systemName: metric.systemImage) }
-                            .labelStyle(.settingsIcon(metric.tint))
-                        Spacer()
-                        Text(metric.value(in: weather) ?? "–")
-                            .foregroundStyle(.secondary)
+                    let isDisabled = metricsFull && isHidden
+                    HStack(spacing: 0) {
+                        CheckRow(isOn: !isHidden) {
+                            settingsService.hiddenHeadMetrics.formSymmetricDifference([metric])
+                        } label: {
+                            Label { Text(metric.title) } icon: { Image(systemName: metric.systemImage(in: weather)) }
+                                .labelStyle(.settingsIcon(metric.tint))
+                            Spacer(minLength: metric == .windDirection ? 0 : nil)
+                            if metric != .windDirection {
+                                Text(metric.value(in: weather) ?? "–")
+                                    .foregroundStyle(.secondary)
+                                    .layoutPriority(1)
+                            }
+                        }
+                        if metric == .windDirection {
+                            windDirectionMenu
+                                .opacity(isDisabled ? 0.5 : 1)
+                        }
                     }
-                    .disabled(metricsFull && isHidden)
+                    .disabled(isDisabled)
                 }
                 .onMove { settingsService.headMetricOrder.move(fromOffsets: $0, toOffset: $1) }
             } header: {
@@ -81,11 +92,41 @@ struct NowLayoutSettingsView: View {
         }
     }
 
+    private var windDirectionMenu: some View {
+        @Bindable var settings = settingsService
+        let value = HeadMetric.windDirection.value(in: weather) ?? "–"
+        let direction = weather.forecast.current?.wind_direction_10m ?? 225
+        return Menu {
+            Picker("Windrichtung", selection: $settings.windDirectionFormat) {
+                ForEach(WindDirectionFormat.allCases, id: \.self) { format in
+                    Text(verbatim: format.string(direction))
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: value)
+                Image(systemName: "chevron.up.chevron.down")
+                    .imageScale(.small)
+            }
+            .foregroundStyle(Color.secondary)
+            .padding(.leading, 12)
+            .padding(.vertical, 11)
+            .contentShape(.rect)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .padding(.vertical, -11) // larger tap area without a taller row
+        .accessibilityLabel(Text("Windrichtung"))
+        .accessibilityValue(Text(verbatim: value))
+    }
+
     private func restoreDefault() {
         withAnimation(.snappy) {
             settingsService.resetArrangements()
             settingsService.headMetricOrderRaw = nil
             settingsService.shownHeadMetricsRaw = nil
+            settingsService.windDirectionFormat = .letters
         }
     }
 }

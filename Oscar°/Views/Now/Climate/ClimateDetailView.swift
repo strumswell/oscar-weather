@@ -86,7 +86,7 @@ struct ClimateDetailView: View {
                 ClimateStatRow(label: "Trend", value: trend)
             }
             Divider()
-            ClimateStatRow(label: "Üblich (P10–P90)", value: summary.typicalRangeString(unit))
+            ClimateStatRow(label: "Üblich (8 von 10 Jahren)", value: summary.typicalRangeString(unit))
             Divider()
             ClimateStatRow(
                 label: "Wärmster",

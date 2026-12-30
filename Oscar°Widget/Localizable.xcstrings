@@ -960,40 +960,6 @@
         }
       }
     },
-    "Aktuelle Wetterbedingungen und Temperaturen für heute." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktuelle Wetterbedingungen und Temperaturen für heute."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current conditions and temperatures for today."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conditions actuelles et températures du jour."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün için güncel hava durumu ve sıcaklıklar."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前的天氣狀況和今天的氣溫。"
-          }
-        }
-      }
-    },
     "Aktuelle Windgeschwindigkeit und Windrichtung" : {
       "comment" : "LS Widget Wind Beschreibung",
       "localizations" : {
@@ -1060,6 +1026,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前的紫外線指數，使用 WHO 色階"
+          }
+        }
+      }
+    },
+    "Aktuelles Wetter und die nächsten Stunden. Kündigt sich Regen an, erscheint hier der Regenverlauf." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelles Wetter und die nächsten Stunden. Kündigt sich Regen an, erscheint hier der Regenverlauf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current weather and the next few hours. When rain is on the way, the rain timeline appears here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo actuelle et prochaines heures. Si la pluie approche, son évolution s’affiche ici."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncel hava durumu ve önümüzdeki saatler. Yağmur yaklaşınca yağmur zaman çizelgesi burada görünür."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前天氣和接下來幾小時的預報。快下雨時，這裡會顯示降雨變化。"
+          }
+        }
+      }
+    },
+    "Aktuelles Wetter und Vorhersage. Kündigt sich Regen an, erscheint hier der Regenverlauf." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelles Wetter und Vorhersage. Kündigt sich Regen an, erscheint hier der Regenverlauf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current weather and forecast. When rain is on the way, the rain timeline appears here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo actuelle et prévisions. Si la pluie approche, son évolution s’affiche ici."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncel hava durumu ve tahmin. Yağmur yaklaşınca yağmur zaman çizelgesi burada görünür."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前天氣和預報。快下雨時，這裡會顯示降雨變化。"
           }
         }
       }
@@ -7589,6 +7623,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "氣象站"
+          }
+        }
+      }
+    },
+    "Stundenvorhersage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stundenvorhersage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hourly Forecast"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévisions par heure"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saatlik Tahmin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每小時預報"
           }
         }
       }

@@ -10,7 +10,7 @@ nonisolated final class ForecastSanitizingMiddleware: ClientMiddleware {
     "soil_moisture_0_1cm", "soil_moisture_1_3cm", "soil_moisture_3_9cm",
     "soil_moisture_9_27cm", "soil_moisture_27_81cm",
   ]
-  private static let nullableDaily: Set<String> = ["precipitation_probability_max"]
+  private static let nullableDaily: Set<String> = ["precipitation_probability_max", "sunshine_duration"]
   private static let coreHourly: Set<String> = [
     "temperature_2m", "weathercode", "precipitation", "snowfall", "is_day",
   ]

@@ -53,7 +53,7 @@ struct DailyView: View {
                 precipitation: weather.forecast.daily?.precipitation_sum?[dayPos] ?? 0,
                 precipitationCode: weather.forecast.daily?.weathercode?[dayPos],
                 highestPrecipitation: highestPrecipitation,
-                temperatures: temperatureRow(for: dayPos),
+                temperatures: weather.temperatureRow(for: dayPos),
                 minTemp: temperatureScale.min,
                 maxTemp: temperatureScale.max,
                 units: units,
@@ -96,7 +96,7 @@ struct DailyView: View {
 extension DailyView {
   private func dayAccessibilityLabel(_ dayPos: Int, units: Units) -> String {
     let daily = weather.forecast.daily
-    let row = temperatureRow(for: dayPos)
+    let row = weather.temperatureRow(for: dayPos)
     let timestamp = daily?.time[dayPos] ?? 0
     let date = Date(timeIntervalSince1970: timestamp)
     let precipitation = units.precipitationString(daily?.precipitation_sum?[dayPos] ?? 0, weatherCode: daily?.weathercode?[dayPos])
@@ -139,7 +139,7 @@ extension DailyView {
   }
 
   private var displayedTemperatureScale: (min: Double, max: Double) {
-    let rowTemperatures = displayedDays.map { temperatureRow(for: $0) }
+    let rowTemperatures = displayedDays.map { weather.temperatureRow(for: $0) }
     let allTemperatures = rowTemperatures.flatMap { row in
       [
         row.barLow,
@@ -152,98 +152,6 @@ extension DailyView {
     let maxTemp = allTemperatures.max() ?? 40
 
     return (minTemp, maxTemp)
-  }
-
-  private func temperatureRow(for dayIndex: Int) -> DailyTemperatureRow {
-    let dailyLow = dailyTemperature(weather.forecast.daily?.temperature_2m_min, at: dayIndex) ?? 0
-    let dailyHigh = dailyTemperature(weather.forecast.daily?.temperature_2m_max, at: dayIndex) ?? 0
-
-    guard settingsService.dailyForecastDaytimeTemperaturesEnabled else {
-      return DailyTemperatureRow.dailyOnly(low: dailyLow, high: dailyHigh)
-    }
-
-    guard let timeframeTemperatures = timeframeTemperatures(for: dayIndex) else {
-      return DailyTemperatureRow.dailyOnly(low: dailyLow, high: dailyHigh)
-    }
-
-    switch settingsService.dailyForecastDaytimeTemperatureDisplayMode {
-    case .replaceValues:
-      return DailyTemperatureRow.dailyOnly(
-        low: timeframeTemperatures.low,
-        high: timeframeTemperatures.high
-      )
-    case .overlayOnDailyRange:
-      return DailyTemperatureRow(
-        labelLow: dailyLow,
-        labelHigh: dailyHigh,
-        barLow: dailyLow,
-        barHigh: dailyHigh,
-        focusLow: timeframeTemperatures.low,
-        focusHigh: timeframeTemperatures.high
-      )
-    }
-  }
-
-  private func timeframeTemperatures(for dayIndex: Int) -> (low: Double, high: Double)? {
-    guard let hourlyTimes = weather.forecast.hourly?.time,
-          let hourlyTemperatures = weather.forecast.hourly?.temperature_2m,
-          let interval = daytimeTemperatureInterval(for: dayIndex) else {
-      return nil
-    }
-
-    let intervalTemperatures = zip(hourlyTimes, hourlyTemperatures)
-      .compactMap { timestamp, temperature -> Double? in
-        guard timestamp >= interval.start && timestamp <= interval.end else { return nil }
-        return temperature
-      }
-
-    guard let low = intervalTemperatures.min(),
-          let high = intervalTemperatures.max() else {
-      return nil
-    }
-
-    return (low, high)
-  }
-
-  private func daytimeTemperatureInterval(for dayIndex: Int) -> (start: Double, end: Double)? {
-    switch settingsService.dailyForecastDaytimeTemperatureRangeMode {
-    case .sunriseSunset:
-      guard let sunrise = dailyTemperature(weather.forecast.daily?.sunrise, at: dayIndex),
-            let sunset = dailyTemperature(weather.forecast.daily?.sunset, at: dayIndex),
-            sunrise <= sunset else {
-        return nil
-      }
-
-      return (sunrise, sunset)
-    case .customHours:
-      guard let dayTimestamp = dailyTemperature(weather.forecast.daily?.time, at: dayIndex) else {
-        return nil
-      }
-
-      let timeZone = weather.forecast.locationTimeZone
-      var calendar = Calendar(identifier: .gregorian)
-      calendar.timeZone = timeZone
-
-      let dayDate = Date(timeIntervalSince1970: TimeInterval(dayTimestamp))
-      let startHour = settingsService.dailyForecastDaytimeCustomStartHour
-      let endHour = settingsService.dailyForecastDaytimeCustomEndHour
-
-      guard let startDate = calendar.date(bySettingHour: startHour, minute: 0, second: 0, of: dayDate),
-            let endDate = calendar.date(bySettingHour: endHour, minute: 0, second: 0, of: dayDate),
-            startDate <= endDate else {
-        return nil
-      }
-
-      return (startDate.timeIntervalSince1970, endDate.timeIntervalSince1970)
-    }
-  }
-
-  private func dailyTemperature(_ values: [Double]?, at index: Int) -> Double? {
-    guard let values, values.indices.contains(index) else {
-      return nil
-    }
-
-    return values[index]
   }
 
   func getWeatherIcon(pos: Int) -> String {
@@ -271,13 +179,13 @@ extension DailyView {
 
   private func opensDetails(_ day: Int) -> Bool {
     guard let lastHour = weather.forecast.hourly?.time.last,
-          let dayStart = dailyTemperature(weather.forecast.daily?.time, at: day) else { return false }
+          let dayStart = weather.forecast.daily?.time[safe: day] else { return false }
     return dayStart + 12 * 3_600 <= lastHour
   }
 
   private func presentDetails(day: Int) {
     guard hasDays else { return }
-    let noon = day == displayedDays.lowerBound ? nil : dailyTemperature(weather.forecast.daily?.time, at: day).map {
+    let noon = day == displayedDays.lowerBound ? nil : weather.forecast.daily?.time[safe: day].map {
       Date(timeIntervalSince1970: $0 + 12 * 3_600)
     }
     presentation.present(.hourly(noon))

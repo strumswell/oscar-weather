@@ -1,8 +1,15 @@
 import Foundation
 
-extension Components.Schemas.CurrentWeather {
-    public func getWindDirection() -> String {
-        compassDirection(wind_direction_10m)
+enum WindDirectionFormat: String, CaseIterable {
+    case letters, lettersAndDegrees, degrees
+
+    func string(_ direction: Double) -> String {
+        let degrees = "\(Int(direction.rounded()) % 360)°"
+        return switch self {
+        case .letters: compassDirection(direction)
+        case .lettersAndDegrees: "\(compassDirection(direction)) \(degrees)"
+        case .degrees: degrees
+        }
     }
 }
 

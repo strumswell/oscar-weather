@@ -14,6 +14,7 @@ struct LocationsView: View {
     @State private var isSearchInFlight = false
     @State private var isMapPresented = false
     @State private var isSearchPresented = false
+    @FocusState private var isSearchFocused: Bool
     @State private var isSorting = false
     @State private var candidate: LocationCandidate?
     @State private var editTarget: LocationEditTarget?
@@ -89,6 +90,7 @@ struct LocationsView: View {
                 }
         }
         .searchable(text: $searchText, isPresented: $isSearchPresented, placement: .navigationBarDrawer)
+        .searchFocused($isSearchFocused)
         .searchPresentationToolbarBehavior(horizontalSizeClass == .regular ? .avoidHidingContent : .automatic)
         .onChange(of: isSearchPresented) { _, presented in
             if presented {
@@ -356,6 +358,7 @@ struct LocationsView: View {
 
     private func preview(_ result: Components.Schemas.Location) {
         guard let lat = result.latitude, let lon = result.longitude else { return }
+        isSearchFocused = false
         candidate = LocationCandidate(
             name: result.displayName,
             detail: result.detailLine,

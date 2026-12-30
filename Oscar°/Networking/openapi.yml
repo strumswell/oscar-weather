@@ -206,6 +206,7 @@ paths:
                 - weathercode
                 - sunrise
                 - sunset
+                - sunshine_duration
                 - windspeed_10m_max
                 - windgusts_10m_max
                 - winddirection_10m_dominant
@@ -1913,6 +1914,10 @@ components:
           type: array
           items:
             type: number
+        sunshine_duration:
+          type: [array, null]
+          items:
+            type: [number, null]
         windspeed_10m_max:
           type: array
           items:

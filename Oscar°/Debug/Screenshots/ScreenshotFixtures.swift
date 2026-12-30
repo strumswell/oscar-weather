@@ -227,6 +227,11 @@ enum ScreenshotFixtures {
             ),
             "sunrise": dailyTimes.map { $0 + 5 * 3600 },
             "sunset": dailyTimes.map { $0 + 21.5 * 3600 },
+            "sunshine_duration": byStory(
+                rain: [1.5, 3.2, 7.4, 11.8, 13.6, 9.1, 2.6, 11.3, 13.9, 6.7, 10.2, 8.4],
+                sunny: [14.2, 14.5, 12.8, 14.1, 14.6, 12.9, 9.7, 12.4, 14.3, 14.4, 12.7, 14.2],
+                showers: [4.8, 5.6, 9.3, 7.1, 12.2, 12.5, 5.1, 9.6, 13.8, 6.9, 12.1, 9.4]
+            ).map { $0 * 3600 },
         ]
 
         return [

@@ -155,6 +155,12 @@ final class HourlyTimelineModel {
         return AtmosphereWeatherMapper.interpolatedValue(at: scrubTime, times: times, values: values)
     }
 
+    var scrubbedWindDirection: Double? {
+        guard hasData, let first = times.first else { return nil }
+        let index = Int(((scrubTime - first) / 3_600).rounded())
+        return winddirection.indices.contains(index) ? winddirection[index] : nil
+    }
+
     var units: Units { SettingService.shared.units }
 
     func layout(for lens: HourlyLens) -> HourlyLensLayout {

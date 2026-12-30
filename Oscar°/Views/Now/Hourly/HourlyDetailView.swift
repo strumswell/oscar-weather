@@ -1,13 +1,19 @@
 import SwiftUI
 
-struct HourlyDetailView: View {
-    var initialTarget: Date? = nil
+struct HourlyDetailView<BottomBar: View>: View {
+    let initialTarget: Date?
+    let bottomBar: BottomBar
 
     @Environment(Weather.self) private var weather: Weather
     @Environment(\.dismiss) private var dismiss
 
     @State private var model = HourlyTimelineModel()
     @State private var ensembleDate: Date?
+
+    init(initialTarget: Date? = nil, @ViewBuilder bottomBar: () -> BottomBar = { EmptyView() }) {
+        self.initialTarget = initialTarget
+        self.bottomBar = bottomBar()
+    }
 
     var body: some View {
         NavigationStack {
@@ -22,6 +28,8 @@ struct HourlyDetailView: View {
                     )
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { insetBar }
+            .ignoresSafeArea(.keyboard)
             .navigationTitle("Stündlich")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -39,17 +47,13 @@ struct HourlyDetailView: View {
             }
             .navigationDestination(item: $ensembleDate) { date in
                 EnsembleView(initialDate: date)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { insetBar }
+                    .ignoresSafeArea(.keyboard)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button(role: .close, action: finish)
                         }
                     }
-            }
-            .onAppear {
-                model.update(from: weather)
-                if let initialTarget {
-                    model.scrub(to: initialTarget.timeIntervalSince1970)
-                }
             }
             .onChange(of: weather.lastUpdated) { _, _ in
                 model.update(from: weather)
@@ -58,7 +62,18 @@ struct HourlyDetailView: View {
                 model.update(from: weather)
             }
         }
+        .onAppear {
+            model.update(from: weather)
+            if let initialTarget {
+                model.scrub(to: initialTarget.timeIntervalSince1970)
+            }
+        }
         .preferredColorScheme(.dark)
+    }
+
+    // The VStack keeps the inset at zero height without a bar; a bare EmptyView would fill the page.
+    private var insetBar: some View {
+        VStack(spacing: 0) { bottomBar }
     }
 
     private func finish() {

@@ -9,6 +9,7 @@ struct ForecastHour: Identifiable {
     let label: String
     let icon: String
     let temperature: Double
+    let precipitation: Double
 }
 
 struct HomeEntry: TimelineEntry {
@@ -37,7 +38,7 @@ final class HomeProvider: PlaceTimelineSource {
     let refreshMinutes = 30
 
     func placeholder(in context: Context) -> HomeEntry {
-        .rainSample
+        .drySample
     }
 
     func entries(for place: WidgetPlace, family: WidgetFamily) async throws -> [HomeEntry] {
@@ -86,7 +87,7 @@ final class HomeProvider: PlaceTimelineSource {
         return entries
     }
 
-    private static func hours(
+    static func hours(
         from weather: Operations.getForecast.Output.Ok.Body.jsonPayload,
         after date: Date
     ) -> [ForecastHour] {
@@ -94,18 +95,25 @@ final class HomeProvider: PlaceTimelineSource {
         let temperatures = weather.hourly?.temperature_2m ?? []
         let codes = weather.hourly?.weathercode ?? []
         let isDay = weather.hourly?.is_day ?? []
+        let precipitation = weather.hourly?.precipitation ?? []
+        let snowfall = weather.hourly?.snowfall ?? []
         let start = times.firstIndex { $0 > date.timeIntervalSince1970 } ?? times.count
-        let end = min(start + 6, times.count, temperatures.count, codes.count, isDay.count)
+        let end = min(start + 8, times.count, temperatures.count, codes.count, isDay.count)
         guard start < end else { return [] }
         return (start..<end).map { index in
-            ForecastHour(
+            let rain = precipitation[safe: index] ?? 0
+            let code = HourlyFormatting.weatherCode(
+                codes[index], precipitation: rain, snowfall: snowfall[safe: index]
+            )
+            return ForecastHour(
                 id: index,
                 label: SettingService.formattedHour(
                     Date(timeIntervalSince1970: times[index]),
                     timeZone: weather.locationTimeZone
                 ),
-                icon: WeatherSymbol.sfSymbol(weathercode: codes[index], isDay: isDay[index] > 0),
-                temperature: temperatures[index]
+                icon: WeatherSymbol.sfSymbol(weathercode: code, isDay: isDay[index] > 0),
+                temperature: temperatures[index],
+                precipitation: rain
             )
         }
     }
@@ -115,6 +123,14 @@ extension HomeEntry {
     static var drySample: HomeEntry {
         sample(
             rain: Array(repeating: 0, count: RainNowcastSummary.maxBars),
+            temperature: 7, icon: "cloud.sun.fill", weathercode: 2, gradient: .calmDay
+        )
+    }
+
+    static var rainLaterSample: HomeEntry {
+        sample(
+            rain: Array(repeating: 0, count: RainNowcastSummary.maxBars),
+            hourlyRain: [0, 0, 0.4, 1.2, 0.6, 0.2, 0, 0],
             temperature: 7, icon: "cloud.sun.fill", weathercode: 2, gradient: .calmDay
         )
     }
@@ -129,6 +145,7 @@ extension HomeEntry {
 
     private static func sample(
         rain: [Double],
+        hourlyRain: [Double] = Array(repeating: 0, count: 8),
         temperature: Double,
         icon: String,
         weathercode: Int,
@@ -137,17 +154,18 @@ extension HomeEntry {
         let now = Date.now
         let points = RainNowcastSummary.samplePoints(rain, now: now)
         let rainingNow = rain[0] > 0
-        let hourIcons = ["cloud.sun.fill", "cloud.sun.fill", "cloud.fill", "cloud.fill", "cloud.moon.fill", "cloud.moon.fill"]
-        let hourTemperatures: [Double] = [8, 7, 6, 5, 5, 4]
+        let hourIcons = ["cloud.sun.fill", "cloud.sun.fill", "cloud.fill", "cloud.fill", "cloud.moon.fill", "cloud.moon.fill", "cloud.moon.fill", "cloud.moon.fill"]
+        let hourTemperatures: [Double] = [8, 7, 6, 5, 5, 4, 4, 3]
         let hours = hourIcons.indices.map { index in
             ForecastHour(
                 id: index,
                 label: SettingService.formattedHour(now.addingTimeInterval(Double(index + 1) * 3600)),
-                icon: hourIcons[index],
-                temperature: hourTemperatures[index]
+                icon: hourlyRain[index] > 0 ? "cloud.rain.fill" : hourIcons[index],
+                temperature: hourTemperatures[index],
+                precipitation: hourlyRain[index]
             )
         }
-        let dayIcons = ["cloud.rain.fill", "cloud.fill", "cloud.sun.fill", "sun.max.fill", "cloud.sun.fill"]
+        let dayIcons = [rain.contains { $0 > 0 } ? "cloud.rain.fill" : icon, "cloud.fill", "cloud.sun.fill", "sun.max.fill", "cloud.sun.fill"]
         let dayLows: [Double] = [3, 2, 4, 1, 2]
         let dayHighs: [Double] = [9, 8, 10, 6, 7]
         let days = dayIcons.indices.map { index in

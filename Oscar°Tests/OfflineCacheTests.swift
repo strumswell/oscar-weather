@@ -415,6 +415,41 @@ struct SyncedForecastTests {
         #expect(current(forecast, 3 * 3_600)?.is_day == 1)
     }
 
+    @Test
+    func nextSunEventFollowsTheDay() {
+        var forecast = payload()
+        func event(_ seconds: Double) -> (kind: HourlySunEventItem.Kind, date: Date)? {
+            forecast.nextSunEvent(after: Date(timeIntervalSince1970: start + seconds))
+        }
+        let day = 86_400.0
+        let sunrise = 8 * 3_600.0
+        let sunset = 16 * 3_600.0
+        forecast.daily = .init(
+            time: [start, start + day],
+            sunrise: [start + sunrise, start + day + sunrise + 60],
+            sunset: [start + sunset, start + day + sunset + 60]
+        )
+        for (seconds, kind, expected) in [
+            (3_600, .sunrise, sunrise),
+            (sunrise, .sunset, sunset),
+            (12 * 3_600, .sunset, sunset),
+            (sunset, .sunrise, day + sunrise + 60),
+            (20 * 3_600, .sunrise, day + sunrise + 60),
+        ] as [(Double, HourlySunEventItem.Kind, Double)] {
+            #expect(event(seconds)?.kind == kind)
+            #expect(event(seconds)?.date == Date(timeIntervalSince1970: start + expected))
+        }
+        #expect(event(2 * day) == nil)
+        #expect(event(-day) == nil)
+
+        forecast.daily = .init(time: [start, start + day], sunrise: [start, start + day], sunset: [start + day, start + 2 * day])
+        #expect(event(3_600) == nil)
+        forecast.daily = .init(time: [start, start + day], sunrise: [start, start + day], sunset: [start, start + day])
+        #expect(event(3_600) == nil)
+        forecast.daily = nil
+        #expect(event(3_600) == nil)
+    }
+
     @Test(arguments: [(0, 0.0), (3_600, 0), (19_800, 1_800), (20_700, 2_700), (-12_600, -1_800)])
     func hoursAreCorrectedInPartialHourZones(utcOffset: Int, shift: Double) {
         #expect(APIClient.trueHours([start, start + 3_600], utcOffset: utcOffset) == [start + shift, start + 3_600 + shift])
@@ -536,6 +571,27 @@ struct WeatherReuseTests {
         #expect(!weather.canReuseAir(at: place))
         let today = weather.forecast.dayIndex(at: DeviceClock.now)
         #expect(weather.forecast.daily?.temperature_2m_max?[safe: today] == 20)
+    }
+
+    @Test
+    func dailyMetricsUseTodayInOldData() throws {
+        let weather = Weather()
+        var old = try forecast(daysAgo: 1)
+        weather.setForecast(old)
+        for metric in [HeadMetric.highLow, .rainToday, .sunshine] {
+            #expect(metric.value(in: weather) == nil)
+        }
+        old.daily?.temperature_2m_min = [1, 2, 3, 4]
+        old.daily?.precipitation_sum = [5, 0, 5, 5]
+        old.daily?.sunshine_duration = [3_600, 0, 3_600, 3_600]
+        weather.setForecast(old)
+        #expect(weather.todayTemperatures?.labelHigh == 20)
+        #expect(weather.todayTemperatures?.labelLow == 2)
+        #expect(HeadMetric.rainToday.value(in: weather) == SettingService.shared.units.precipitationString(0))
+        #expect(HeadMetric.sunshine.value(in: weather)?.hasPrefix("0") == true)
+        old.daily?.sunshine_duration = [3_600, nil, 3_600, 3_600]
+        weather.setForecast(old)
+        #expect(HeadMetric.sunshine.value(in: weather) == nil)
     }
 
     @Test
@@ -824,6 +880,35 @@ struct WidgetEntryDateTests {
         let handover = trueTime(dates[radarDates.count]).timeIntervalSince1970
         let firstLater = try #require(later.first)
         #expect(firstLater - handover <= 3_601)
+    }
+
+    @Test(arguments: [(24, 8), (5, 4), (1, 0)])
+    func widgetHoursStartWithTheNextFullHour(available: Int, expected: Int) {
+        let weather = Operations.getForecast.Output.Ok.Body.jsonPayload(
+            hourly: .init(
+                time: (0..<available).map { start + Double($0) * 3_600 },
+                temperature_2m: (0..<available).map { Double($0) },
+                precipitation: (0..<available).map { Double($0) / 10 },
+                weathercode: Array(repeating: 3, count: available),
+                is_day: Array(repeating: 1, count: available)
+            )
+        )
+        let hours = HomeProvider.hours(from: weather, after: Date(timeIntervalSince1970: start + 1_800))
+        #expect(hours.count == expected)
+        #expect(hours.allSatisfy { $0.temperature == Double($0.id) && $0.precipitation == Double($0.id) / 10 })
+        #expect(hours.first?.id ?? 1 == 1)
+        #expect(hours.allSatisfy { $0.icon == WeatherSymbol.sfSymbol(weathercode: 51, isDay: true) })
+    }
+
+    @Test(arguments: [[5.0], [5, 5, 5], [2, 2, 22, 22, 3], [-3, -2, 0, 2]])
+    func hourCurveStaysBetweenItsPoints(temperatures: [Double]) {
+        let curve = HourCurve(temperatures: temperatures, top: 20, bottom: 80)
+        for position in stride(from: 0, through: CGFloat(temperatures.count - 1), by: 0.05) {
+            let ends = [curve.y(at: position.rounded(.down)), curve.y(at: position.rounded(.up))]
+            #expect((20...80).contains(curve.y(at: position)))
+            #expect(curve.y(at: position) >= ends.min()! - 0.001 && curve.y(at: position) <= ends.max()! + 0.001)
+        }
+        if Set(temperatures).count == 1 { #expect(curve.y(at: 0) == 50) }
     }
 
     @Test

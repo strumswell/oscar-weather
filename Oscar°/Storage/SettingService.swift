@@ -99,6 +99,9 @@ final class SettingService {
     var shownHeadMetricsRaw: [String]? {
         didSet { UserDefaults.standard.set(shownHeadMetricsRaw, forKey: "shownHeadMetrics") }
     }
+    var windDirectionFormat: WindDirectionFormat {
+        didSet { UserDefaults.standard.set(windDirectionFormat.rawValue, forKey: "windDirectionFormat") }
+    }
     var favoriteStationIDs: [String] {
         didSet {
             Self.defaults.set(favoriteStationIDs, forKey: "favoriteStationIDs")
@@ -223,6 +226,7 @@ final class SettingService {
         headMetricOrderRaw = UserDefaults.standard.stringArray(forKey: "headMetricOrder")
         Self.migrateHiddenHeadMetricsIfNeeded()
         shownHeadMetricsRaw = UserDefaults.standard.stringArray(forKey: "shownHeadMetrics")
+        windDirectionFormat = WindDirectionFormat(rawValue: UserDefaults.standard.string(forKey: "windDirectionFormat") ?? "") ?? .letters
         let favoriteStations = Self.defaults.stringArray(forKey: "favoriteStationIDs")
             ?? UserDefaults.standard.stringArray(forKey: "favoriteStationIDs") ?? []
         Self.defaults.set(favoriteStations, forKey: "favoriteStationIDs")
