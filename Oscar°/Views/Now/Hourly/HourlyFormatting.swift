@@ -46,6 +46,14 @@ enum HourlyFormatting {
     return Double(WeatherConditionLabel.code(Int(wet), radarKind: radarKind))
   }
 
+  static func codeWithoutTrace(_ code: Double, precipitation: Double?) -> Double {
+    guard precipitation == 0 else { return code }
+    switch Int(code) {
+    case 51...55, 61...65, 68...86: return 3
+    default: return code
+    }
+  }
+
   static func weatherIconName(weatherCode: Double, isDay: Double) -> String {
     let base: String
     switch weatherCode {

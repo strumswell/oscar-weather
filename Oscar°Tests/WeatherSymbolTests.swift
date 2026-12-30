@@ -31,4 +31,16 @@ struct WeatherSymbolTests {
         #expect(WeatherSymbol.sfSymbol(weathercode: 73, isDay: 1, isRaining: true, precipitation: 0) == "cloud.snow.fill")
         #expect(WeatherSymbol.sfSymbol(weathercode: 95, isDay: 1, isRaining: true, precipitation: 0) == "cloud.bolt.rain.fill")
     }
+
+    @Test
+    func zeroPrecipitationTurnsRainAndSnowCodesIntoClouds() {
+        for code in [51.0, 61, 73, 80, 86] {
+            #expect(HourlyFormatting.codeWithoutTrace(code, precipitation: 0) == 3)
+            #expect(HourlyFormatting.codeWithoutTrace(code, precipitation: 0.1) == code)
+            #expect(HourlyFormatting.codeWithoutTrace(code, precipitation: nil) == code)
+        }
+        for code in [0.0, 2, 45, 56, 57, 66, 67, 95, 99] {
+            #expect(HourlyFormatting.codeWithoutTrace(code, precipitation: 0) == code)
+        }
+    }
 }

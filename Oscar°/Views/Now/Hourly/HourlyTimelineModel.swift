@@ -54,9 +54,10 @@ final class HourlyTimelineModel {
     var domain: ClosedRange<Double> { (times.first ?? 0)...(times.last ?? 1) }
 
     private(set) var dayWindow: ClosedRange<Double>?
+    var windowHours = 24.0
 
     var windowSeconds: Double {
-        guard let dayWindow else { return 24 * 3_600 }
+        guard let dayWindow else { return windowHours * 3_600 }
         return dayWindow.upperBound - dayWindow.lowerBound
     }
 

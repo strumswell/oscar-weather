@@ -46,15 +46,29 @@ extension HourlyTimelineModel {
         units.temperatureString(sample(temperature))
     }
 
+    func dayCode(at index: Int) -> Double? {
+        guard let code = weathercode[safe: index] else { return nil }
+        let amount = precipitation[safe: index]
+        return HourlyFormatting.codeWithoutTrace(
+            HourlyFormatting.weatherCode(
+                code,
+                precipitation: amount,
+                snowfall: snowy[safe: index],
+                radarKind: radarKinds[safe: index] ?? nil),
+            precipitation: amount)
+    }
+
     var conditionLabel: String {
         guard hasData, let first = times.first else { return "" }
+        let index = Int(((scrubTime - first) / 3_600).rounded())
+        if dayWindow != nil, let code = dayCode(at: index) {
+            return WeatherConditionLabel.text(for: Int(code))
+        }
         var code = Int(nearestValue(in: weathercode) ?? 0)
         if code < 51 || code > 99, precipitationRate >= 0.1 {
             code = (sample(snowy) ?? 0) > 0 ? 71 : 61
         }
-        let index = Int(((scrubTime - first) / 3_600).rounded())
-        let kind = radarKinds.indices.contains(index) ? radarKinds[index] : nil
-        return WeatherConditionLabel.text(for: WeatherConditionLabel.code(code, radarKind: kind))
+        return WeatherConditionLabel.text(for: WeatherConditionLabel.code(code, radarKind: radarKinds[safe: index] ?? nil))
     }
 
     var precipitationRate: Double {

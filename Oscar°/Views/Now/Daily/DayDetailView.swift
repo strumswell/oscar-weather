@@ -16,19 +16,10 @@ struct DayDetailView: View {
 
             LensPicker(model: model, selection: $lens)
 
-            Button {
+            MoreButton {
                 presentation.present(.hourly(Date(timeIntervalSince1970: model.scrubTime)))
-            } label: {
-                HStack(spacing: 2) {
-                    Text("Stündlich")
-                    Image(systemName: "chevron.forward")
-                        .imageScale(.small)
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .contentShape(Rectangle().inset(by: -10))
             }
-            .buttonStyle(.plain)
+            .accessibilityHint(Text("Öffnet die stündliche Vorhersage für diesen Tag"))
         }
         .onChange(of: day, initial: true) { load() }
         .onChange(of: weather.lastUpdated) { load() }
@@ -45,12 +36,31 @@ private struct DayChart: View {
     let lens: HourlyLens
 
     @State private var width: CGFloat = 1
+    @State private var idleSince: Date? = .now
+    @State private var showsReadout = true
 
     var body: some View {
-        HourlyTimelineStrip(model: model, lens: lens)
+        HourlyTimelineStrip(model: model, lens: lens, showsReadout: showsReadout)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = max($0, 1) }
-            .gesture(HorizontalPan { x in model.scrub(to: time(at: x)) })
-            .onTapGesture { location in model.glide(to: time(at: location.x)) }
+            .gesture(HorizontalPan(
+                onChange: { x in
+                    idleSince = nil
+                    model.scrub(to: time(at: x))
+                },
+                onEnd: { idleSince = .now }
+            ))
+            .onTapGesture { location in
+                idleSince = .now
+                model.glide(to: time(at: location.x))
+            }
+            .onChange(of: lens) { idleSince = .now }
+            .task(id: idleSince) {
+                showsReadout = true
+                guard idleSince != nil else { return }
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                showsReadout = false
+            }
     }
 
     private func time(at x: CGFloat) -> Double {
@@ -61,6 +71,7 @@ private struct DayChart: View {
 
 private struct HorizontalPan: UIGestureRecognizerRepresentable {
     let onChange: (CGFloat) -> Void
+    let onEnd: () -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
         Coordinator()
@@ -73,8 +84,11 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
-        guard recognizer.state == .began || recognizer.state == .changed else { return }
-        onChange(context.converter.localLocation.x)
+        switch recognizer.state {
+        case .began, .changed: onChange(context.converter.localLocation.x)
+        case .ended, .cancelled: onEnd()
+        default: break
+        }
     }
 
     @MainActor

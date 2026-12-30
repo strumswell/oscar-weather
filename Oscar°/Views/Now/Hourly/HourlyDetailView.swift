@@ -118,6 +118,9 @@ private struct HourlyContent: View {
             }
             .padding(.bottom, 10)
         }
+        .onGeometryChange(for: Bool.self, of: { $0.size.width >= 600 }) { isWide in
+            model.windowHours = isWide && UIDevice.current.userInterfaceIdiom == .pad ? 48 : 24
+        }
         .accessibilityIdentifier("hourly.detail")
         .animation(Self.stageTween, value: snapshot)
         .environment(\.cardTint, AtmosphereSampler.cardFill(snapshot: snapshot))

@@ -3,6 +3,7 @@ import SwiftUI
 struct HourlyTimelineStrip: View {
     let model: HourlyTimelineModel
     let lens: HourlyLens
+    var showsReadout = true
 
     @State private var isDragging = false
     @State private var readoutSize: CGSize = .zero
@@ -20,6 +21,7 @@ struct HourlyTimelineStrip: View {
 
         GeometryReader { geometry in
             let width = max(geometry.size.width, 1)
+            let isOnLeft = isReadoutOnLeft(width: width)
             Canvas { context, size in
                 draw(
                     context: &context,
@@ -53,13 +55,13 @@ struct HourlyTimelineStrip: View {
                 isEnabled: model.dayWindow == nil
             )
             .overlay(alignment: .topLeading) {
-                if model.dayWindow == nil {
-                    HourlyReadoutBox(model: model, layout: layout)
-                        .onGeometryChange(for: CGSize.self, of: { $0.size }) { readoutSize = $0 }
-                        .offset(x: readoutX(width: width), y: 22)
-                        .animation(.snappy(duration: 0.25), value: readoutOnLeft)
-                        .allowsHitTesting(false)
-                }
+                HourlyReadoutBox(model: model, layout: layout)
+                    .onGeometryChange(for: CGSize.self, of: { $0.size }) { readoutSize = $0 }
+                    .opacity(showsReadout ? 1 : 0)
+                    .animation(.easeOut(duration: 0.3), value: showsReadout)
+                    .offset(x: readoutX(width: width, isOnLeft: isOnLeft), y: 22)
+                    .animation(readoutSize == .zero ? nil : .snappy(duration: 0.25), value: isOnLeft)
+                    .allowsHitTesting(false)
             }
         }
         .onChange(of: model.scrubTime) { old, new in
@@ -74,8 +76,20 @@ struct HourlyTimelineStrip: View {
         }
     }
 
-    private func readoutX(width: CGFloat) -> CGFloat {
-        readoutOnLeft ? max(width / 2 - 10 - readoutSize.width, 2) : width / 2 + 10
+    private func headX(width: CGFloat) -> CGFloat {
+        CGFloat((model.scrubTime - model.windowStart) / model.windowSeconds) * width
+    }
+
+    private func isReadoutOnLeft(width: CGFloat) -> Bool {
+        guard model.dayWindow != nil else { return readoutOnLeft }
+        let headX = headX(width: width)
+        let neededRoom = readoutSize.width + 12
+        return headX >= neededRoom || headX + neededRoom > width
+    }
+
+    private func readoutX(width: CGFloat, isOnLeft: Bool) -> CGFloat {
+        let headX = headX(width: width)
+        return isOnLeft ? max(headX - 10 - readoutSize.width, 2) : headX + 10
     }
 
     private struct ChartFrame {
@@ -380,7 +394,8 @@ struct HourlyTimelineStrip: View {
         if frame.showsDay, lens == .overview {
             let iconSize = min(20, hourWidth - 3)
             var icons: [String: GraphicsContext.ResolvedImage] = [:]
-            for index in frame.firstIndex...frame.lastIndex where index < model.weathercode.count {
+            for index in frame.firstIndex...frame.lastIndex {
+                guard let code = model.dayCode(at: index) else { continue }
                 let iconX = frame.x(model.times[index])
                 guard iconX - iconSize / 2 >= 0, iconX + iconSize / 2 <= frame.width else { continue }
                 let lineTop = layout.lines
@@ -388,11 +403,6 @@ struct HourlyTimelineStrip: View {
                     .map { frame.yOf($0.values[index]) }
                     .min() ?? frame.chartHeight / 2
                 let isDay = index < model.isDay.count ? model.isDay[index] : 1
-                let code = HourlyFormatting.weatherCode(
-                    model.weathercode[index],
-                    precipitation: index < model.precipitation.count ? model.precipitation[index] : nil,
-                    snowfall: index < model.snowy.count ? model.snowy[index] : nil,
-                    radarKind: index < model.radarKinds.count ? model.radarKinds[index] : nil)
                 let name = HourlyFormatting.weatherIconName(weatherCode: code, isDay: isDay)
                 let icon = icons[name] ?? context.resolve(Image(name))
                 icons[name] = icon
@@ -507,9 +517,7 @@ struct HourlyTimelineStrip: View {
         let midnightWidth = tickLabel(calendar.startOfDay(for: tickDate)).measure(in: CGSize(width: 200, height: 20)).width
         let tickSpacing = frame.width * CGFloat(tickHours) * 3_600 / CGFloat(frame.windowSeconds)
         let labelHours = midnightWidth + 6 > tickSpacing ? 6 : tickHours
-        var guardCounter = 0
-        while tickDate.timeIntervalSince1970 < frame.windowStart + frame.windowSeconds, guardCounter < 16 {
-            guardCounter += 1
+        while tickDate.timeIntervalSince1970 < frame.windowStart + frame.windowSeconds {
             let tickX = frame.x(tickDate.timeIntervalSince1970)
             let hour = calendar.component(.hour, from: tickDate)
             let inData = tickDate.timeIntervalSince1970 >= model.domain.lowerBound - 1_800
