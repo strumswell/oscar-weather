@@ -116,6 +116,17 @@ private struct StationRow: View {
 
 extension Weather {
     var headStation: Components.Schemas.NearbyStation? {
-        stations.head(favorites: SettingService.shared.favoriteStationIDs)
+        chosenStation ?? stations.head(favorites: SettingService.shared.favoriteStationIDs)
+    }
+
+    var chosenStation: Components.Schemas.NearbyStation? {
+        stations.first { SettingService.shared.chosenStationIDs.contains($0.id) }
+    }
+
+    // nil goes back to the favorite or nearest station. Choices for other places stay.
+    func chooseStation(_ id: String?) {
+        let nearby = Set(stations.map(\.id))
+        SettingService.shared.chosenStationIDs = SettingService.shared.chosenStationIDs.filter { !nearby.contains($0) }
+            + [id].compactMap(\.self)
     }
 }

@@ -109,6 +109,9 @@ final class SettingService {
             nc.post(name: .watchSettingsDidChange, object: nil)
         }
     }
+    var chosenStationIDs: [String] {
+        didSet { UserDefaults.standard.set(chosenStationIDs, forKey: "chosenStationIDs") }
+    }
     var mapBasemapStyleRaw: String {
         didSet { Self.defaults.set(mapBasemapStyleRaw, forKey: "mapBasemapStyle") }
     }
@@ -231,6 +234,7 @@ final class SettingService {
             ?? UserDefaults.standard.stringArray(forKey: "favoriteStationIDs") ?? []
         Self.defaults.set(favoriteStations, forKey: "favoriteStationIDs")
         favoriteStationIDs = favoriteStations
+        chosenStationIDs = UserDefaults.standard.stringArray(forKey: "chosenStationIDs") ?? []
         mapBasemapStyleRaw = Self.defaults.string(forKey: "mapBasemapStyle") ?? MapBasemapStyle.fiord.rawValue
         timeFormatPreference = TimeFormatPreference(
             rawValue: Self.defaults.string(forKey: Self.timeFormatPreferenceKey) ?? ""

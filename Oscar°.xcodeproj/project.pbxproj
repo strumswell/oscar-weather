@@ -321,6 +321,7 @@
 		5C22EE0830A1000000000001 /* RadarSnapshotRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD60000B2FE4000000000004 /* RadarSnapshotRenderer.swift */; };
 		5C22EE0A30A1000000000002 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EE0930A1000000000002 /* SnapshotHelper.swift */; };
 		5C22EE0C30A1000000000002 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EE0B30A1000000000002 /* ScreenshotTests.swift */; };
+		5C22EF0130A2000000000077 /* HeadMetricStationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EF0530A2000000000077 /* HeadMetricStationTests.swift */; };
 		5C22EF0130A2000000000001 /* UnitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EF0530A2000000000001 /* UnitsTests.swift */; };
 		5C22EF0230A2000000000001 /* WeatherLoadingQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EF0630A2000000000001 /* WeatherLoadingQueryTests.swift */; };
 		5C22EF0330A2000000000001 /* PollenSeverityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C22EF0730A2000000000001 /* PollenSeverityTests.swift */; };
@@ -995,6 +996,7 @@
 		5C22EE0B30A1000000000002 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		5C22EE0D30A1000000000002 /* Oscar°UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Oscar°UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C22EF0430A2000000000001 /* Oscar°Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Oscar°Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C22EF0530A2000000000077 /* HeadMetricStationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadMetricStationTests.swift; sourceTree = "<group>"; };
 		5C22EF0530A2000000000001 /* UnitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitsTests.swift; sourceTree = "<group>"; };
 		5C22EF0630A2000000000001 /* WeatherLoadingQueryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherLoadingQueryTests.swift; sourceTree = "<group>"; };
 		5C22EF0730A2000000000001 /* PollenSeverityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PollenSeverityTests.swift; sourceTree = "<group>"; };
@@ -1830,6 +1832,7 @@
 		5C22EF0830A2000000000001 /* Oscar°Tests */ = {
 			isa = PBXGroup;
 			children = (
+				5C22EF0530A2000000000077 /* HeadMetricStationTests.swift */,
 				5C22EF0530A2000000000001 /* UnitsTests.swift */,
 				5C22EF0630A2000000000001 /* WeatherLoadingQueryTests.swift */,
 				5C22EF0730A2000000000001 /* PollenSeverityTests.swift */,
@@ -3377,6 +3380,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C22EF0130A2000000000077 /* HeadMetricStationTests.swift in Sources */,
 				5C22EF0130A2000000000001 /* UnitsTests.swift in Sources */,
 				5C22EF0230A2000000000001 /* WeatherLoadingQueryTests.swift in Sources */,
 				5C22EF0330A2000000000001 /* PollenSeverityTests.swift in Sources */,

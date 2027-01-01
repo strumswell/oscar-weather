@@ -1,30 +1,45 @@
 import SwiftUI
 
 enum HeadMetric: String, CaseIterable, Identifiable {
-    case cloudCover, wind, windDirection, feelsLike, humidity, uvIndex, pressure, precipitationChance, gusts, measured, dewPoint, sun, highLow, rainToday, sunshine
+    case cloudCover, wind, windDirection, feelsLike, humidity, uvIndex, pressure, precipitationChance, gusts, dewPoint, sun, highLow, rainToday, sunshine
+    // `measured` is the station's temperature. It keeps its old raw value because that is what settings store.
+    case stationWind, stationWindDirection, stationHumidity, stationPressure, stationGusts, measured, stationDewPoint, stationRain, stationCondition
+
+    enum Source { case forecast, station }
 
     static let maxShown = 4
     static let defaultHidden = Set(allCases).subtracting([.cloudCover, .wind, .windDirection])
 
     var id: String { rawValue }
 
+    var source: Source {
+        switch self {
+        case .cloudCover, .wind, .windDirection, .feelsLike, .humidity, .uvIndex, .pressure, .precipitationChance,
+             .gusts, .dewPoint, .sun, .highLow, .rainToday, .sunshine: .forecast
+        case .measured, .stationWind, .stationWindDirection, .stationGusts, .stationHumidity, .stationDewPoint,
+             .stationPressure, .stationRain, .stationCondition: .station
+        }
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .cloudCover: "Bewölkung"
-        case .wind: "Wind"
-        case .windDirection: "Windrichtung"
+        case .wind, .stationWind: "Wind"
+        case .windDirection, .stationWindDirection: "Windrichtung"
         case .feelsLike: "Gefühlt"
-        case .humidity: "Luftfeuchtigkeit"
+        case .humidity, .stationHumidity: "Luftfeuchtigkeit"
         case .uvIndex: "UV-Index"
-        case .pressure: "Luftdruck"
+        case .pressure, .stationPressure: "Luftdruck"
         case .precipitationChance: "Regenwahrscheinlichkeit"
-        case .gusts: "Böen"
-        case .measured: "Gemessen"
-        case .dewPoint: "Taupunkt"
+        case .gusts, .stationGusts: "Böen"
+        case .measured: "Temperatur"
+        case .dewPoint, .stationDewPoint: "Taupunkt"
         case .sun: "Sonne"
         case .highLow: "Hoch/Tief"
         case .rainToday: "Regen heute"
         case .sunshine: "Sonnenstunden"
+        case .stationRain: "Regen 24 h"
+        case .stationCondition: "Wetterlage"
         }
     }
 
@@ -32,40 +47,46 @@ enum HeadMetric: String, CaseIterable, Identifiable {
     func systemImage(in weather: Weather) -> String {
         switch self {
         case .cloudCover: "cloud"
-        case .wind: "wind"
-        case .windDirection: "location"
+        case .wind, .stationWind: "wind"
+        case .windDirection, .stationWindDirection: "location"
         case .feelsLike: "thermometer.medium"
-        case .humidity: "humidity"
+        case .humidity, .stationHumidity: "humidity"
         case .uvIndex: "sun.max"
-        case .pressure: "barometer"
+        case .pressure, .stationPressure: "barometer"
         case .precipitationChance: "umbrella"
-        case .gusts: "wind.snow"
+        case .gusts, .stationGusts: "wind.snow"
         case .measured: "sensor"
-        case .dewPoint: "drop.degreesign"
+        case .dewPoint, .stationDewPoint: "drop.degreesign"
         case .sun: weather.forecast.nextSunEvent()?.kind.imageName ?? "sun.horizon"
         case .highLow: "arrow.up.arrow.down"
-        case .rainToday: "drop"
+        case .rainToday, .stationRain: "drop"
         case .sunshine: "sun.max"
+        case .stationCondition:
+            weather.headStation?.current.weather_code.map {
+                WeatherSymbol.sfSymbol(weathercode: Double($0), isDay: (weather.forecast.current?.is_day ?? 1) > 0)
+                    .replacing(".fill", with: "")
+            } ?? "cloud.sun"
         }
     }
 
     var tint: Color {
         switch self {
         case .cloudCover: .gray
-        case .wind: .teal
-        case .windDirection: .cyan
+        case .wind, .stationWind: .teal
+        case .windDirection, .stationWindDirection: .cyan
         case .feelsLike: .orange
-        case .humidity: .mint
+        case .humidity, .stationHumidity: .mint
         case .uvIndex: .purple
-        case .pressure: .indigo
+        case .pressure, .stationPressure: .indigo
         case .precipitationChance: .blue
-        case .gusts: .green
+        case .gusts, .stationGusts: .green
         case .measured: .brown
-        case .dewPoint: .pink
+        case .dewPoint, .stationDewPoint: .pink
         case .sun: .yellow
         case .highLow: .red
-        case .rainToday: .blue
+        case .rainToday, .stationRain: .blue
         case .sunshine: .yellow
+        case .stationCondition: .teal
         }
     }
 
@@ -100,8 +121,6 @@ enum HeadMetric: String, CaseIterable, Identifiable {
         case .gusts:
             return (environmentValue(from: hourly?.windgusts_10m, time: time) ?? nil)
                 .map { units.windString($0) }
-        case .measured:
-            return weather.headStation?.current.temperature_c.map { units.preciseTemperatureString($0) }
         // The dew point is the temperature at which the air's moisture starts to condense.
         // We calculate it from temperature and humidity with the Magnus formula instead of requesting
         // dewpoint_2m: both values are already loaded, and an extra field would make every forecast call
@@ -129,6 +148,29 @@ enum HeadMetric: String, CaseIterable, Identifiable {
                 .map { units.precipitationString($0, weatherCode: daily?.weathercode?[safe: today]) }
         case .sunshine:
             return weather.sunshineHours.map { "\($0.value.formatted(.number.precision(.fractionLength(0...1)))) h" }
+        case .measured, .stationWind, .stationWindDirection, .stationGusts, .stationHumidity, .stationDewPoint,
+             .stationPressure, .stationRain, .stationCondition:
+            return weather.headStation.flatMap(value(from:))
+        }
+    }
+
+    // nil when the station doesn't report this value. We never fill the gap from the forecast,
+    // because the value is labelled as measured.
+    @MainActor
+    func value(from station: Components.Schemas.NearbyStation) -> String? {
+        let units = SettingService.shared.units
+        let current = station.current
+        return switch self {
+        case .measured: current.temperature_c.map { units.preciseTemperatureString($0) }
+        case .stationWind: current.wind_speed_ms.map { units.windString($0 * 3.6) }
+        case .stationWindDirection: current.wind_direction_deg.map { SettingService.shared.windDirectionFormat.string($0) }
+        case .stationGusts: current.wind_gust_ms.map { units.windString($0 * 3.6) }
+        case .stationHumidity: current.humidity_pct.map { Int($0.rounded()).formatted(.percent) }
+        case .stationDewPoint: current.dew_point_c.map { units.preciseTemperatureString($0) }
+        case .stationPressure: current.pressure_hpa.map { units.pressureString($0) }
+        case .stationRain: station.precipitation_24h_mm.map { units.precipitationString($0) }
+        case .stationCondition: current.weather_code.map { WeatherConditionLabel.text(for: $0) }
+        default: nil
         }
     }
 
@@ -149,7 +191,7 @@ enum HeadMetric: String, CaseIterable, Identifiable {
         case .sun:
             return "\(weather.forecast.nextSunEvent()?.kind.title ?? name) \(value)"
         default:
-            return "\(name) \(value)"
+            return source == .station ? "\(String(localized: "Gemessen")): \(name) \(value)" : "\(name) \(value)"
         }
     }
 }
@@ -165,6 +207,13 @@ struct HeadMetricLabel: View {
                 Image(systemName: metric.systemImage(in: weather))
             }
             Text(value)
+            // `measured` already has the sensor as its icon.
+            if metric.source == .station, metric != .measured {
+                Image(systemName: "sensor")
+                    .font(.system(size: 9, weight: .bold))
+                    .opacity(0.6)
+                    .padding(.leading, -2)
+            }
         }
     }
 }
@@ -200,9 +249,16 @@ extension SettingService {
     var headMetricOrder: [HeadMetric] {
         get {
             let stored = (headMetricOrderRaw ?? []).compactMap(HeadMetric.init(rawValue:))
-            return stored + HeadMetric.allCases.filter { !stored.contains($0) }
+            let all = stored + HeadMetric.allCases.filter { !stored.contains($0) }
+            return all.filter { $0.source == .forecast } + all.filter { $0.source == .station }
         }
         set { headMetricOrderRaw = newValue.map(\.rawValue) }
+    }
+
+    func moveHeadMetrics(in source: HeadMetric.Source, from offsets: IndexSet, to destination: Int) {
+        var section = headMetricOrder.filter { $0.source == source }
+        section.move(fromOffsets: offsets, toOffset: destination)
+        headMetricOrder = headMetricOrder.filter { $0.source != source } + section
     }
 
     var hiddenHeadMetrics: Set<HeadMetric> {

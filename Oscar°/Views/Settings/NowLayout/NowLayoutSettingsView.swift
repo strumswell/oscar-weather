@@ -15,6 +15,7 @@ struct NowLayoutSettingsView: View {
             && settingsService.headMetricOrder == HeadMetric.allCases
             && settingsService.hiddenHeadMetrics == HeadMetric.defaultHidden
             && settingsService.windDirectionFormat == .letters
+            && settingsService.chosenStationIDs.isEmpty
     }
 
     private var metricsFull: Bool {
@@ -58,44 +59,128 @@ struct NowLayoutSettingsView: View {
     private var metricsList: some View {
         List {
             Section {
-                ForEach(settingsService.headMetricOrder, id: \.self) { metric in
-                    let isHidden = settingsService.hiddenHeadMetrics.contains(metric)
-                    let isDisabled = metricsFull && isHidden
-                    HStack(spacing: 0) {
-                        CheckRow(isOn: !isHidden) {
-                            settingsService.hiddenHeadMetrics.formSymmetricDifference([metric])
-                        } label: {
-                            Label { Text(metric.title) } icon: { Image(systemName: metric.systemImage(in: weather)) }
-                                .labelStyle(.settingsIcon(metric.tint))
-                            Spacer(minLength: metric == .windDirection ? 0 : nil)
-                            if metric != .windDirection {
-                                Text(metric.value(in: weather) ?? "–")
-                                    .foregroundStyle(.secondary)
-                                    .layoutPriority(1)
-                            }
-                        }
-                        if metric == .windDirection {
-                            windDirectionMenu
-                                .opacity(isDisabled ? 0.5 : 1)
-                        }
-                    }
-                    .disabled(isDisabled)
-                }
-                .onMove { settingsService.headMetricOrder.move(fromOffsets: $0, toOffset: $1) }
+                metricRows(.forecast)
             } header: {
                 HStack {
-                    Text("Unter der Temperatur")
+                    Text("Vorhersage")
                     Spacer()
-                    Text("\(settingsService.headMetrics.count) von \(HeadMetric.maxShown)")
+                    Text("\(settingsService.headMetrics.count) von \(HeadMetric.maxShown) ausgewählt")
+                }
+            }
+            Section {
+                metricRows(.station)
+            } header: {
+                HStack {
+                    Text("Messstationen")
+                    Spacer(minLength: 12)
+                    stationMenu
+                }
+            } footer: {
+                if weather.headStation == nil {
+                    Text("Keine Messstation in der Nähe")
+                } else if stationMetrics.contains(where: { $0.value(in: weather) == nil }) {
+                    Text("Werte mit „–“ sendet diese Station gerade nicht.")
                 }
             }
         }
     }
 
-    private var windDirectionMenu: some View {
+    private var stationMetrics: [HeadMetric] {
+        settingsService.headMetricOrder.filter { $0.source == .station }
+    }
+
+    private func metricRows(_ source: HeadMetric.Source) -> some View {
+        let hasStation = weather.headStation != nil
+        // Without a station we only list what is still selected, so it can be deselected.
+        let metrics = settingsService.headMetricOrder.filter {
+            $0.source == source && (source == .forecast || hasStation || !settingsService.hiddenHeadMetrics.contains($0))
+        }
+        return ForEach(metrics, id: \.self, content: metricRow)
+            .onMove { settingsService.moveHeadMetrics(in: source, from: $0, to: $1) }
+            .moveDisabled(source == .station && !hasStation)
+    }
+
+    private func metricRow(_ metric: HeadMetric) -> some View {
+        let value = metric.value(in: weather)
+        let isHidden = settingsService.hiddenHeadMetrics.contains(metric)
+        let isDisabled = isHidden && (metricsFull || (metric.source == .station && value == nil))
+        let direction = windDirection(of: metric)
+        return HStack(spacing: 0) {
+            CheckRow(isOn: !isHidden) {
+                settingsService.hiddenHeadMetrics.formSymmetricDifference([metric])
+            } label: {
+                Label { Text(metric.title) } icon: { Image(systemName: metric.systemImage(in: weather)) }
+                    .labelStyle(.settingsIcon(metric.tint))
+                Spacer(minLength: direction == nil ? nil : 0)
+                if direction == nil {
+                    Text(value ?? "–")
+                        .foregroundStyle(.secondary)
+                        .layoutPriority(1)
+                }
+            }
+            if let direction {
+                windDirectionMenu(value: value ?? "–", direction: direction)
+                    .opacity(isDisabled ? 0.5 : 1)
+            }
+        }
+        .disabled(isDisabled)
+    }
+
+    private func windDirection(of metric: HeadMetric) -> Double? {
+        switch metric {
+        case .windDirection: weather.forecast.current?.wind_direction_10m ?? 225
+        case .stationWindDirection: weather.headStation?.current.wind_direction_deg
+        default: nil
+        }
+    }
+
+    @ViewBuilder
+    private var stationMenu: some View {
+        if let station = weather.headStation {
+            let units = settingsService.units
+            Menu {
+                Toggle("Automatisch", isOn: Binding(
+                    get: { weather.chosenStation == nil },
+                    set: { _ in weather.chooseStation(nil) }))
+                Section {
+                    ForEach(weather.stations) { option in
+                        let reported = stationMetrics.filter { $0.value(from: option) != nil }.count
+                        Toggle(isOn: Binding(
+                            get: { weather.chosenStation?.id == option.id },
+                            set: { _ in weather.chooseStation(option.id) })) {
+                                Text(verbatim: option.name)
+                                Text("\(units.distanceString(option.distance_km)) · \(reported) von \(stationMetrics.count) Werten")
+                                if settingsService.favoriteStationIDs.contains(option.id) {
+                                    Image(systemName: "star.fill")
+                                }
+                            }
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    ViewThatFits(in: .horizontal) {
+                        Text(verbatim: "\(station.name) · \(units.distanceString(station.distance_km))")
+                        Text(verbatim: station.name)
+                    }
+                    .lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                }
+                .font(.footnote)
+                .padding(.vertical, 11)
+                .contentShape(.rect)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .padding(.vertical, -11) // larger tap area without a taller header
+            .accessibilityLabel(Text("Station"))
+            .accessibilityValue(Text(verbatim: station.name))
+            .accessibilityIdentifier("layout.station")
+        }
+    }
+
+    private func windDirectionMenu(value: String, direction: Double) -> some View {
         @Bindable var settings = settingsService
-        let value = HeadMetric.windDirection.value(in: weather) ?? "–"
-        let direction = weather.forecast.current?.wind_direction_10m ?? 225
         return Menu {
             Picker("Windrichtung", selection: $settings.windDirectionFormat) {
                 ForEach(WindDirectionFormat.allCases, id: \.self) { format in
@@ -127,6 +212,7 @@ struct NowLayoutSettingsView: View {
             settingsService.headMetricOrderRaw = nil
             settingsService.shownHeadMetricsRaw = nil
             settingsService.windDirectionFormat = .letters
+            settingsService.chosenStationIDs = []
         }
     }
 }

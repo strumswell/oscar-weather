@@ -224,7 +224,7 @@ struct HeadView: View {
         .accessibilityIdentifier("now.metrics")
         .accessibilityLabel(Text(metricsDescription))
         .accessibilityActions {
-          if settingsService.headMetrics.contains(.measured), let id = weather.headStation?.id {
+          if settingsService.headMetrics.contains(where: { $0.source == .station }), let id = weather.headStation?.id {
             Button("Messstationen") { presentation.present(.stations(id)) }
           }
           Button("Kennzahlen anpassen") { presentation.present(.layout) }
@@ -264,7 +264,7 @@ struct HeadView: View {
             }
           }
           .catShelf()
-          if metric == .measured, let id = weather.headStation?.id {
+          if metric.source == .station, let id = weather.headStation?.id {
             Button { presentation.present(.stations(id)) } label: { item }
               .buttonStyle(.plain)
           } else {
